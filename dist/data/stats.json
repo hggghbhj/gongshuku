@@ -1,11 +1,10 @@
 {
- "last_run": "2026-12-07 03:18:29",
- "last_new": 8,
+ "last_run": "2026-12-07 09:43:31",
+ "last_new": 11,
  "new_by_brand": {
-  "hcfa": 4,
-  "amsamotion": 4
+  "hcfa": 11
  },
- "total": 17861,
+ "total": 17872,
  "brands": {
   "samkoon": 0,
   "mingway": 0,
@@ -55,7 +54,7 @@
   "elitech": 450,
   "hollysys": 32,
   "mcgs": 63,
-  "hcfa": 23,
+  "hcfa": 34,
   "lanbao": 4,
   "yokogawa": 0,
   "santak": 34,
@@ -138,10 +137,10 @@
   "顾美": "ok",
   "精创": "ok",
   "信捷": "ok",
-  "雷赛": "ok",
+  "雷赛": "retrying(1/3)",
   "正弦": "timeout",
-  "欧瑞": "retrying(2/3)",
-  "禾川": "ok",
+  "欧瑞": "ok",
+  "禾川": "retrying(1/3)",
   "英威腾": "ok",
   "伟创": "ok",
   "昆仑通态": "ok",
@@ -155,7 +154,7 @@
   "山特": "ok",
   "四方电气": "ok",
   "吉泰科": "ok",
-  "天正": "retrying(1/3)",
+  "天正": "ok",
   "合康新能": "ok",
   "伊玛电子": "ok",
   "邦纳": "ok",
