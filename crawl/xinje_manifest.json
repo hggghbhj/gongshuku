@@ -1,5 +1,15 @@
 [
  {
+  "u": "https://cdn.xinje.com/VH1N系列IO扩展模块用户手册（INV C 15 20261118 1.0）-2026.12.09.pdf",
+  "t": "VH1N系列IO扩展模块用户手册",
+  "v": "1.0",
+  "d": "2026-12-09",
+  "size_h": "5.2MB",
+  "fn": "xj_bf30d755.pdf",
+  "pages": 30,
+  "size": 5420900
+ },
+ {
   "u": "https://cdn.xinje.com/DP3CL系列开环总线步进驱动器用户手册（D3C07 20261118 1.1.6）-2026.11.18.pdf",
   "t": "DP3CL系列开环总线步进驱动器用户手册",
   "v": "1.1.6",
@@ -88,16 +98,6 @@
   "fn": "xj_0967f928.pdf",
   "pages": 172,
   "size": 15570529
- },
- {
-  "u": "https://cdn.xinje.com/DP3C1系列闭环总线步进驱动器用户手册（D3C12 20261123 1.1.3）-2026.11.23.pdf",
-  "t": "DP3C1系列闭环总线步进驱动器用户手册",
-  "v": "1.1.3",
-  "d": "2026-11-26",
-  "size_h": "15.2MB",
-  "fn": "xj_e8cec7b3.pdf",
-  "pages": 185,
-  "size": 15983035
  },
  {
   "u": "https://cdn.xinje.com/XD XL XG系列可编程控制器用户手册（软件篇）（V3.8.2）(PD03 20261026 1.6).pdf",
@@ -190,6 +190,16 @@
   "size": 13350471
  },
  {
+  "u": "https://cdn.xinje.com/ROBOT/002_系统屏四阶段手册/XR系统警告代码和错误代码（RC07 20251218 2.0）_20260418.pdf",
+  "t": "XR系统警告代码和错误代码（RC07 20251218 2.0）_20260418",
+  "v": "2025.12",
+  "d": "2026-09-15",
+  "size_h": "2.5MB",
+  "fn": "xj_2b59863c.pdf",
+  "pages": 62,
+  "size": 2576735
+ },
+ {
   "u": "https://cdn.xinje.com/ROBOT/002_系统屏四阶段手册/XR通用机器人系统V4.0指令手册（RC05 20251218 2.0）_20260415.pdf",
   "t": "XR通用机器人系统V4.0指令手册（RC05 20251218 2.0）_20260415",
   "v": "2025.12",
@@ -260,24 +270,24 @@
   "size": 1085272
  },
  {
-  "u": "https://cdn.xinje.com/DS5K1系列伺服驱动器用户手册（SC5 13 20260630 1.2.6）-2026.07.30.pdf",
-  "t": "DS5K1系列伺服驱动器用户手册",
-  "v": "1.2.6",
+  "u": "https://cdn.xinje.com/DS5EDS5L系列伺服驱动器用户手册（SC5 04 20260630 2.6.2）-2026.07.30.pdf",
+  "t": "DS5EDS5L系列伺服驱动器用户手册",
+  "v": "2.6.2",
   "d": "2026-07-30",
-  "size_h": "21.4MB",
-  "fn": "xj_20d2321d.pdf",
-  "pages": 272,
-  "size": 22400154
+  "size_h": "19.1MB",
+  "fn": "xj_0203102b.pdf",
+  "pages": 266,
+  "size": 20023764
  },
  {
-  "u": "https://cdn.xinje.com/DS5C5系列伺服驱动器用户手册（SC5 16 20260630 1.3.1）-2026.07.30.pdf",
-  "t": "DS5C5系列伺服驱动器用户手册",
-  "v": "1.3.1",
+  "u": "https://cdn.xinje.com/DS5L1系列伺服驱动器用户手册（SC5 05 20260630 1.5.2）-2026.07.30.pdf",
+  "t": "DS5L1系列伺服驱动器用户手册",
+  "v": "1.5.2",
   "d": "2026-07-30",
-  "size_h": "32.8MB",
-  "fn": "xj_b799e79f.pdf",
-  "pages": 490,
-  "size": 34412791
+  "size_h": "21.16MB",
+  "fn": "xj_a3f5b98f.pdf",
+  "pages": 257,
+  "size": 22183347
  },
  {
   "u": "https://cdn.xinje.com/DS5N1系列伺服驱动器用户手册（SC5 09 20260630 1.2.2）-2026.07.30.pdf",
@@ -288,6 +298,16 @@
   "fn": "xj_198cf377.pdf",
   "pages": 180,
   "size": 13278125
+ },
+ {
+  "u": "https://cdn.xinje.com/DS5C2系列伺服驱动器用户手册（SC5 15 20260630 2.0.1）-2026.07.30.pdf",
+  "t": "DS5C2系列伺服驱动器用户手册",
+  "v": "2.0.1",
+  "d": "2026-07-30",
+  "size_h": "36.9MB",
+  "fn": "xj_e57ba928.pdf",
+  "pages": 467,
+  "size": 38719458
  },
  {
   "u": "https://cdn.xinje.com/DS5L2系列伺服驱动器用户手册（SC5 14 20260630 1.2.2）-2026.07.30.pdf",
@@ -310,24 +330,34 @@
   "size": 37319868
  },
  {
-  "u": "https://cdn.xinje.com/DS5L1系列伺服驱动器用户手册（SC5 05 20260630 1.5.2）-2026.07.30.pdf",
-  "t": "DS5L1系列伺服驱动器用户手册",
-  "v": "1.5.2",
+  "u": "https://cdn.xinje.com/DS5K系列伺服驱动器用户手册（ SC5 03 20260630 1.3.10）-2026.07.30.pdf",
+  "t": "DS5K系列伺服驱动器用户手册",
+  "v": "1.3.10",
   "d": "2026-07-30",
-  "size_h": "21.16MB",
-  "fn": "xj_a3f5b98f.pdf",
-  "pages": 257,
-  "size": 22183347
+  "size_h": "16.47MB",
+  "fn": "xj_a3d4f6a4.pdf",
+  "pages": 265,
+  "size": 17269592
  },
  {
-  "u": "https://cdn.xinje.com/DS5EDS5L系列伺服驱动器用户手册（SC5 04 20260630 2.6.2）-2026.07.30.pdf",
-  "t": "DS5EDS5L系列伺服驱动器用户手册",
-  "v": "2.6.2",
+  "u": "https://cdn.xinje.com/DS5K1系列伺服驱动器用户手册（SC5 13 20260630 1.2.6）-2026.07.30.pdf",
+  "t": "DS5K1系列伺服驱动器用户手册",
+  "v": "1.2.6",
   "d": "2026-07-30",
-  "size_h": "19.1MB",
-  "fn": "xj_0203102b.pdf",
-  "pages": 266,
-  "size": 20023764
+  "size_h": "21.4MB",
+  "fn": "xj_20d2321d.pdf",
+  "pages": 272,
+  "size": 22400154
+ },
+ {
+  "u": "https://cdn.xinje.com/DS5C5系列伺服驱动器用户手册（SC5 16 20260630 1.3.1）-2026.07.30.pdf",
+  "t": "DS5C5系列伺服驱动器用户手册",
+  "v": "1.3.1",
+  "d": "2026-07-30",
+  "size_h": "32.8MB",
+  "fn": "xj_b799e79f.pdf",
+  "pages": 490,
+  "size": 34412791
  },
  {
   "u": "https://cdn.xinje.com/DS5F系列伺服驱动器用户手册（SC5 02 20260630 2.7.6）-2026.07.30.pdf",
@@ -340,34 +370,14 @@
   "size": 18969066
  },
  {
-  "u": "https://cdn.xinje.com/DS5K系列伺服驱动器用户手册（ SC5 03 20260630 1.3.10）-2026.07.30.pdf",
-  "t": "DS5K系列伺服驱动器用户手册",
-  "v": "1.3.10",
+  "u": "https://cdn.xinje.com/DM5F系列伺服驱动器用户手册（SM5 08 20260630 1.2.6）-2026.07.30.pdf",
+  "t": "DM5F系列伺服驱动器用户手册",
+  "v": "1.2.6",
   "d": "2026-07-30",
-  "size_h": "16.47MB",
-  "fn": "xj_a3d4f6a4.pdf",
-  "pages": 265,
-  "size": 17269592
- },
- {
-  "u": "https://cdn.xinje.com/DF3E系列伺服驱动器用户手册（SF3 01 20260630 1.3.1）-2026.07.30.pdf",
-  "t": "DF3E系列伺服驱动器用户手册",
-  "v": "1.3.1",
-  "d": "2026-07-30",
-  "size_h": "16.74MB",
-  "fn": "xj_41ce2355.pdf",
-  "pages": 264,
-  "size": 17550368
- },
- {
-  "u": "https://cdn.xinje.com/DS5K2系列伺服驱动器用户手册（SC5 17 20260630 1.3.1）-2026.07.30.pdf",
-  "t": "DS5K2系列伺服驱动器用户手册",
-  "v": "1.3.1",
-  "d": "2026-07-30",
-  "size_h": "23.3MB",
-  "fn": "xj_d649e4ec.pdf",
-  "pages": 327,
-  "size": 24392523
+  "size_h": "17.4MB",
+  "fn": "xj_81b630c9.pdf",
+  "pages": 244,
+  "size": 18223701
  },
  {
   "u": "https://cdn.xinje.com/DL5C系列直驱伺服驱动器用户手册（SL5 01 20260630 1.0.1）-2026.07.30.pdf",
@@ -388,6 +398,16 @@
   "fn": "xj_1b0f92bc.pdf",
   "pages": 462,
   "size": 40988001
+ },
+ {
+  "u": "https://cdn.xinje.com/DS5K2系列伺服驱动器用户手册（SC5 17 20260630 1.3.1）-2026.07.30.pdf",
+  "t": "DS5K2系列伺服驱动器用户手册",
+  "v": "1.3.1",
+  "d": "2026-07-30",
+  "size_h": "23.3MB",
+  "fn": "xj_d649e4ec.pdf",
+  "pages": 327,
+  "size": 24392523
  },
  {
   "u": "https://cdn.xinje.com/DM6C系列伺服驱动器用户手册（SM6 01 20260630 1.3.1）-2026.07.30.pdf",
@@ -448,16 +468,6 @@
   "fn": "xj_4981b642.pdf",
   "pages": 366,
   "size": 21788111
- },
- {
-  "u": "https://cdn.xinje.com/DL6系列直驱伺服驱动器用户手册（SL6 01 20260630 1.3.1）-2026.07.30.pdf",
-  "t": "DL6系列直驱伺服驱动器用户手册",
-  "v": "1.3.1",
-  "d": "2026-07-30",
-  "size_h": "35.8MB",
-  "fn": "xj_c005a3f0.pdf",
-  "pages": 484,
-  "size": 37503675
  },
  {
   "u": "https://cdn.xinje.com/XA600系列工业智能控制器用户手册(硬件篇)（PA01 20260710 1.0）.pdf",
@@ -530,26 +540,6 @@
   "size": 2590661
  },
  {
-  "u": "https://cdn.xinje.com/XL系列PLC左扩展ED模块用户手册（PL08 20260515 1.2）.pdf",
-  "t": "XL系列PLC左扩展ED模块用户手册",
-  "v": "1.2",
-  "d": "2026-06-26",
-  "size_h": "3.06MB",
-  "fn": "xj_b048152d.pdf",
-  "pages": 99,
-  "size": 3206916
- },
- {
-  "u": "https://cdn.xinje.com/CAN通讯用户手册（PD09 20260514 1.2.4）.pdf",
-  "t": "CAN通讯用户手册",
-  "v": "1.2.4",
-  "d": "2026-06-26",
-  "size_h": "2.47MB",
-  "fn": "xj_be7c14c6.pdf",
-  "pages": 69,
-  "size": 2591329
- },
- {
   "u": "https://cdn.xinje.com/以太网通讯用户手册（PD07 20260510 1.5.1）.pdf",
   "t": "以太网通讯用户手册",
   "v": "1.5.1",
@@ -570,14 +560,34 @@
   "size": 10980014
  },
  {
-  "u": "https://cdn.xinje.com/L系列远程IO用户手册（PR01 20260530 1.4）.pdf",
-  "t": "L系列远程IO用户手册",
-  "v": "1.4",
+  "u": "https://cdn.xinje.com/CAN通讯用户手册（PD09 20260514 1.2.4）.pdf",
+  "t": "CAN通讯用户手册",
+  "v": "1.2.4",
   "d": "2026-06-26",
-  "size_h": "12.52MB",
-  "fn": "xj_d3e93fcb.pdf",
-  "pages": 160,
-  "size": 13127731
+  "size_h": "2.47MB",
+  "fn": "xj_be7c14c6.pdf",
+  "pages": 69,
+  "size": 2591329
+ },
+ {
+  "u": "https://cdn.xinje.com/XD、XL系列可编程控制器用户手册（定位控制篇）（PD02 20260510 1.3）.pdf",
+  "t": "XD、XL系列可编程控制器用户手册【定位控制篇】",
+  "v": "1.3",
+  "d": "2026-06-26",
+  "size_h": "16.82MB",
+  "fn": "xj_98552986.pdf",
+  "pages": 436,
+  "size": 17637955
+ },
+ {
+  "u": "https://cdn.xinje.com/XD、XL系列可编程序控制器用户手册（硬件篇）（PD 01 20260410 1.6）.pdf",
+  "t": "XD、XL系列可编程控制器用户手册【硬件篇】",
+  "v": "1.6",
+  "d": "2026-06-26",
+  "size_h": "15.12MB",
+  "fn": "xj_6bdabc66.pdf",
+  "pages": 140,
+  "size": 15867975
  },
  {
   "u": "https://cdn.xinje.com/Z系列扩展BD板用户手册（ZC02 20260420 1.1.0）.pdf",
@@ -590,14 +600,14 @@
   "size": 2005237
  },
  {
-  "u": "https://cdn.xinje.com/XD、XL系列可编程控制器用户手册（定位控制篇）（PD02 20260510 1.3）.pdf",
-  "t": "XD、XL系列可编程控制器用户手册【定位控制篇】",
-  "v": "1.3",
+  "u": "https://cdn.xinje.com/L系列远程IO用户手册（PR01 20260530 1.4）.pdf",
+  "t": "L系列远程IO用户手册",
+  "v": "1.4",
   "d": "2026-06-26",
-  "size_h": "16.82MB",
-  "fn": "xj_98552986.pdf",
-  "pages": 436,
-  "size": 17637955
+  "size_h": "12.52MB",
+  "fn": "xj_d3e93fcb.pdf",
+  "pages": 160,
+  "size": 13127731
  },
  {
   "u": "https://cdn.xinje.com/TS系列人机界面用户手册【通讯篇】（HSC03 202600506 1.9.1）V1-2026.5.6.pdf",
@@ -670,14 +680,14 @@
   "size": 29144846
  },
  {
-  "u": "https://cdn.xinje.com/4GBOX无线数据通讯模块用户手册-2026.2.6.pdf",
-  "t": "4GBOX无线数据通讯模块用户手册",
+  "u": "https://cdn.xinje.com/WBOX无线数据通讯模块用户手册-2026.2.26.pdf",
+  "t": "WBOX无线数据通讯模块用户手册",
   "v": "3.6",
   "d": "2026-02-27",
-  "size_h": "3.5MB",
-  "fn": "xj_8d208315.pdf",
-  "pages": 43,
-  "size": 3665285
+  "size_h": "3.92MB",
+  "fn": "xj_0f3bf228.pdf",
+  "pages": 52,
+  "size": 4109955
  },
  {
   "u": "https://cdn.xinje.com/A-BOX(-U-4G-W)远程通讯模块用户手册（MC12 20260206 2.3.1）-2026.2.6.pdf",
@@ -690,14 +700,14 @@
   "size": 15999591
  },
  {
-  "u": "https://cdn.xinje.com/WBOX无线数据通讯模块用户手册-2026.2.26.pdf",
-  "t": "WBOX无线数据通讯模块用户手册",
+  "u": "https://cdn.xinje.com/4GBOX无线数据通讯模块用户手册-2026.2.6.pdf",
+  "t": "4GBOX无线数据通讯模块用户手册",
   "v": "3.6",
   "d": "2026-02-27",
-  "size_h": "3.92MB",
-  "fn": "xj_0f3bf228.pdf",
-  "pages": 52,
-  "size": 4109955
+  "size_h": "3.5MB",
+  "fn": "xj_8d208315.pdf",
+  "pages": 43,
+  "size": 3665285
  },
  {
   "u": "https://cdn.xinje.com/XL系列PLC扩展模块用户手册（PL04 20260116 1.6.2）.pdf",
@@ -750,6 +760,16 @@
   "size": 478476
  },
  {
+  "u": "https://cdn.xinje.com/XL5E-32T-VP以太网型PLC快速使用手册-2025.9.26.pdf",
+  "t": "XL5E-32T-VP以太网型PLC快速使用手册",
+  "v": "1.0",
+  "d": "2025-11-17",
+  "size_h": "1.4MB",
+  "fn": "xj_c232d7a9.pdf",
+  "pages": 2,
+  "size": 1506458
+ },
+ {
   "u": "https://cdn.xinje.com/XLH-30A32-MC PLC 快速使用手册-2025.10.21.pdf",
   "t": "XLH-30A32-MC 薄型控制器快速使用手册",
   "v": "1.0",
@@ -780,16 +800,6 @@
   "size": 2008059
  },
  {
-  "u": "https://cdn.xinje.com/XL5E-32T-VP以太网型PLC快速使用手册-2025.9.26.pdf",
-  "t": "XL5E-32T-VP以太网型PLC快速使用手册",
-  "v": "1.0",
-  "d": "2025-11-17",
-  "size_h": "1.4MB",
-  "fn": "xj_c232d7a9.pdf",
-  "pages": 2,
-  "size": 1506458
- },
- {
   "u": "https://cdn.xinje.com/TouchWin编辑软件用户手册（HC 02 20240527 1.2）-2024.5.27.pdf",
   "t": "TouchWin编辑软件用户手册",
   "v": "1.2",
@@ -798,16 +808,6 @@
   "fn": "xj_28ec3df0.pdf",
   "pages": 321,
   "size": 14768877
- },
- {
-  "u": "https://cdn.xinje.com/运动控制API函数编程用户手册（PM01 20250513 1.0）-2025.9.28.pdf",
-  "t": "运动控制API函数编程用户手册",
-  "v": "1.0",
-  "d": "2025-09-29",
-  "size_h": "3.8MB",
-  "fn": "xj_c06d3fbe.pdf",
-  "pages": 156,
-  "size": 4016241
  },
  {
   "u": "https://cdn.xinje.com/MSC系列工业控制器用户手册【硬件篇】（PM02 20250710 1.0）-2025.7.10.pdf",
@@ -820,6 +820,16 @@
   "size": 926804
  },
  {
+  "u": "https://cdn.xinje.com/运动控制API函数编程用户手册（PM01 20250513 1.0）-2025.9.28.pdf",
+  "t": "运动控制API函数编程用户手册",
+  "v": "1.0",
+  "d": "2025-09-29",
+  "size_h": "3.8MB",
+  "fn": "xj_c06d3fbe.pdf",
+  "pages": 156,
+  "size": 4016241
+ },
+ {
   "u": "https://cdn.xinje.com/VH5 VH6系列变频EtherNetIP通讯扩展卡用户手册（INV C 14 20250625 1.0）-2025.6.25.pdf",
   "t": "VH5 VH6系列变频器EtherNetIP通讯扩展卡用户手册",
   "v": "1.0",
@@ -828,206 +838,6 @@
   "fn": "xj_01a0ce62.pdf",
   "pages": 58,
   "size": 3251409
- },
- {
-  "u": "https://cdn.xinje.com/OP330、OP330-S中英（S211003 1.1）-2019.10.31.pdf",
-  "t": "OP330、OP330-S 文本显示器安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "459KB",
-  "fn": "xj_114b6a3f.pdf",
-  "pages": 4,
-  "size": 470435
- },
- {
-  "u": "https://cdn.xinje.com/TG765S-MTUTET（S241026 1.1）-2019.8.3.pdf",
-  "t": "TG765S-MT/UT/ET 人机界面安装使用手册",
-  "v": "1.1",
-  "d": "2025-07-09",
-  "size_h": "464KB",
-  "fn": "xj_860199a1.pdf",
-  "pages": 4,
-  "size": 475476
- },
- {
-  "u": "https://cdn.xinje.com/TG765-NT（S241030 1.0）-2019.8.2.pdf",
-  "t": "TG765-NT 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "378KB",
-  "fn": "xj_f41453cc.pdf",
-  "pages": 4,
-  "size": 387742
- },
- {
-  "u": "https://cdn.xinje.com/TG765-MT(P)UT(P)ET(P)（S241018 1.1）-2019.8.3.pdf",
-  "t": "TG765-MT(P)/UT(P)/ET(P) 人机界面安装使用手册",
-  "v": "1.1",
-  "d": "2025-07-09",
-  "size_h": "429KB",
-  "fn": "xj_d1be62c7.pdf",
-  "pages": 4,
-  "size": 439733
- },
- {
-  "u": "https://cdn.xinje.com/TG765G-ZT（S241060 1.1）适用于H3版本-2023.4.12.pdf",
-  "t": "TG765G-ZT 人机界面安装使用手册（适用于H3版本）",
-  "v": "1.1",
-  "d": "2025-07-09",
-  "size_h": "552KB",
-  "fn": "xj_80ffd903.pdf",
-  "pages": 4,
-  "size": 565849
- },
- {
-  "u": "https://cdn.xinje.com/TG465-MT(P)UT(P)ET(P)V3.0及以上版本适用（S241015 1.1）-2019.8.5.pdf",
-  "t": "TG465-MT(P)UT(P)ET(P)人机界面安装使用手册（V3.0及以上版本适用）",
-  "v": "1.1",
-  "d": "2025-07-09",
-  "size_h": "424KB",
-  "fn": "xj_1fefcad3.pdf",
-  "pages": 4,
-  "size": 434438
- },
- {
-  "u": "https://cdn.xinje.com/TG465G-ZT（S241076 1.1）（1）-2024.5.23.pdf",
-  "t": "TG465G-ZT 人机界面安装使用手册",
-  "v": "1.1",
-  "d": "2025-07-09",
-  "size_h": "421KB",
-  "fn": "xj_9823aacf.pdf",
-  "pages": 4,
-  "size": 431261
- },
- {
-  "u": "https://cdn.xinje.com/TG465G-MT UT XT（S241065 1.0）-2021.11.1.pdf",
-  "t": "TG465G-MT/UT/XT 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "536KB",
-  "fn": "xj_fbda73d8.pdf",
-  "pages": 4,
-  "size": 548981
- },
- {
-  "u": "https://cdn.xinje.com/TG465-MT2UT2（S241016 1.1）-2019.8.5.pdf",
-  "t": "TG465-MT2/UT2 人机界面安装使用手册",
-  "v": "1.1",
-  "d": "2025-07-09",
-  "size_h": "421KB",
-  "fn": "xj_3bae20ed.pdf",
-  "pages": 4,
-  "size": 431879
- },
- {
-  "u": "https://cdn.xinje.com/TG765G-XT（S241062 1.0）-2021.4.9.pdf",
-  "t": "TG765G-XT 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "467KB",
-  "fn": "xj_e7f3836b.pdf",
-  "pages": 4,
-  "size": 478830
- },
- {
-  "u": "https://cdn.xinje.com/TG765G-ZT（S241060 1.0）不适用H3版本-2021.4.9.pdf",
-  "t": "TG765G-ZT 人机界面安装使用手册（不适用H3版本）",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "487KB",
-  "fn": "xj_bc245f7a.pdf",
-  "pages": 4,
-  "size": 499630
- },
- {
-  "u": "https://cdn.xinje.com/OP320-A、OP320-A-S、OP320-A-N中英（S211002 1.0）-2019.8.3.pdf",
-  "t": "OP320-A、OP320-A-S、OP320-A-N 文本显示器安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "444KB",
-  "fn": "xj_b50a67e4.pdf",
-  "pages": 4,
-  "size": 454731
- },
- {
-  "u": "https://cdn.xinje.com/DM5C系列伺服驱动器用户手册（SM5 01 20240711 1.2.1）-2024.7.11.pdf",
-  "t": "DM5C系列伺服驱动器用户手册",
-  "v": "1.2.1",
-  "d": "2025-07-09",
-  "size_h": "13.8MB",
-  "fn": "xj_9b48f5b1.pdf",
-  "pages": 347,
-  "size": 14506431
- },
- {
-  "u": "https://cdn.xinje.com/TGMA63D-ET（S241058 1.0）-2020.12.18.pdf",
-  "t": "TGMA63D-ET 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "458KB",
-  "fn": "xj_869efb05.pdf",
-  "pages": 4,
-  "size": 469914
- },
- {
-  "u": "https://cdn.xinje.com/TGM765S-MTET（S241054 1.1）-2019.7.8.pdf",
-  "t": "TGM765S-MT/ET 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "462KB",
-  "fn": "xj_296325fc.pdf",
-  "pages": 4,
-  "size": 473120
- },
- {
-  "u": "https://cdn.xinje.com/TGM865-ET（S241055 1.1）-2019.8.17.pdf",
-  "t": "TGM865-ET 人机界面安装使用手册",
-  "v": "1.1",
-  "d": "2025-07-09",
-  "size_h": "481KB",
-  "fn": "xj_5423cefd.pdf",
-  "pages": 4,
-  "size": 492801
- },
- {
-  "u": "https://cdn.xinje.com/TGMA63S-MTET（S241033 1.0）2019.2.18.pdf",
-  "t": "TGMA63S-MT/ET 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "478KB",
-  "fn": "xj_5159632b.pdf",
-  "pages": 4,
-  "size": 490084
- },
- {
-  "u": "https://cdn.xinje.com/TGM465B（S241068 1.0）-2022.2.10.pdf",
-  "t": "TGM465B 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "350KB",
-  "fn": "xj_3d454448.pdf",
-  "pages": 4,
-  "size": 358708
- },
- {
-  "u": "https://cdn.xinje.com/CCSG-765MTUTET（S271041 1.0）-2019.2.21.pdf",
-  "t": "CCSG-765MT/UT/ET 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "368KB",
-  "fn": "xj_40f146c2.pdf",
-  "pages": 4,
-  "size": 377507
- },
- {
-  "u": "https://cdn.xinje.com/CCSG-A62MTET（S271042 1.0）-2019.2.21.pdf",
-  "t": "CCSG-A62MT/ET 人机界面安装使用手册",
-  "v": "1.0",
-  "d": "2025-07-09",
-  "size_h": "371KB",
-  "fn": "xj_ff591fb6.pdf",
-  "pages": 4,
-  "size": 380240
  },
  {
   "u": "https://cdn.xinje.com/TG765S-XT（S241027 1.1）不适用H11版本-2019.8.3.pdf",
@@ -1040,34 +850,34 @@
   "size": 413019
  },
  {
-  "u": "https://cdn.xinje.com/TG765S-XT（S241027 1.2）适用于H11版本-2023.4.12.pdf",
-  "t": "TG765S-XT 人机界面安装使用手册（适用H11版本）",
-  "v": "1.2",
-  "d": "2025-07-09",
-  "size_h": "576KB",
-  "fn": "xj_f3918e38.pdf",
-  "pages": 4,
-  "size": 590313
- },
- {
-  "u": "https://cdn.xinje.com/TGMA63B-ET（S241072 1.0）-2022.4.14.pdf",
-  "t": "TGMA63B-ET 人机界面安装使用手册",
+  "u": "https://cdn.xinje.com/TG765-NT（S241030 1.0）-2019.8.2.pdf",
+  "t": "TG765-NT 人机界面安装使用手册",
   "v": "1.0",
   "d": "2025-07-09",
-  "size_h": "624KB",
-  "fn": "xj_698d7c21.pdf",
+  "size_h": "378KB",
+  "fn": "xj_f41453cc.pdf",
   "pages": 4,
-  "size": 639954
+  "size": 387742
  },
  {
-  "u": "https://cdn.xinje.com/TGM765D-ET（S241077 1.0） -2023.3.30.pdf",
-  "t": "TGM765D-ET 人机界面安装使用手册",
+  "u": "https://cdn.xinje.com/TGM465B（S241068 1.0）-2022.2.10.pdf",
+  "t": "TGM465B 人机界面安装使用手册",
   "v": "1.0",
   "d": "2025-07-09",
-  "size_h": "463KB",
-  "fn": "xj_a54df3d1.pdf",
+  "size_h": "350KB",
+  "fn": "xj_3d454448.pdf",
   "pages": 4,
-  "size": 474763
+  "size": 358708
+ },
+ {
+  "u": "https://cdn.xinje.com/TG765S-MTUTET（S241026 1.1）-2019.8.3.pdf",
+  "t": "TG765S-MT/UT/ET 人机界面安装使用手册",
+  "v": "1.1",
+  "d": "2025-07-09",
+  "size_h": "464KB",
+  "fn": "xj_860199a1.pdf",
+  "pages": 4,
+  "size": 475476
  },
  {
   "u": "https://cdn.xinje.com/TG765-XT-C、TG765-XT(P)-C（S241025 1.0）-2019.8.2.pdf",
@@ -1078,6 +888,16 @@
   "fn": "xj_eadb19ec.pdf",
   "pages": 4,
   "size": 445115
+ },
+ {
+  "u": "https://cdn.xinje.com/TG465G-MT UT XT（S241065 1.0）-2021.11.1.pdf",
+  "t": "TG465G-MT/UT/XT 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "536KB",
+  "fn": "xj_fbda73d8.pdf",
+  "pages": 4,
+  "size": 548981
  },
  {
   "u": "https://cdn.xinje.com/TG865-MT(P)ET(P)（S241019 1.1）-2019.8.3.pdf",
@@ -1100,6 +920,226 @@
   "size": 434468
  },
  {
+  "u": "https://cdn.xinje.com/TG765S-XT（S241027 1.2）适用于H11版本-2023.4.12.pdf",
+  "t": "TG765S-XT 人机界面安装使用手册（适用H11版本）",
+  "v": "1.2",
+  "d": "2025-07-09",
+  "size_h": "576KB",
+  "fn": "xj_f3918e38.pdf",
+  "pages": 4,
+  "size": 590313
+ },
+ {
+  "u": "https://cdn.xinje.com/TG765G-MTUTET（S241061 1.0）-2021.4.9.pdf",
+  "t": "TG765G-MT/UT/ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "480KB",
+  "fn": "xj_da3acf70.pdf",
+  "pages": 4,
+  "size": 492373
+ },
+ {
+  "u": "https://cdn.xinje.com/TG465G-ZT（S241076 1.1）（1）-2024.5.23.pdf",
+  "t": "TG465G-ZT 人机界面安装使用手册",
+  "v": "1.1",
+  "d": "2025-07-09",
+  "size_h": "421KB",
+  "fn": "xj_9823aacf.pdf",
+  "pages": 4,
+  "size": 431261
+ },
+ {
+  "u": "https://cdn.xinje.com/TG465-MT(P)UT(P)ET(P)V3.0及以上版本适用（S241015 1.1）-2019.8.5.pdf",
+  "t": "TG465-MT(P)UT(P)ET(P)人机界面安装使用手册（V3.0及以上版本适用）",
+  "v": "1.1",
+  "d": "2025-07-09",
+  "size_h": "424KB",
+  "fn": "xj_1fefcad3.pdf",
+  "pages": 4,
+  "size": 434438
+ },
+ {
+  "u": "https://cdn.xinje.com/TG465-MT2UT2（S241016 1.1）-2019.8.5.pdf",
+  "t": "TG465-MT2/UT2 人机界面安装使用手册",
+  "v": "1.1",
+  "d": "2025-07-09",
+  "size_h": "421KB",
+  "fn": "xj_3bae20ed.pdf",
+  "pages": 4,
+  "size": 431879
+ },
+ {
+  "u": "https://cdn.xinje.com/TG465-XT（S241017 1.0）-2019.8.3.pdf",
+  "t": "TG465-XT 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "403KB",
+  "fn": "xj_3b8eca70.pdf",
+  "pages": 4,
+  "size": 413680
+ },
+ {
+  "u": "https://cdn.xinje.com/TG465G-ET（S241064 1.0）-2021.11.1.pdf",
+  "t": "TG465G-ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "543KB",
+  "fn": "xj_9cec5c3a.pdf",
+  "pages": 4,
+  "size": 556628
+ },
+ {
+  "u": "https://cdn.xinje.com/TG765G-ZT（S241060 1.1）适用于H3版本-2023.4.12.pdf",
+  "t": "TG765G-ZT 人机界面安装使用手册（适用于H3版本）",
+  "v": "1.1",
+  "d": "2025-07-09",
+  "size_h": "552KB",
+  "fn": "xj_80ffd903.pdf",
+  "pages": 4,
+  "size": 565849
+ },
+ {
+  "u": "https://cdn.xinje.com/TG765G-ZT（S241060 1.0）不适用H3版本-2021.4.9.pdf",
+  "t": "TG765G-ZT 人机界面安装使用手册（不适用H3版本）",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "487KB",
+  "fn": "xj_bc245f7a.pdf",
+  "pages": 4,
+  "size": 499630
+ },
+ {
+  "u": "https://cdn.xinje.com/TG765-MT(P)UT(P)ET(P)（S241018 1.1）-2019.8.3.pdf",
+  "t": "TG765-MT(P)/UT(P)/ET(P) 人机界面安装使用手册",
+  "v": "1.1",
+  "d": "2025-07-09",
+  "size_h": "429KB",
+  "fn": "xj_d1be62c7.pdf",
+  "pages": 4,
+  "size": 439733
+ },
+ {
+  "u": "https://cdn.xinje.com/TG765G-XT（S241062 1.0）-2021.4.9.pdf",
+  "t": "TG765G-XT 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "467KB",
+  "fn": "xj_e7f3836b.pdf",
+  "pages": 4,
+  "size": 478830
+ },
+ {
+  "u": "https://cdn.xinje.com/MTG765-HT（S2A1063 1.0）-2023.10.31.pdf",
+  "t": "MTG765-HT 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "525KB",
+  "fn": "xj_a71a4e35.pdf",
+  "pages": 4,
+  "size": 538420
+ },
+ {
+  "u": "https://cdn.xinje.com/TGM465B-MT（S241051 1.1）-2019.8.2.pdf",
+  "t": "TGM465B-MT 人机界面安装使用手册",
+  "v": "1.1",
+  "d": "2025-07-09",
+  "size_h": "514KB",
+  "fn": "xj_b4e0bc6b.pdf",
+  "pages": 4,
+  "size": 527307
+ },
+ {
+  "u": "https://cdn.xinje.com/TGM765B-MTET（S241057 1.0）-2020.7.10.pdf",
+  "t": "TGM765B-MT/ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "644KB",
+  "fn": "xj_c81fb6f2.pdf",
+  "pages": 4,
+  "size": 659896
+ },
+ {
+  "u": "https://cdn.xinje.com/TGMA63B-ET（S241072 1.0）-2022.4.14.pdf",
+  "t": "TGMA63B-ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "624KB",
+  "fn": "xj_698d7c21.pdf",
+  "pages": 4,
+  "size": 639954
+ },
+ {
+  "u": "https://cdn.xinje.com/CCSG-765MTUTET（S271041 1.0）-2019.2.21.pdf",
+  "t": "CCSG-765MT/UT/ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "368KB",
+  "fn": "xj_40f146c2.pdf",
+  "pages": 4,
+  "size": 377507
+ },
+ {
+  "u": "https://cdn.xinje.com/CCSG-A62MTET（S271042 1.0）-2019.2.21.pdf",
+  "t": "CCSG-A62MT/ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "371KB",
+  "fn": "xj_ff591fb6.pdf",
+  "pages": 4,
+  "size": 380240
+ },
+ {
+  "u": "https://cdn.xinje.com/OP320-A、OP320-A-S、OP320-A-N中英（S211002 1.0）-2019.8.3.pdf",
+  "t": "OP320-A、OP320-A-S、OP320-A-N 文本显示器安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "444KB",
+  "fn": "xj_b50a67e4.pdf",
+  "pages": 4,
+  "size": 454731
+ },
+ {
+  "u": "https://cdn.xinje.com/DM5C系列伺服驱动器用户手册（SM5 01 20240711 1.2.1）-2024.7.11.pdf",
+  "t": "DM5C系列伺服驱动器用户手册",
+  "v": "1.2.1",
+  "d": "2025-07-09",
+  "size_h": "13.8MB",
+  "fn": "xj_9b48f5b1.pdf",
+  "pages": 347,
+  "size": 14506431
+ },
+ {
+  "u": "https://cdn.xinje.com/OP330、OP330-S中英（S211003 1.1）-2019.10.31.pdf",
+  "t": "OP330、OP330-S 文本显示器安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "459KB",
+  "fn": "xj_114b6a3f.pdf",
+  "pages": 4,
+  "size": 470435
+ },
+ {
+  "u": "https://cdn.xinje.com/TGA63-MTUTET（S241022 1.0）-2019.8.3.pdf",
+  "t": "TGA63-MT/UT/ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "356KB",
+  "fn": "xj_0b789c40.pdf",
+  "pages": 4,
+  "size": 365116
+ },
+ {
+  "u": "https://cdn.xinje.com/TGMA63S-MTET（S241033 1.0）2019.2.18.pdf",
+  "t": "TGMA63S-MT/ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "478KB",
+  "fn": "xj_5159632b.pdf",
+  "pages": 4,
+  "size": 490084
+ },
+ {
   "u": "https://cdn.xinje.com/TGA63G-MTUTET（S241024 1.0）-2019.2.26.pdf",
   "t": "TGA63G-MT/UT/ET 人机界面安装使用手册",
   "v": "1.0",
@@ -1120,14 +1160,44 @@
   "size": 497620
  },
  {
-  "u": "https://cdn.xinje.com/TGA63-MTUTET（S241022 1.0）-2019.8.3.pdf",
-  "t": "TGA63-MT/UT/ET 人机界面安装使用手册",
+  "u": "https://cdn.xinje.com/TGC65-MTUTET（S241029 1.0）-2019.8.23.pdf",
+  "t": "TGC65-MT/UT/ET 人机界面安装使用手册",
   "v": "1.0",
   "d": "2025-07-09",
-  "size_h": "356KB",
-  "fn": "xj_0b789c40.pdf",
+  "size_h": "477KB",
+  "fn": "xj_73f71fb0.pdf",
   "pages": 4,
-  "size": 365116
+  "size": 489301
+ },
+ {
+  "u": "https://cdn.xinje.com/TGM465-ET（S241052 1.0）-2019.5.23.pdf",
+  "t": "TGM465-ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "366KB",
+  "fn": "xj_3e629855.pdf",
+  "pages": 4,
+  "size": 375630
+ },
+ {
+  "u": "https://cdn.xinje.com/TGM765D-ET（S241077 1.0） -2023.3.30.pdf",
+  "t": "TGM765D-ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "463KB",
+  "fn": "xj_a54df3d1.pdf",
+  "pages": 4,
+  "size": 474763
+ },
+ {
+  "u": "https://cdn.xinje.com/TGM765S-MTET（S241054 1.1）-2019.7.8.pdf",
+  "t": "TGM765S-MT/ET 人机界面安装使用手册",
+  "v": "1.0",
+  "d": "2025-07-09",
+  "size_h": "462KB",
+  "fn": "xj_296325fc.pdf",
+  "pages": 4,
+  "size": 473120
  },
  {
   "u": "https://cdn.xinje.com/TGM765L-MTET（S241059 1.0）-2021.3.8.pdf",
@@ -1140,14 +1210,24 @@
   "size": 496628
  },
  {
-  "u": "https://cdn.xinje.com/TGC65-MTUTET（S241029 1.0）-2019.8.23.pdf",
-  "t": "TGC65-MT/UT/ET 人机界面安装使用手册",
+  "u": "https://cdn.xinje.com/TGMA63D-ET（S241058 1.0）-2020.12.18.pdf",
+  "t": "TGMA63D-ET 人机界面安装使用手册",
   "v": "1.0",
   "d": "2025-07-09",
-  "size_h": "477KB",
-  "fn": "xj_73f71fb0.pdf",
+  "size_h": "458KB",
+  "fn": "xj_869efb05.pdf",
   "pages": 4,
-  "size": 489301
+  "size": 469914
+ },
+ {
+  "u": "https://cdn.xinje.com/TS-4G-BD安装使用手册（S2B1073 1.0）2022.5.13.pdf",
+  "t": "TS-4G-BD 人机界面通讯BD板安装使用手册",
+  "v": "1.0",
+  "d": "2025-06-25",
+  "size_h": "233KB",
+  "fn": "xj_de696ae0.pdf",
+  "pages": 4,
+  "size": 238589
  },
  {
   "u": "https://cdn.xinje.com/TS2-400-Z E（S2B1080 1.0）-2023.8.29.pdf",
@@ -1200,24 +1280,24 @@
   "size": 498998
  },
  {
-  "u": "https://cdn.xinje.com/TS3-700-Z（S2B1078 1.0）-2023.5.11.pdf",
-  "t": "TS3-700-Z 人机界面安装使用手册",
+  "u": "https://cdn.xinje.com/TS5D-1500-E2 4G W（S2B1081 1.0）（2）-2024.9.21.pdf",
+  "t": "TS5D-1500-E2/4G/W 人机界面安装使用手册",
   "v": "1.0",
   "d": "2025-06-25",
-  "size_h": "509KB",
-  "fn": "xj_8dd37a75.pdf",
+  "size_h": "577KB",
+  "fn": "xj_fa3d2b67.pdf",
   "pages": 4,
-  "size": 522139
+  "size": 591650
  },
  {
-  "u": "https://cdn.xinje.com/TS-4G-BD安装使用手册（S2B1073 1.0）2022.5.13.pdf",
-  "t": "TS-4G-BD 人机界面通讯BD板安装使用手册",
+  "u": "https://cdn.xinje.com/TS5D-1200-E2 4G W（S2B1082 1.0）（1）-2024.9.20.pdf",
+  "t": "TS5D-1200-E2/4G/W 人机界面安装使用手册",
   "v": "1.0",
   "d": "2025-06-25",
-  "size_h": "233KB",
-  "fn": "xj_de696ae0.pdf",
+  "size_h": "585KB",
+  "fn": "xj_262cc9a8.pdf",
   "pages": 4,
-  "size": 238589
+  "size": 599174
  },
  {
   "u": "https://cdn.xinje.com/TS5-1000-E 4G W（S2B1071 1.1）-2023.2.2.pdf",
@@ -1230,24 +1310,14 @@
   "size": 502287
  },
  {
-  "u": "https://cdn.xinje.com/TS5D-1500-E2 4G W（S2B1081 1.0）（2）-2024.9.21.pdf",
-  "t": "TS5D-1500-E2/4G/W 人机界面安装使用手册",
+  "u": "https://cdn.xinje.com/TS3-700-Z（S2B1078 1.0）-2023.5.11.pdf",
+  "t": "TS3-700-Z 人机界面安装使用手册",
   "v": "1.0",
   "d": "2025-06-25",
-  "size_h": "577KB",
-  "fn": "xj_fa3d2b67.pdf",
+  "size_h": "509KB",
+  "fn": "xj_8dd37a75.pdf",
   "pages": 4,
-  "size": 591650
- },
- {
-  "u": "https://cdn.xinje.com/TS-W-BD安装使用手册（S2B1074 1.0）(1)-2022.5.19.pdf",
-  "t": "TS-W-BD 人机界面通讯BD板安装使用手册",
-  "v": "1.0",
-  "d": "2025-06-25",
-  "size_h": "286KB",
-  "fn": "xj_9a5d5f0b.pdf",
-  "pages": 2,
-  "size": 293387
+  "size": 522139
  },
  {
   "u": "https://cdn.xinje.com/通用变频器VB3VB5V5系列用户手册20140317.pdf",
@@ -1260,16 +1330,6 @@
   "size": 3746827
  },
  {
-  "u": "https://cdn.xinje.com/XDQ、XLQ系列可编程控制器用户手册（基本指令篇）（PQ05 20250419 1.0）-2025.4.19.pdf",
-  "t": "XDQ、XLQ系列可编程控制器用户手册【基本指令篇】",
-  "v": "1.0",
-  "d": "2025-05-15",
-  "size_h": "19.6MB",
-  "fn": "xj_e0740816.pdf",
-  "pages": 584,
-  "size": 20640721
- },
- {
   "u": "https://cdn.xinje.com/XDQ、XLQ系列可编程序控制器用户手册（硬件篇）（PQ 04 20250427 1.0）-2025.4.28.pdf",
   "t": "XDQ、XLQ系列可编程控制器用户手册【硬件篇】",
   "v": "1.0",
@@ -1278,6 +1338,16 @@
   "fn": "xj_1e6be9e9.pdf",
   "pages": 107,
   "size": 6057909
+ },
+ {
+  "u": "https://cdn.xinje.com/XDQ、XLQ系列可编程控制器用户手册（基本指令篇）（PQ05 20250419 1.0）-2025.4.19.pdf",
+  "t": "XDQ、XLQ系列可编程控制器用户手册【基本指令篇】",
+  "v": "1.0",
+  "d": "2025-05-15",
+  "size_h": "19.6MB",
+  "fn": "xj_e0740816.pdf",
+  "pages": 584,
+  "size": 20640721
  },
  {
   "u": "https://cdn.xinje.com/XD系列可编程控制器随机手册（S121041 2.2）-2025.5.8.pdf",
@@ -1290,6 +1360,16 @@
   "size": 1806056
  },
  {
+  "u": "https://cdn.xinje.com/XSA500系列工业智能控制器随机手册（S161181 1.1）（1）-2024.1.12.pdf",
+  "t": "XSA500系列工业智能控制器用户随机手册",
+  "v": "1.1",
+  "d": "2025-05-07",
+  "size_h": "2.3MB",
+  "fn": "xj_9cf5fea3.pdf",
+  "pages": 2,
+  "size": 2514955
+ },
+ {
   "u": "https://cdn.xinje.com/XSA330系列工业智能控制器随机手册（S161176 1.1）（1）-2024.1.12.pdf",
   "t": "XSA330系列工业智能控制器用户随机手册",
   "v": "1.1",
@@ -1298,6 +1378,16 @@
   "fn": "xj_7840b4b6.pdf",
   "pages": 2,
   "size": 2278501
+ },
+ {
+  "u": "https://cdn.xinje.com/XSDH-60A32-C可编程控制器用户随机手册（S161190 1.0）（1）UL认证-V1-2024.6.20.pdf",
+  "t": "XSDH-60A32-C可编程控制器用户随机手册",
+  "v": "1.0",
+  "d": "2025-05-07",
+  "size_h": "2.1MB",
+  "fn": "xj_253f736e.pdf",
+  "pages": 2,
+  "size": 2235104
  },
  {
   "u": "https://cdn.xinje.com/XSA230-L工业智能控制器用户随机手册（S161194 1.0）（1）-2024.10.17.pdf",
@@ -1310,34 +1400,24 @@
   "size": 1245475
  },
  {
-  "u": "https://cdn.xinje.com/XS3-26T4可编程控制器随机手册（S141136 1.0）-2022.1.4.pdf",
-  "t": "XS3-26T4可编程控制器用户随机手册",
-  "v": "1.0",
+  "u": "https://cdn.xinje.com/JD-P03下载器随机手册（S125079 1.3）-2024.8.28.pdf",
+  "t": "JD-P03下载器用户随机手册",
+  "v": "1.3",
   "d": "2025-05-07",
-  "size_h": "1.2MB",
-  "fn": "xj_9710c48e.pdf",
+  "size_h": "859KB",
+  "fn": "xj_dad38f3e.pdf",
   "pages": 2,
-  "size": 1281226
+  "size": 879853
  },
  {
-  "u": "https://cdn.xinje.com/XSA500系列工业智能控制器随机手册（S161181 1.1）（1）-2024.1.12.pdf",
-  "t": "XSA500系列工业智能控制器用户随机手册",
-  "v": "1.1",
-  "d": "2025-05-07",
-  "size_h": "2.3MB",
-  "fn": "xj_9cf5fea3.pdf",
-  "pages": 2,
-  "size": 2514955
- },
- {
-  "u": "https://cdn.xinje.com/XSLH-30A32 PLC随机手册（S161172 1.0）-2022.6.16.pdf",
-  "t": "XSLH-30A32 PLCopen标准控制器用户随机手册",
+  "u": "https://cdn.xinje.com/XL-ETR随机手册（S132090 1.0）-2019.8.2.pdf",
+  "t": "XL-ETR 终端电阻模块用户随机手册",
   "v": "1.0",
   "d": "2025-05-07",
-  "size_h": "1.5MB",
-  "fn": "xj_94f6b2e9.pdf",
-  "pages": 2,
-  "size": 1605056
+  "size_h": "202KB",
+  "fn": "xj_4aab60ae.pdf",
+  "pages": 1,
+  "size": 207582
  },
  {
   "u": "https://cdn.xinje.com/LC5E-32T4从站PLC用户随机手册（S131179 1.0）（1）-2023.5.5.pdf",
@@ -1360,34 +1440,24 @@
   "size": 1621283
  },
  {
-  "u": "https://cdn.xinje.com/JD-P03下载器随机手册（S125079 1.3）-2024.8.28.pdf",
-  "t": "JD-P03下载器用户随机手册",
-  "v": "1.3",
-  "d": "2025-05-07",
-  "size_h": "859KB",
-  "fn": "xj_dad38f3e.pdf",
-  "pages": 2,
-  "size": 879853
- },
- {
-  "u": "https://cdn.xinje.com/XSDH-60A32-C可编程控制器用户随机手册（S161190 1.0）（1）UL认证-V1-2024.6.20.pdf",
-  "t": "XSDH-60A32-C可编程控制器用户随机手册",
-  "v": "1.0",
-  "d": "2025-05-07",
-  "size_h": "2.1MB",
-  "fn": "xj_253f736e.pdf",
-  "pages": 2,
-  "size": 2235104
- },
- {
-  "u": "https://cdn.xinje.com/XSLH-24 PLCopen标准控制器随机手册（S161177 1.1）-2023.5.13.pdf",
-  "t": "XSLH-24 PLCopen标准控制器用户随机手册",
+  "u": "https://cdn.xinje.com/XSDH-60A32可编程控制器随机手册（S161160 1.1）-2023.11.6.pdf",
+  "t": "XSDH-60A32 可编程控制器用户随机手册",
   "v": "1.1",
   "d": "2025-05-07",
-  "size_h": "1.3MB",
-  "fn": "xj_dbede0b8.pdf",
+  "size_h": "2.1MB",
+  "fn": "xj_d44def41.pdf",
   "pages": 2,
-  "size": 1389638
+  "size": 2233699
+ },
+ {
+  "u": "https://cdn.xinje.com/XSLH-30A32 PLC随机手册（S161172 1.0）-2022.6.16.pdf",
+  "t": "XSLH-30A32 PLCopen标准控制器用户随机手册",
+  "v": "1.0",
+  "d": "2025-05-07",
+  "size_h": "1.5MB",
+  "fn": "xj_94f6b2e9.pdf",
+  "pages": 2,
+  "size": 1605056
  },
  {
   "u": "https://cdn.xinje.com/XD-EnTC-P（V10）随机手册（S122055 1.4）（3）-2024.5.6.pdf",
@@ -1740,16 +1810,6 @@
   "size": 3036238
  },
  {
-  "u": "https://cdn.xinje.com/XL-ETR随机手册（S132090 1.0）-2019.8.2.pdf",
-  "t": "XL-ETR 终端电阻模块用户随机手册",
-  "v": "1.0",
-  "d": "2025-05-07",
-  "size_h": "202KB",
-  "fn": "xj_4aab60ae.pdf",
-  "pages": 1,
-  "size": 207582
- },
- {
   "u": "https://cdn.xinje.com/XL5E系列以太网型PLC用户随机手册（S131183 1.0）-双极性机型（1）-2023.12.15.pdf",
   "t": "XL5E系列双极性输入以太网型PLC用户随机手册",
   "v": "1.0",
@@ -1900,14 +1960,24 @@
   "size": 1205165
  },
  {
-  "u": "https://cdn.xinje.com/XSDH-60A32可编程控制器随机手册（S161160 1.1）-2023.11.6.pdf",
-  "t": "XSDH-60A32 可编程控制器用户随机手册",
+  "u": "https://cdn.xinje.com/XS3-26T4可编程控制器随机手册（S141136 1.0）-2022.1.4.pdf",
+  "t": "XS3-26T4可编程控制器用户随机手册",
+  "v": "1.0",
+  "d": "2025-05-07",
+  "size_h": "1.2MB",
+  "fn": "xj_9710c48e.pdf",
+  "pages": 2,
+  "size": 1281226
+ },
+ {
+  "u": "https://cdn.xinje.com/XSLH-24 PLCopen标准控制器随机手册（S161177 1.1）-2023.5.13.pdf",
+  "t": "XSLH-24 PLCopen标准控制器用户随机手册",
   "v": "1.1",
   "d": "2025-05-07",
-  "size_h": "2.1MB",
-  "fn": "xj_d44def41.pdf",
+  "size_h": "1.3MB",
+  "fn": "xj_dbede0b8.pdf",
   "pages": 2,
-  "size": 2233699
+  "size": 1389638
  },
  {
   "u": "https://cdn.xinje.com/整体式控制器ZG1-20T-4随机手册（S351008 1.0）-2019.2.16.pdf",
