@@ -1,10 +1,20 @@
 // PDF 代理：为需要 Referer / 防盗链 / 境外访问受限的说明书提供中转。
-// v3：透传 Range（支持 206 分段加载，大文件首屏更快）+ 支持 HEAD 探测 + CORS 暴露长度信息。
+// v4：边缘缓存分块响应（Range 请求按块缓存 1 小时），重复打开/翻页不再回源；
+//     透传 Range 支持 206 分段加载；支持 HEAD 探测；CORS 暴露长度信息。
 // v2：多轮重试（换 UA / 换 Referer / 去 Referer），提升 520/522/526/403 的命中率。
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const UA_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
+const CACHE_MAX_BYTES = 4 * 1024 * 1024;   // 单块超过 4MB 不缓存，避免占用边缘存储
 
-async function proxy(request, headOnly) {
+function cacheKeyFor(url, range) {
+  // Cache API 只按 URL 建键，必须把 Range 编进查询参数，避免不同分块互相串用
+  const u = new URL(url.toString());
+  u.searchParams.set('_r', range || 'full');
+  return new Request(u.toString(), { method: 'GET' });
+}
+
+async function proxy(context, headOnly) {
+  const { request } = context;
   const url = new URL(request.url);
   const target = url.searchParams.get('url');
   if (!target) return new Response('Missing url', { status: 400 });
@@ -22,6 +32,25 @@ async function proxy(request, headOnly) {
   }
 
   const range = request.headers.get('Range') || '';
+  const cache = caches.default;
+  const ckey = cacheKeyFor(url, range);
+
+  if (!headOnly) {
+    try {
+      const hit = await cache.match(ckey);
+      if (hit) {
+        const h = new Headers(hit.headers);
+        const storedStatus = parseInt(h.get('X-Gsk-Status') || '200', 10);
+        const storedRange = h.get('X-Gsk-Content-Range') || '';
+        h.delete('X-Gsk-Status'); h.delete('X-Gsk-Content-Range');
+        h.set('X-Gsk-Cache', 'HIT');
+        if (storedRange) h.set('Content-Range', storedRange);
+        const body = await hit.arrayBuffer();
+        return new Response(body, { status: storedStatus, headers: h });
+      }
+    } catch (e) {}
+  }
+
   const attempts = [
     { ua: UA_CHROME, ref: 'https://' + host + '/' },
     { ua: UA_SAFARI, ref: 'https://' + parent + '/' },
@@ -40,7 +69,7 @@ async function proxy(request, headOnly) {
     if (range) headers['Range'] = range;
     try {
       const resp = await fetch(target, { method: headOnly ? 'HEAD' : 'GET', headers, redirect: 'follow' });
-      if (resp.ok || resp.status === 206 || resp.status === 304) {
+      if (resp.status === 200 || resp.status === 206 || resp.status === 304) {
         const out = new Headers();
         out.set('Content-Type', resp.headers.get('content-type') || 'application/pdf');
         const cl = resp.headers.get('content-length');
@@ -52,7 +81,26 @@ async function proxy(request, headOnly) {
         out.set('Access-Control-Allow-Origin', '*');
         out.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Type');
         out.set('Cache-Control', 'public, max-age=3600');
-        return new Response(headOnly ? null : resp.body, { status: resp.status, headers: out });
+
+        if (headOnly) return new Response(null, { status: resp.status, headers: out });
+
+        const len = cl ? parseInt(cl, 10) : 0;
+        if (range && resp.status === 206 && len > 0 && len <= CACHE_MAX_BYTES) {
+          // Cloudflare Cache API 不接受 206，这里把分块存成 200 并附带原始状态信息，
+          // 命中时再还原成 206，客户端看到的仍是标准分段响应。
+          const buf = await resp.arrayBuffer();
+          const finalResp = new Response(buf, { status: resp.status, headers: out });
+          try {
+            const ch = new Headers(out);
+            ch.set('X-Gsk-Status', '206');
+            ch.set('X-Gsk-Content-Range', cr || '');
+            const cacheResp = new Response(buf, { status: 200, headers: ch });
+            if (context.waitUntil) context.waitUntil(cache.put(ckey, cacheResp).catch(function () {}));
+            else await cache.put(ckey, cacheResp).catch(function () {});
+          } catch (e) {}
+          return finalResp;
+        }
+        return new Response(resp.body, { status: resp.status, headers: out });
       }
       lastStatus = resp.status;
       lastMsg = 'upstream ' + resp.status;
@@ -71,5 +119,5 @@ async function proxy(request, headOnly) {
   });
 }
 
-export async function onRequestGet(ctx) { return proxy(ctx.request, false); }
-export async function onRequestHead(ctx) { return proxy(ctx.request, true); }
+export async function onRequestGet(context) { return proxy(context, false); }
+export async function onRequestHead(context) { return proxy(context, true); }

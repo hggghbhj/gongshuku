@@ -81,7 +81,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",s
 })();
 </script>
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
-<script src="vendor/pdf-range.js?v=20260923-04"></script>
+<script src="vendor/pdf-range.js?v=20261210-1254"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js?v=20260923-01';
 const P=new URLSearchParams(location.search);
@@ -89,6 +89,15 @@ const RAW=P.get('pdf')||'';
 const TITLE=P.get('title')||'说明书';
 document.getElementById('ttl').textContent=TITLE;
 document.title=TITLE+' · 在线预览';
+// 分块加载进度：让用户看到“还在动”，而不是一直转圈
+window.gskPdfProgress=function(loaded,total){
+  try{
+    var el=document.getElementById('loadMsg');
+    if(!el||!total||total<1024)return;
+    var pct=Math.min(99,Math.round(loaded/total*100));
+    el.textContent='正在加载 '+(loaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB（'+pct+'%）';
+  }catch(e){}
+};
 const proxy=u=>'/api/proxy/pdf?url='+encodeURIComponent(u);
 const DIRECT_HOSTS=['gongshuku.pages.dev'];
 function hostOf(u){try{return new URL(u,location.origin).hostname.toLowerCase();}catch(e){return '';}}

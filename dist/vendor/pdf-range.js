@@ -6,9 +6,9 @@
 // 否则 PDF.js 会丢弃「未请求就到达」的数据而永久等待。
 (function(){
   const RANGE_CHUNK = 262144;   // 256KB
-  const INIT_PREFETCH = 8;      // 首块就绪后，并行预取接下来 8 块（覆盖前约 2.25MB）
-  const SLIDE_AHEAD = 4;        // 每按需请求一块，把窗口向前推 4 块
-  const MAX_CONCURRENCY = 8;
+  const INIT_PREFETCH = 2;      // 首块就绪后只预取 2 块（约 0.75MB），把带宽优先给首屏
+  const SLIDE_AHEAD = 1;        // 只向前多取 1 块，避免滑窗滚雪球导致整份文件被拉完
+  const MAX_CONCURRENCY = 6;
 
   function fetchChunk(url, begin, end){
     return fetch(url, { headers: { 'Range': 'bytes=' + begin + '-' + (end - 1) } }).then(function(r){
@@ -36,12 +36,20 @@
         let queue = null;
 
         // 仅下载并缓存（不 onDataRange）
+        let loadedBytes = 0;
+        function reportProgress(){
+          if(typeof window !== 'undefined' && typeof window.gskPdfProgress === 'function'){
+            try { window.gskPdfProgress(loadedBytes, total); } catch(e){}
+          }
+        }
         function downloadBlock(begin, end){
           const key = begin + '_' + end;
           if(dataCache[key]) return dataCache[key];
           inflight.n++;
           const p = fetchChunk(url, begin, end).then(function(ab){
             inflight.n--;
+            loadedBytes += (ab.byteLength || 0);
+            reportProgress();
             return ab;
           }).catch(function(e){
             inflight.n--;
@@ -110,7 +118,7 @@
       cMapUrl: 'vendor/cmaps/',
       cMapPacked: true,
       isEvalSupported: false,
-      disableAutoFetch: false,
+      disableAutoFetch: true,   // 只取当前页需要的分块，不后台拉整份文件
       disableStream: false,
       rangeChunkSize: RANGE_CHUNK
     }, extra || {});
