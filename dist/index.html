@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // 版本自动检测：发现新版本自动刷新
-var PAGE_VERSION='20261210-1210';
+var PAGE_VERSION='20261210-1203';
 try{
   if(localStorage.getItem('gs_ver')!==PAGE_VERSION){
     localStorage.setItem('gs_ver',PAGE_VERSION);
@@ -38,7 +38,7 @@ if('serviceWorker' in navigator){
 <style>
 :root{
   --bg:#0a0e17; --bg2:#111827; --bg3:#1a2332; --card:rgba(22,30,46,.85); --card-solid:#161e2e;
-  --ink:#e8edf5; --ink2:#a8b5c8; --mut:#6b7a90; --line:rgba(100,140,200,.15); --line2:rgba(100,140,200,.25);
+  --ink:#e8edf5; --ink2:#a8b5c8; --mut:#8494ab; --line:rgba(100,140,200,.15); --line2:rgba(100,140,200,.25);
   --navy:#0f172a; --navy2:#1e293b; --orange:#ff8c42; --orange2:#ff6b1a; --green:#00e5a0; --greenbg:rgba(0,229,160,.1);
   --blue:#38bdf8; --bluebg:rgba(56,189,248,.1); --amber:#fbbf24; --amberbg:rgba(251,191,36,.1); --red:#ff6b6b; --redbg:rgba(255,107,107,.1);
   --cyan:#22d3ee; --purple:#a78bfa; --pink:#f472b6;
@@ -167,7 +167,7 @@ input{font-family:inherit}
 .tag.latest{background:linear-gradient(135deg,var(--green),#00b87c);color:#0a0e17;font-weight:700;box-shadow:var(--glow-green)}
 .tag.other{background:rgba(255,255,255,.04);color:var(--mut)}
 .tag.fmt{background:rgba(255,140,66,.1);color:var(--orange);font-family:var(--mono);font-weight:700;border:1px solid rgba(255,140,66,.2)}
-.doc-sum{font-size:12.5px;color:var(--mut);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:760px}
+.doc-sum{font-size:13px;color:#93a3ba;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:760px}
 .doc-meta{display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:var(--mut);font-family:var(--mono);flex-wrap:wrap}
 .doc-meta span{display:inline-flex;align-items:center;gap:4px}
 .doc-meta svg{width:13px;height:13px;opacity:.7}
@@ -206,7 +206,7 @@ input{font-family:inherit}
 .hero-stats .hs span{font-size:11.5px;color:#a8b8d0;letter-spacing:1px;margin-top:6px;display:block}
 .hero-stats .hs b#h-new{color:var(--green)}
 .hero-stats .hs b#h-countdown{color:var(--orange)}
-.crawl-status{margin-top:16px;font-size:12px;color:var(--ink2);font-family:var(--mono);
+.crawl-status{margin-top:16px;font-size:12.5px;color:#b9c6d8;font-family:var(--sans);line-height:1.55;
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.2);border-radius:10px;padding:10px 14px;
   backdrop-filter:blur(8px)}
@@ -251,7 +251,7 @@ input{font-family:inherit}
   border:1px solid rgba(34,211,238,.2)}
 .brandcard .nm{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brandcard .en{font-family:var(--mono);font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
-.brandcard .num{position:absolute;top:12px;right:14px;font-family:var(--mono);font-size:11px;color:var(--orange);font-weight:700}
+.brandcard .num{position:absolute;top:12px;right:14px;font-family:var(--mono);font-size:12.5px;color:#ffb27a;font-weight:700;letter-spacing:.3px}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .catcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;cursor:pointer;
   display:flex;align-items:center;gap:13px;transition:.2s;backdrop-filter:blur(8px)}
@@ -386,7 +386,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   .hero-search .searchbox input{font-size:16px}
   .hero-stats{gap:14px 28px;margin-top:18px}
   .hero-stats .hs b{font-size:20px}
-  .hero-stats .hs span{font-size:10.5px}
+  .hero-stats .hs span{font-size:11.5px}
 
   /* 区块标题 */
   .sec-h{margin:22px 2px 11px;gap:8px}
@@ -407,7 +407,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   /* 列表工具栏 */
   .toolbar{gap:9px;margin-bottom:12px}
   .toolbar h2{font-size:17px}
-  .count{font-size:11px;padding:4px 9px}
+  .count{font-size:12px;padding:4px 9px}
   .sortsel button{padding:8px 11px;font-size:12px}
   .crumb{font-size:12px;margin-bottom:10px}
   .filter-fab{display:inline-flex;align-items:center;gap:5px;padding:9px 15px;border:1px solid var(--line2);background:var(--card);border-radius:10px;font-size:12.5px;font-weight:700;color:var(--cyan);backdrop-filter:blur(8px)}
@@ -668,12 +668,12 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);updateCountdown();
 </script>
-<script defer src="data/docs-1.js?v=20261210-1210"></script>
-<script defer src="data/docs-2.js?v=20261210-1210"></script>
-<script defer src="data/docs-3a.js?v=20261210-1210"></script>
-<script defer src="data/docs-3b.js?v=20261210-1210"></script>
-<script defer src="data/docs-3c.js?v=20261210-1210"></script>
-<script defer src="data/docs-3d.js?v=20261210-1210"></script>
+<script defer src="data/docs-1.js?v=20261210-1203"></script>
+<script defer src="data/docs-2.js?v=20261210-1203"></script>
+<script defer src="data/docs-3a.js?v=20261210-1203"></script>
+<script defer src="data/docs-3b.js?v=20261210-1203"></script>
+<script defer src="data/docs-3c.js?v=20261210-1203"></script>
+<script defer src="data/docs-3d.js?v=20261210-1203"></script>
 <script>;
 
 /* ===== 归一化与匹配 ===== */
@@ -1028,6 +1028,7 @@ function doSearch(where){
     saveHistory(S.q);
     hideSug();
     runSearch();
+    try{history.replaceState(null,'',location.pathname+(S.q?'?q='+encodeURIComponent(S.q):''));}catch(e){}
   }catch(err){
     console.error('doSearch error:',err);
     try{hideSug();runSearch();}catch(e2){}
@@ -1093,6 +1094,7 @@ function go(v){
     // 清除搜索状态，确保hero正常显示
     S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;S.cur=[];
     ['qtop','qhome'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
     try{renderHome();}catch(e){console.error(e);}
   }
   if(v==='brands'){try{renderAllBrands();}catch(e){console.error(e);}}
@@ -1178,15 +1180,25 @@ function renderHome(){
         if(d.steps[k]==='ok')okCount++;else{failCount++;failList.push({name:k,reason:d.steps[k]});}
       }
       var totalBrands=okCount+failCount;
-      var statusText=failCount>0?('部分异常('+failCount+'/'+totalBrands+')'):('全部正常('+okCount+'/'+totalBrands+')');
-      var newText=d.last_new>0?('，本次新增 '+d.last_new+' 份'):'';
+      var statusText=failCount>0?('部分异常（'+failCount+'/'+totalBrands+' 个品牌）'):('全部正常（'+okCount+'/'+totalBrands+' 个品牌）');
+      var newText=d.last_new>0?(' · 本次新增 '+d.last_new+' 份'):'';
+      var staleText='';
+      try{
+        if(d.last_run){
+          var _ms=Date.parse(d.last_run.replace(' ','T')+':00+08:00');
+          if(isFinite(_ms)){
+            var _h=(Date.now()-_ms)/3600000;
+            if(_h>=12) staleText=' · <b style="color:#ff8c6b">数据已停更 '+Math.floor(_h/24)+' 天'+(Math.floor(_h%24)?Math.floor(_h%24)+' 小时':'')+'</b>';
+          }
+        }
+      }catch(e2){}
       if(failCount>0)cs.classList.add('warn');else cs.classList.remove('warn');
       // last_run已是北京时间(UTC+8)，直接显示
       var bjTime='--';
       if(d.last_run){
         bjTime=d.last_run.substring(0,16);
       }
-      cs.innerHTML='<span class="dot"></span> 云端自动采集 '+statusText+' | 最近采集：'+bjTime+newText+' | 每3小时自动增量采集 <span class="detail-link" onclick="toggleCrawlDetail()">['+(failCount>0?'查看异常':'查看详情')+']</span>';
+      cs.innerHTML='<span class="dot"></span> 采集状态：'+statusText+' · 最近采集 '+bjTime+newText+staleText+' · 每 3 小时自动更新 <span class="detail-link" onclick="toggleCrawlDetail()">['+(failCount>0?'查看异常':'查看详情')+']</span>';
       // 填充详情面板
       var cd=document.getElementById('crawlDetail');
       if(cd&&d.steps){
@@ -2177,9 +2189,20 @@ hookSearch();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
 else boot();
 window.addEventListener('load',function(){
-  try{ if(typeof S!=='undefined' && S.q && S.q.trim()){
-    setTimeout(function(){ if((API_OK||true)&&typeof S!=='undefined'&&S.q) liveSearch(); }, 400);
-  }}catch(e){}
+  try{
+    // 深链：/?q=型号 打开即搜索，方便分享和从外部跳转
+    var _dq='';
+    try{_dq=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e0){}
+    if(_dq){
+      var _t=document.getElementById('qtop'),_h=document.getElementById('qhome');
+      if(_t)_t.value=_dq; if(_h)_h.value=_dq;
+      setTimeout(function(){try{doSearch('top');}catch(e){}}, 120);
+      return;
+    }
+    if(typeof S!=='undefined' && S.q && S.q.trim()){
+      setTimeout(function(){ if(typeof S!=='undefined'&&S.q) liveSearch(); }, 400);
+    }
+  }catch(e){}
 });
 })();
 

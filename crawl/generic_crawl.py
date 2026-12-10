@@ -503,32 +503,47 @@ def find_next_pages(html, page_url, max_pages):
     return cands
 
 
-def check_pdf_head(url, referer, timeout=15):
-    """HEAD 请求校验 PDF 可访问，返回 (ok, status, size)。"""
+def check_pdf_head(url, referer, timeout=15, retries=2):
+    """HEAD 请求校验 PDF 可访问，返回 (ok, status, size)。
+    严格判定：必须是 PDF 内容类型，避免把 HTML 下载页误当成 PDF 计入库。"""
     import urllib.request, urllib.error
     h = {"User-Agent": g.UA, "Referer": referer or urllib.parse.urljoin(url, "/"),
          "Accept": "application/pdf,*/*"}
-    try:
-        req = urllib.request.Request(g.enc_url(url), headers=h, method="HEAD")
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            cl = r.headers.get("Content-Length", "")
-            ct = r.headers.get("Content-Type", "")
-            ok = r.status == 200 and ("pdf" in ct.lower() or cl.isdigit())
-            return ok, r.status, int(cl) if cl.isdigit() else 0
-    except urllib.error.HTTPError as e:
-        # 部分服务器不支持 HEAD，退回 GET 只读首字节
-        if e.code in (403, 405, 501):
-            try:
-                req = urllib.request.Request(g.enc_url(url), headers=h)
-                with urllib.request.urlopen(req, timeout=timeout) as r:
-                    r.read(1024)
-                    cl = r.headers.get("Content-Length", "")
-                    return True, r.status, int(cl) if cl.isdigit() else 0
-            except Exception:
-                return False, e.code, 0
-        return False, e.code, 0
-    except Exception as e:
-        return False, 0, 0
+    last = (False, 0, 0)
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(g.enc_url(url), headers=h, method="HEAD")
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                cl = r.headers.get("Content-Length", "")
+                ct = (r.headers.get("Content-Type", "") or "").lower()
+                size = int(cl) if cl.isdigit() else 0
+                if r.status == 200 and "pdf" in ct:
+                    return True, r.status, size
+                # 部分站点 HEAD 不返回 Content-Type，但 URL 明确是 .pdf 且长度合理
+                if r.status == 200 and not ct and size > 0 and ".pdf" in url.lower():
+                    return True, r.status, size
+                last = (False, r.status, size)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 405, 501) and attempt == 0:
+                try:
+                    req = urllib.request.Request(g.enc_url(url), headers=h)
+                    with urllib.request.urlopen(req, timeout=timeout) as r:
+                        r.read(1024)
+                        ct = (r.headers.get("Content-Type", "") or "").lower()
+                        cl = r.headers.get("Content-Length", "")
+                        if "pdf" in ct:
+                            return True, r.status, int(cl) if cl.isdigit() else 0
+                except Exception:
+                    pass
+            last = (False, e.code, 0)
+            if e.code in (429, 503) and attempt < retries:
+                time.sleep(1.5 * (attempt + 1)); continue
+            return last
+        except Exception:
+            last = (False, 0, 0)
+        if attempt < retries:
+            time.sleep(1.0 * (attempt + 1))
+    return last
 
 
 def title_key(t):
@@ -586,25 +601,33 @@ def crawl_brand(key, cfg, max_pages):
     print(f"  浏览 {page_count} 页，发现 {len(new_items)} 个新 PDF，校验中...")
     added = 0
     bad = 0
-    for pdf_url, title in new_items:
-        if time.time() - brand_t0 >= BRAND_BUDGET:
-            print("  品牌时间预算用尽，剩余 PDF 标记为未校验")
-            break
-        ok, sc, size = check_pdf_head(pdf_url, referer or pdf_url, timeout=10)
-        if not ok:
-            bad += 1
-            # 仍记录，但标注不可访问，不静默跳过
+    bad_items = []
+    budget_left = max(0, BRAND_BUDGET - (time.time() - brand_t0))
+    # 并发校验，避免逐个 HEAD 拖满品牌时间预算
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    todo = new_items[: max(1, int(budget_left / 0.8))]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(check_pdf_head, u, referer or u, 10): (u, t) for u, t in todo}
+        for fu in as_completed(futs):
+            pdf_url, title = futs[fu]
+            try:
+                ok, sc, size = fu.result()
+            except Exception:
+                ok, sc, size = False, 0, 0
+            if not ok:
+                bad += 1
+                bad_items.append({"name": title, "url": pdf_url, "status": sc,
+                                  "checked": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
+                continue
             manifest.append({"name": title, "url": pdf_url, "pages": 0,
-                             "type": "说明书", "size": 0, "brand": brand,
+                             "type": "说明书", "size": size, "brand": brand,
                              "src": urllib.parse.urlparse(pdf_url).netloc,
-                             "status": f"不可访问({sc})", "date": ""})
-            continue
-        manifest.append({"name": title, "url": pdf_url, "pages": 0,
-                         "type": "说明书", "size": size, "brand": brand,
-                         "src": urllib.parse.urlparse(pdf_url).netloc,
-                         "status": "ok", "date": ""})
-        added += 1
-        time.sleep(0.15)
+                             "status": "ok", "date": ""})
+            added += 1
+
+    if bad_items:
+        json.dump(bad_items, open(f"{key}_bad.json", "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=1)
 
     json.dump(manifest, open(manifest_path, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)

@@ -162,7 +162,8 @@ def rec(b,page,ty,t,d,v,u,size,pages,cat="",ct=""):
     # 精简字段：url 与 pdf 重复、_sx 由前端启动时统一计算，可省约 25% 传输体积
     return {"t":t,"b":b,"d":d or "","ty":ty or "说明书","v":v or "","l":"中文",
       "pdf":u,"size":size or "","kw":kw,
-      "sum":"%s %s（%d页），来源品牌官网，免费在线查看。"%(b,cat or ty,pages or 0),
+      "sum":("%s %s（共%d页），来源品牌官网，支持在线预览与下载。"%(b,cat or ty,pages)
+             if pages else "%s %s，来源品牌官网，支持在线预览与下载。"%(b,cat or ty)),
       "src":"官网直链","pages":pages or 0,"ct":ct}
 
 out=[]
@@ -430,6 +431,7 @@ for _bk,_info in BRANDS.items():
 # 去重（按 pdf URL）+ 采集时间继承
 # 读取旧docs-3.js，已有文档保持原ct，新增文档ct设为当前时间
 old_ct={}
+old_recs=[]
 try:
     import glob, re as _re
     _old_files=sorted(glob.glob("../dist/data/docs-3*.js"))
@@ -441,6 +443,7 @@ try:
         m=_re.search(r'DOCS=DOCS\.concat\((\[.*\])\);',old_content,re.DOTALL)
         if m:
             for r in json.loads(m.group(1)):
+                old_recs.append(r)
                 if r.get("pdf") and r.get("ct"):
                     old_ct[r["pdf"]]=r["ct"]
     print("继承旧采集时间记录数:",len(old_ct))
@@ -467,6 +470,21 @@ for r in out:
         # 新增文档且未设置ct：用当前采集时间
         r["ct"]=now_str
     uniq.append(r)
+
+# 保留历史“孤儿品牌”记录：某些品牌由一次性脚本写入分片、没有 manifest，
+# 重建时若直接丢弃会导致总数骤减。仅保留新数据中完全不存在的品牌。
+try:
+    _new_brands={r.get("b") for r in uniq}
+    _keep=0
+    for r in old_recs:
+        k=r.get("pdf") or ""
+        if not k.startswith("http") or k in seen:continue
+        if (r.get("b") or "") in _new_brands:continue
+        r.pop("url",None);r.pop("_sx",None)
+        seen.add(k);uniq.append(r);_keep+=1
+    if _keep:print("保留历史孤儿品牌记录:",_keep)
+except Exception as e:
+    print("保留历史记录失败:",e)
 
 # === 本地PDF匹配已禁用 ===
 # 30GB PDF 无法通过 git 部署到 Cloudflare Pages，本地路径线上会 404。
