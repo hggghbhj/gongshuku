@@ -57,7 +57,6 @@ body{background:#eef1f5;color:#17212b}
     <span class="badge" id="srcBadge">在线预览</span>
     <span id="pginfo"></span>
     <span class="spacer"></span>
-    <button class="btn" id="btnTr">🌐 翻译</button>
     <button class="btn" id="btnOpen">↗ 新窗口</button>
   </div>
 </div>
@@ -154,7 +153,6 @@ else if(!isLocalPdf(RAW)&&!directOk(RAW)){
 }else{
 document.getElementById('btnOpen').onclick=()=>window.open(safeOpen(RAW),'_blank','noopener');
 document.getElementById('btnDl').onclick=()=>window.open(safeOpen(RAW),'_blank','noopener');
-document.getElementById('btnTr').onclick=()=>location.href='viewer.html?pdf='+encodeURIComponent(RAW)+'&title='+encodeURIComponent(TITLE);
 }
 // 安全打开：对中文路径做百分号编码，避免浏览器无法解析
 function safeOpen(u){

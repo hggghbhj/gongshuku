@@ -5,7 +5,10 @@ from pw_util import chromium_path
 文件托管: https://aosspic10001.websiteonline.cn/proc9f479/other/
 """
 import urllib.request, ssl, os, json, re, io, time
-import libarchive
+try:
+    import libarchive
+except ImportError:
+    libarchive=None
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,12 +66,20 @@ def download_and_extract(url, name):
         # 用libarchive解压（支持rar/zip等）
         pdf_data = None
         pdf_name = None
-        with libarchive.memory_reader(data) as archive:
-            for entry in archive:
-                if entry.name.lower().endswith('.pdf'):
-                    pdf_name = entry.name
-                    pdf_data = b''.join(entry.get_blocks())
-                    break
+        if libarchive is not None:
+            with libarchive.memory_reader(data) as archive:
+                for entry in archive:
+                    if entry.name.lower().endswith('.pdf'):
+                        pdf_name = entry.name
+                        pdf_data = b''.join(entry.get_blocks())
+                        break
+        else:
+            # 无 libarchive 时退回 zipfile（zip 包可用）
+            import zipfile
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                for n in z.namelist():
+                    if n.lower().endswith('.pdf'):
+                        pdf_name=n; pdf_data=z.read(n); break
         
         if not pdf_data:
             return None, "无PDF"

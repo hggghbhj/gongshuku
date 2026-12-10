@@ -9,19 +9,26 @@ import os,json,subprocess,time,sys,urllib.request,urllib.error,re,glob
 HERE=os.path.dirname(os.path.abspath(__file__));os.chdir(HERE)
 
 def load_docs():
-    """从docs-3.js解析所有文档"""
-    fp="docs-3.js"
-    if not os.path.exists(fp):
-        # 尝试从dist读取
-        fp="../dist/data/docs-3.js"
-    if not os.path.exists(fp):return []
-    with open(fp,"r",encoding="utf-8") as f:
-        txt=f.read()
-    # 提取JSON数组
-    m=re.search(r'\[.*\]',txt,re.DOTALL)
-    if not m:return []
-    try:return json.loads(m.group())
-    except:return []
+    """从 docs-3a..d 分片解析所有文档（兼容旧的 docs-3.js）"""
+    import itertools
+    files=["docs-3a.js","docs-3b.js","docs-3c.js","docs-3d.js"]
+    out=[]
+    for fn in files:
+        fp=fn if os.path.exists(fn) else os.path.join("..","dist","data",fn)
+        if not os.path.exists(fp):continue
+        txt=open(fp,"r",encoding="utf-8").read()
+        m=re.search(r'\[.*\]',txt,re.DOTALL)
+        if not m:continue
+        try:out.extend(json.loads(m.group()))
+        except Exception as e:print("解析失败",fn,e)
+    if not out:
+        fp="docs-3.js" if os.path.exists("docs-3.js") else "../dist/data/docs-3.js"
+        if os.path.exists(fp):
+            m=re.search(r'\[.*\]',open(fp,encoding="utf-8").read(),re.DOTALL)
+            if m:
+                try:out=json.loads(m.group())
+                except Exception:pass
+    return out
 
 def check_url(url,timeout=15):
     """检测URL可访问性，返回(status, content_type, content_length)"""
@@ -103,8 +110,21 @@ def main():
     docs=load_docs()
     print(f"共加载 {len(docs)} 份文档")
     # 只检查有PDF直链的
-    pdf_docs=[d for d in docs if d.get("pdf")]
+    pdf_docs=[d for d in docs if d.get("pdf") and (".pdf" in str(d.get("pdf","")).lower())]
     print(f"其中PDF直链 {len(pdf_docs)} 份")
+    # 全量2.8万条在60分钟内查不完：每轮抽检1200条，按偏移滚动覆盖全站
+    LIMIT=int(os.environ.get("HEALTH_LIMIT","1200"))
+    state_fp="health_state.json"
+    off=0
+    try:
+        if os.path.exists(state_fp):off=int(json.load(open(state_fp)).get("offset",0))
+    except Exception:pass
+    n=len(pdf_docs)
+    if n>LIMIT:
+        pdf_docs=[pdf_docs[(off+i)%n] for i in range(LIMIT)]
+        off=(off+LIMIT)%n
+        json.dump({"offset":off},open(state_fp,"w"))
+        print(f"本轮抽检 {LIMIT} 条（下轮偏移 {off}），约 {(n+LIMIT-1)//LIMIT} 轮覆盖全站")
     bad=[]
     bad_by_brand={}
     checked=0
