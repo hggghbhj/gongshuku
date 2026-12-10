@@ -1650,6 +1650,7 @@ function detectApi(){
   }
 }
 async function ping(){
+  if(!API_BASE)return;
   try{
     const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),2500);
     const r=await fetch(API_BASE+'/api/status',{signal:ctrl.signal});
