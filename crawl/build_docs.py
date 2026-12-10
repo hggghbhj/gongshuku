@@ -162,7 +162,7 @@ def rec(b,page,ty,t,d,v,u,size,pages,cat="",ct=""):
         ct=BRAND_DATE.get(bkey,d or "2026-01-01")
     # 精简字段：url 与 pdf 重复、_sx 由前端启动时统一计算，可省约 25% 传输体积
     return {"t":t,"b":b,"d":d or "","ty":ty or "说明书","v":v or "","l":"中文",
-      "pdf":u,"size":size or "","kw":kw,
+      "pdf":_fix_local(u),"size":size or "","kw":kw,
       "sum":(("%s %s（共%d页），来源品牌官网，支持在线预览与下载。"%(b,cat or ty,pages))
              if pages and str(u).lower().split("?")[0].endswith(".pdf")
              else (("%s %s（共%d页），来源品牌官网，可前往官网下载页面获取。"%(b,cat or ty,pages))
@@ -170,6 +170,10 @@ def rec(b,page,ty,t,d,v,u,size,pages,cat="",ct=""):
       "src":"官网直链","pages":pages or 0,"ct":ct}
 
 out=[]
+
+def _fix_local(u):
+    return u.replace("/data/pdf/","/pdfs/") if isinstance(u,str) else u
+
 def load(brand):
     fn=brand+"_manifest.json"
     if os.path.exists(fn):
