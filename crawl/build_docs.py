@@ -5,6 +5,7 @@ import json,os,re,time,glob
 BRANDS={
  "coolmay":{"b":"顾美科技","page":"http://www.coolmay.com","ty_default":"使用手册"},
  "elitech":{"b":"精创电气","page":"https://www.e-elitech.com/index.php?v=new_manual","ty_default":"说明书"},
+ "hanbell":{"b":"汉钟精机","page":"https://www.hanbell.com.cn/","ty_default":"产品样本"},
  "xinje":{"b":"信捷电气","page":"https://www.xinje.com/web/downloadCenter/index","ty_default":"产品手册"},
  "leisai":{"b":"雷赛智能","page":"https://www.leisai.com/downloads.html","ty_default":"产品手册"},
  "sinee":{"b":"正弦电气","page":"https://www.sinee.cn/47/","ty_default":"用户手册"},
