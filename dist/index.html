@@ -897,7 +897,7 @@ function docCard(d,terms){
 
     }else{
       const lab=isArc?'下载压缩包':(isDoc?'下载文档':'前往官网下载');
-      acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+lab+(fm?' · '+fm.toUpperCase():'')+'</a>';
+      acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+lab+((isArc||isDoc)&&fm?' · '+fm.toUpperCase():'')+'</a>';
     }
   }else{
     acts+='<span class="btn btn-page" style="opacity:.55;cursor:default">'+ICON.page+'暂未找到免费直链</span>';

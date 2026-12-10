@@ -302,24 +302,36 @@ async function openWith(url,mode){
     s.innerHTML='<div class="ph"><span class="pnum">第 '+n+' 页</span></div>';
     pagesEl.appendChild(s);sheets.push(s);
   }
-  // 懒渲染：降低预加载范围，减少后台请求
-  const io=new IntersectionObserver((entries)=>{
-    entries.forEach(en=>{
-      if(!en.isIntersecting)return;
-      const n=Number(en.target.getAttribute('data-n'));
-      if(en.target.getAttribute('data-done'))return;
-      en.target.setAttribute('data-done','1');
-      const _ph=en.target.querySelector('.ph');
-      if(_ph)_ph.innerHTML='<span class="spin"></span>';
-      pdfDoc.getPage(n).then(pg=>renderInto(en.target,pg,n)).catch(err=>{
-        console.warn('page render failed',n,err&&err.message||err);
-        const ph=en.target.querySelector('.ph');if(ph)ph.innerHTML='第 '+n+' 页渲染失败';
-      });
-    });
-  },{rootMargin:'200px 0px'});
-  sheets.forEach((s,i)=>{s.setAttribute('data-n',String(i+1));io.observe(s);});
+  // 懒渲染：只渲染视口附近页，避免一次拉完整份大文件
+  let _rendering=0; const MAX_CONCURRENT=2;
+  function renderPageAt(i){
+    const s=sheets[i];
+    if(!s||s.getAttribute('data-done'))return;
+    if(_rendering>=MAX_CONCURRENT)return;
+    s.setAttribute('data-done','1');
+    const ph=s.querySelector('.ph'); if(ph)ph.innerHTML='<span class="spin"></span>';
+    _rendering++;
+    const n=i+1;
+    pdfDoc.getPage(n).then(pg=>renderInto(s,pg,n)).catch(err=>{
+      console.warn('page render failed',n,err&&err.message||err);
+      const q=s.querySelector('.ph');if(q)q.innerHTML='第 '+n+' 页渲染失败';
+    }).then(()=>{_rendering--;setTimeout(renderVisible,60);});
+  }
+  function renderVisible(){
+    const vh=window.innerHeight||900;
+    for(let i=0;i<sheets.length;i++){
+      if(_rendering>=MAX_CONCURRENT)break;
+      const r=sheets[i].getBoundingClientRect();
+      if(r.bottom>-100 && r.top<vh+100)renderPageAt(i);
+    }
+  }
+  let _t=null;
+  window.addEventListener('scroll',function(){if(_t)return;_t=setTimeout(function(){_t=null;renderVisible();},100);},{passive:true});
+  window.addEventListener('resize',function(){renderVisible();});
+  sheets.forEach(function(s,i){s.setAttribute('data-n',String(i+1));});
+  renderVisible();
+  setTimeout(renderVisible,300);
 }
-
 if(!RAW){showError('缺少 PDF 地址。','nourl');}
 else if(!isLocalPdf(RAW)&&!directOk(RAW)){/*外链已在前面提示去官网，不加载*/}
 else{
