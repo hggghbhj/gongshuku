@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // 版本自动检测：发现新版本自动刷新
-var PAGE_VERSION='20260928-1701';
+var PAGE_VERSION='20261210-1210';
 try{
   if(localStorage.getItem('gs_ver')!==PAGE_VERSION){
     localStorage.setItem('gs_ver',PAGE_VERSION);
@@ -668,9 +668,12 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);updateCountdown();
 </script>
-<script src="data/docs-1.js?v=20261024-2040"></script>
-<script src="data/docs-2.js?v=20261024-2040"></script>
-<script src="data/docs-3.js?v=20261024-2040"></script>
+<script defer src="data/docs-1.js?v=20261210-1210"></script>
+<script defer src="data/docs-2.js?v=20261210-1210"></script>
+<script defer src="data/docs-3a.js?v=20261210-1210"></script>
+<script defer src="data/docs-3b.js?v=20261210-1210"></script>
+<script defer src="data/docs-3c.js?v=20261210-1210"></script>
+<script defer src="data/docs-3d.js?v=20261210-1210"></script>
 <script>;
 
 /* ===== 归一化与匹配 ===== */
@@ -726,18 +729,24 @@ function brandAliasText(b){
   });
   return parts.join(' ');
 }
-DOCS.forEach(d=>{
-  d._sx=norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '));
-  d._title=norm(d.t);
-  d._dl=(d.hit||d.h||0);
-});
+function prepDocIndex(){
+  DOCS.forEach(d=>{
+    d._sx=norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '));
+    d._title=norm(d.t);
+    d._dl=(d.hit||d.h||0);
+  });
+}
 
 /* ===== 状态 ===== */
 const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),pdfOnly:false,latestOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
 
 /* ===== 品牌/类型统计 ===== */
 const BRAND_COUNT={},TYPE_COUNT={};
-DOCS.forEach(d=>{if(d.b)BRAND_COUNT[d.b]=(BRAND_COUNT[d.b]||0)+1;TYPE_COUNT[d.ty]=(TYPE_COUNT[d.ty]||0)+1;});
+function prepCounts(){
+  for(const k in BRAND_COUNT)delete BRAND_COUNT[k];
+  for(const k in TYPE_COUNT)delete TYPE_COUNT[k];
+  DOCS.forEach(d=>{if(d.b)BRAND_COUNT[d.b]=(BRAND_COUNT[d.b]||0)+1;TYPE_COUNT[d.ty]=(TYPE_COUNT[d.ty]||0)+1;});
+}
 const TYPE_ORDER=['使用手册','产品样本','程序例程','维修故障','软件','图纸','案例方案','培训','标准','其他'];
 const HOT=['西门子','三菱电机','台达','欧姆龙','施耐德电气','汇川','ABB','丹佛斯','英威腾','安川电机','松下电器机电','富士电机','罗克韦尔自动化','威纶通','信捷','比泽尔','卡乐','横河'];
 
@@ -1310,8 +1319,13 @@ function moveSug(dir,e){
   if(rows[sugIdx]&&rows[sugIdx].scrollIntoView)rows[sugIdx].scrollIntoView({block:'nearest'});
 }
 
-/* ===== 首屏渲染（数据分片在本脚本前已同步加载） ===== */
-try{renderHome();}catch(e){console.error('renderHome init error:',e);}
+/* ===== 首屏渲染：defer 数据脚本执行完（DOMContentLoaded）后再启动 ===== */
+function bootWithData(){
+  try{prepDocIndex();prepCounts();}catch(e){console.error('prep error:',e);}
+  try{renderHome();}catch(e){console.error('renderHome init error:',e);}
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',bootWithData);}
+else{bootWithData();}
 
 </script>
 <!-- GSK-APP-START -->

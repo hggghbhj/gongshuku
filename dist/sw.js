@@ -1,6 +1,7 @@
 /* 工书库 Service Worker：外壳离线缓存，数据分片 network-first；PDF 和 vendor 库不缓存直连网络。 */
-const CACHE='gongshuku-v'+"20261008-2130";
-const SHELL=['./index.html','./data/docs-1.js','./data/docs-2.js','./data/docs-3.js','./data/stats.json','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png','./viewer.html','./reader.html','./vendor/pdf.min.js','./vendor/pdf.worker.min.js'];
+const CACHE='gongshuku-v'+"20261210-1210";
+// 数据分片体积大，不做安装期预缓存，改为首次访问时按需写入缓存
+const SHELL=['./index.html','./data/stats.json','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png','./viewer.html','./reader.html','./vendor/pdf.min.js','./vendor/pdf.worker.min.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL).catch(function(){return c.add('./index.html');});}).then(function(){return self.skipWaiting();}));
 });

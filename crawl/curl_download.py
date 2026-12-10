@@ -7,9 +7,13 @@ fails = [f for f in d.get('failures',[]) if f.get('brand') in ('海为','和利�
 os.makedirs('dist/pdfs', exist_ok=True)
 ok = 0; fail = 0; changed = False
 
-s = open('dist/data/docs-3.js', encoding='utf-8').read()
-m = re.search(r'DOCS=DOCS\.concat\((\[.*\])\);', s, re.DOTALL)
-docs = json.loads(m.group(1))
+import glob
+docs = []
+for _fn in sorted(glob.glob('dist/data/docs-3*.js')):
+    _s = open(_fn, encoding='utf-8').read()
+    _m = re.search(r'DOCS=DOCS\.concat\((\[.*\])\);', _s, re.DOTALL)
+    if _m:
+        docs += json.loads(_m.group(1))
 
 for f in fails:
     url = f['url']; brand = f['brand']; title = f['title']
@@ -43,7 +47,9 @@ for f in fails:
         fail += 1
 
 if changed:
-    out = '/* 工书库数据分片3 */\nDOCS=DOCS.concat(' + json.dumps(docs, ensure_ascii=False, separators=(',',':')) + ');\n'
-    open('dist/data/docs-3.js', 'w', encoding='utf-8').write(out)
+    out = '/* 工书库数据分片3a */\nDOCS=DOCS.concat(' + json.dumps(docs, ensure_ascii=False, separators=(',',':')) + ');\n'
+    open('dist/data/docs-3a.js', 'w', encoding='utf-8').write(out)
+    for _sfx in 'bcd':
+        open('dist/data/docs-3%s.js' % _sfx, 'w', encoding='utf-8').write('/* 工书库数据分片3%s（下载归档后合并，预留空片） */\nDOCS=DOCS.concat([]);\n' % _sfx)
 
 print('=== 结果: 成功', ok, '失败', fail, '===')

@@ -1,36 +1,68 @@
-// 代理需要Referer的PDF链接
+// PDF 代理：为需要 Referer / 防盗链 / 境外访问受限的说明书提供中转。
+// v2：多轮重试（换 UA / 换 Referer / 去 Referer），提升 520/522/526/403 的命中率。
 export async function onRequestGet({ request }) {
   const url = new URL(request.url);
   const target = url.searchParams.get('url');
   if (!target) return new Response('Missing url', { status: 400 });
-
-  // 安全检查：只允许http/https
   if (!target.startsWith('http://') && !target.startsWith('https://')) {
     return new Response('Invalid url', { status: 400 });
   }
 
+  let host = '';
+  let parent = '';
   try {
-    const targetHost = new URL(target).hostname;
-    const referer = new URL(target).origin + '/';
-
-    const resp = await fetch(target, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'Referer': referer,
-        'Accept': 'application/pdf,*/*'
-      },
-      redirect: 'follow'
-    });
-
-    // 流式返回
-    const headers = new Headers(resp.headers);
-    headers.set('Access-Control-Allow-Origin', '*');
-    headers.set('Cache-Control', 'public, max-age=3600');
-    return new Response(resp.body, {
-      status: resp.status,
-      headers
-    });
+    host = new URL(target).hostname;
+    // 去掉常见 CDN 前缀，拿到品牌主域作为 Referer 备选
+    parent = host.replace(/^(oss|cdn|files|dl|download|static|assets|file|upload)\./, '');
   } catch (e) {
-    return new Response('Fetch error: ' + e.message, { status: 502 });
+    return new Response('Invalid url', { status: 400 });
   }
+
+  const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+  const UA_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
+  const attempts = [
+    { ua: UA_CHROME, ref: 'https://' + host + '/' },
+    { ua: UA_SAFARI, ref: 'https://' + parent + '/' },
+    { ua: UA_CHROME, ref: null }
+  ];
+
+  let lastStatus = 0;
+  let lastMsg = '';
+  for (const a of attempts) {
+    const headers = {
+      'User-Agent': a.ua,
+      'Accept': 'application/pdf,application/octet-stream,*/*;q=0.8',
+      'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8'
+    };
+    if (a.ref) headers['Referer'] = a.ref;
+    try {
+      const resp = await fetch(target, { headers, redirect: 'follow' });
+      if (resp.ok || resp.status === 206 || resp.status === 304) {
+        const out = new Headers();
+        out.set('Content-Type', resp.headers.get('content-type') || 'application/pdf');
+        const cl = resp.headers.get('content-length');
+        if (cl) out.set('Content-Length', cl);
+        const cr = resp.headers.get('content-range');
+        if (cr) out.set('Content-Range', cr);
+        const ar = resp.headers.get('accept-ranges');
+        if (ar) out.set('Accept-Ranges', ar);
+        out.set('Access-Control-Allow-Origin', '*');
+        out.set('Cache-Control', 'public, max-age=3600');
+        return new Response(resp.body, { status: resp.status, headers: out });
+      }
+      lastStatus = resp.status;
+      lastMsg = 'upstream ' + resp.status;
+    } catch (e) {
+      lastMsg = e && e.message ? e.message : 'fetch failed';
+    }
+  }
+
+  return new Response('预览暂不可用：' + (lastMsg || ('HTTP ' + lastStatus)), {
+    status: 502,
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store'
+    }
+  });
 }

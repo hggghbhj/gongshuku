@@ -6,18 +6,22 @@
 const CACHE_KEY = 'https://health-cache.local/report';
 
 async function getDocsList() {
-  // 从 docs-3.js 提取PDF列表
-  try {
-    const resp = await fetch('https://gongshuku.pages.dev/data/docs-3.js');
-    const text = await resp.text();
-    // 提取 JSON 数组
-    const start = text.indexOf('[');
-    const end = text.lastIndexOf(']');
-    const json = text.slice(start, end + 1);
-    return JSON.parse(json);
-  } catch (e) {
-    return [];
+  // 数据已按 a/b/c/d 分片，逐片拉取后合并
+  const shards = ['a','b','c','d'];
+  const all = [];
+  for (const s of shards) {
+    try {
+      const resp = await fetch(`https://gongshuku.pages.dev/data/docs-3${s}.js`);
+      if (!resp.ok) continue;
+      const text = await resp.text();
+      const start = text.indexOf('[');
+      const end = text.lastIndexOf(']');
+      if (start < 0 || end <= start) continue;
+      const arr = JSON.parse(text.slice(start, end + 1));
+      all.push(...arr);
+    } catch (e) { /* 单片刻失败不影响其余 */ }
   }
+  return all;
 }
 
 function refererFor(u) {

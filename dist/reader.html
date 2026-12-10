@@ -271,7 +271,35 @@ async function openWith(url,mode){
 if(!RAW){showError('缺少 PDF 地址。','nourl');}
 else if(!isLocalPdf(RAW)&&!directOk(RAW)){/*外链已在前面提示去官网，不加载*/}
 else{
+  startLoad();
+}
+function showDownloadPage(){
+  loadingEl.style.display='none'; pagesEl.innerHTML='';
+  errEl.style.display='block';
+  errEl.innerHTML='<div class="big">📄 该资料需在厂家官网下载</div>'+
+    '<div>这个链接是厂商的下载页，不是 PDF 文件本身。点下面按钮去官网直接获取。</div>'+
+    '<div class="btns">'+
+      '<a class="e-btn" href="'+RAW.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">↗ 打开厂家下载页</a>'+
+      '<a class="e-btn alt" href="/?q='+encodeURIComponent(TITLE)+'">🔍 找同类可直取说明书</a>'+
+    '</div>';
+  report(false,{reason:'downloadpage'});
+}
+async function startLoad(){
   triedModes=[];
+  // 非 .pdf 结尾的链接先探测真实类型：厂商下载页返回 HTML，直接给官网入口而不是报一串错误
+  // 明确的厂商下载页特征：不探测，立即给出官网入口（避免白等十几秒）
+  if(!isLocalPdf(RAW) && /downloadcentercounter|downloadcenter|confirmation|\/download|down\.aspx|download\.aspx|\/dl_center\//i.test(RAW)){
+    showDownloadPage(); return;
+  }
+  if(!isLocalPdf(RAW) && !/\.pdf(\?|#|$)/i.test(RAW)){
+    try{
+      const ac=new AbortController(); const tm=setTimeout(()=>ac.abort(), 4000);
+      const r=await fetch(loadUrl(RAW),{method:'GET',headers:{Range:'bytes=0-0'},signal:ac.signal});
+      clearTimeout(tm);
+      const ct=(r.headers.get('content-type')||'').toLowerCase();
+      if(ct.indexOf('pdf')<0 && ct.indexOf('octet-stream')<0){ showDownloadPage(); return; }
+    }catch(e){/* 探测失败则按原流程尝试 */}
+  }
   const firstUrl=loadUrl(RAW);
   triedModes.push('direct');openWith(firstUrl,'direct');
 }

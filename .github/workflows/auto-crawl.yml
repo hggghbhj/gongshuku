@@ -51,14 +51,14 @@ jobs:
       - name: 确保stats.json存在
         run: python crawl/ensure_stats.py
 
-      - name: 重建docs-3.js（统一外链+代理，不匹配本地路径）
+      - name: 重建数据分片（统一外链+代理，不匹配本地路径）
         run: |
           cd crawl && python build_docs.py
           cd ..
-          if [ -f crawl/docs-3.js ]; then
-            cp crawl/docs-3.js dist/data/docs-3.js
-            echo "docs-3条目数: $(grep -o '"pdf"' crawl/docs-3.js | wc -l)"
-          fi
+          rm -f dist/data/docs-3.js
+          cp crawl/docs-3*.js dist/data/
+          echo "分片: $(ls dist/data/docs-3*.js | wc -l) 个"
+          echo "总条目数: $(grep -ho '"pdf"' dist/data/docs-3*.js | wc -l)"
 
       - name: 部署到Cloudflare Pages
         env:
@@ -76,7 +76,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add crawl/*_manifest.json crawl/cloud_crawl_state.json dist/data/stats.json dist/data/docs-3.js 2>/dev/null || true
+          git add crawl/*_manifest.json crawl/cloud_crawl_state.json dist/data/stats.json dist/data/docs-3*.js 2>/dev/null || true
           git commit -m "chore(auto): 更新采集清单" || echo "无清单变更"
           git pull --rebase origin main || true
           git push origin main || echo "push失败，下次重试"

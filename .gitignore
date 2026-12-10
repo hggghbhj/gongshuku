@@ -4,6 +4,7 @@ crawl/pdfs/
 crawl/receiver.out
 crawl/docs_new_records.json
 crawl/docs-3.js
+crawl/docs-3*.js
 crawl/cm_*.html
 node_modules/
 .DS_Store

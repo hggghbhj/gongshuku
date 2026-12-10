@@ -159,11 +159,11 @@ def rec(b,page,ty,t,d,v,u,size,pages,cat="",ct=""):
             if v2.get("b")==b:
                 bkey=k;break
         ct=BRAND_DATE.get(bkey,d or "2026-01-01")
+    # 精简字段：url 与 pdf 重复、_sx 由前端启动时统一计算，可省约 25% 传输体积
     return {"t":t,"b":b,"d":d or "","ty":ty or "说明书","v":v or "","l":"中文",
-      "url":page,"pdf":u,"size":size or "","kw":kw,
+      "pdf":u,"size":size or "","kw":kw,
       "sum":"%s %s（%d页），来源品牌官网，免费在线查看。"%(b,cat or ty,pages or 0),
-      "src":"官网直链","pages":pages or 0,"ct":ct,
-      "_sx":norm(" ".join([t,b,kw,cat]))}
+      "src":"官网直链","pages":pages or 0,"ct":ct}
 
 out=[]
 def load(brand):
@@ -399,12 +399,12 @@ for x in load("cocis"):
 for x in load("abb_motor"):
     info=BRANDS["abb"]
     out.append(rec(info["b"],info["page"],x.get("cat","手册"),x.get("name"),"","",x.get("url"),x.get("size",""),x.get("pages")))
-# 普传：kv_powtran.json 已是标准格式，补充 _sx/src/ct
+# 普传：kv_powtran.json 已是标准格式，补充 src/ct
 if os.path.exists("kv_powtran.json"):
     powtran_ct=BRAND_DATE.get("powtran","2026-09-20")
     for x in json.load(open("kv_powtran.json",encoding="utf-8")):
         r=dict(x);r["src"]="官网直链";r["pages"]=0
-        r["_sx"]=norm(" ".join([r.get("t",""),r.get("b",""),r.get("kw","")]))
+        r.pop("_sx",None);r.pop("url",None)
         r["ct"]=powtran_ct
         out.append(r)
 
@@ -431,18 +431,21 @@ for _bk,_info in BRANDS.items():
 # 读取旧docs-3.js，已有文档保持原ct，新增文档ct设为当前时间
 old_ct={}
 try:
-    if os.path.exists("../dist/data/docs-3.js"):
-        with open("../dist/data/docs-3.js","r",encoding="utf-8") as f:
+    import glob, re as _re
+    _old_files=sorted(glob.glob("../dist/data/docs-3*.js"))
+    if not _old_files and os.path.exists("../dist/data/docs-3.js"):
+        _old_files=["../dist/data/docs-3.js"]
+    for _fn in _old_files:
+        with open(_fn,"r",encoding="utf-8") as f:
             old_content=f.read()
-        import re
-        m=re.search(r'DOCS=DOCS\.concat\((\[.*\])\);',old_content,re.DOTALL)
+        m=_re.search(r'DOCS=DOCS\.concat\((\[.*\])\);',old_content,re.DOTALL)
         if m:
-            old_data=json.loads(m.group(1))
-            for r in old_data:
+            for r in json.loads(m.group(1)):
                 if r.get("pdf") and r.get("ct"):
                     old_ct[r["pdf"]]=r["ct"]
+    print("继承旧采集时间记录数:",len(old_ct))
 except Exception as e:
-    print("读取旧docs-3.js失败:",e)
+    print("读取旧数据分片失败:",e)
 
 now_str=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime())
 seen=set();uniq=[]
@@ -488,13 +491,56 @@ json.dump(uniq,open("docs_new_records.json","w",encoding="utf-8"),ensure_ascii=F
 for _r in uniq:
     if "/pdfs/pdfs/" in (_r.get("pdf") or ""):
         _r["pdf"] = _r["pdf"].replace("/pdfs/pdfs/","/pdfs/")
-# 写 JS 分片
-with open("docs-3.js","w",encoding="utf-8") as f:
-    f.write("/* 工书库数据分片3：品牌官网免费直链（自动采集，每3小时增量更新） */\n")
-    f.write("DOCS=DOCS.concat(")
-    json.dump(uniq,f,ensure_ascii=False,separators=(",",":"))
-    f.write(");\n")
+# 写 JS 分片：按品牌聚合后切成 4 块，单块控制在 3MB 以内
+# （Cloudflare 对超大文件的 brotli 实时压缩会超时，必须拆分）
 from collections import Counter
-print("生成官网直链记录:",len(uniq))
+import math
+
+def _pack(records, parts=4):
+    """按品牌聚合、均衡切分为 parts 块，避免同一品牌被切得太散"""
+    if not records:
+        return [[] for _ in range(parts)]
+    by_brand = {}
+    for r in records:
+        by_brand.setdefault(r.get("b",""), []).append(r)
+    target = math.ceil(len(records)/parts)
+    chunks, cur = [], []
+    for _b, rs in sorted(by_brand.items(), key=lambda kv: -len(kv[1])):
+        if cur and len(cur)+len(rs) > target and len(chunks) < parts-1:
+            chunks.append(cur); cur=[]
+        cur.extend(rs)
+    chunks.append(cur)
+    while len(chunks) < parts:
+        chunks.append([])
+    return chunks
+
+SUFFIXES = ["a","b","c","d"]
+chunks = _pack(uniq, len(SUFFIXES))
+total_size = 0
+for sfx, part in zip(SUFFIXES, chunks):
+    fn = "docs-3%s.js" % sfx
+    body = json.dumps(part, ensure_ascii=False, separators=(",",":"))
+    with open(fn, "w", encoding="utf-8") as f:
+        f.write("/* 工书库数据分片3%s：品牌官网免费直链（自动采集，每3小时增量更新） */\n" % sfx)
+        f.write("DOCS=DOCS.concat(")
+        f.write(body)
+        f.write(");\n")
+    total_size += os.path.getsize(fn)
+    print("  %s: %d 条 / %.2f MB" % (fn, len(part), os.path.getsize(fn)/1048576))
+
+# 同步到 dist（本地构建可直接部署；workflow 也会再复制一次）
+_dist = "../dist/data"
+if os.path.isdir(_dist):
+    import glob as _g
+    for fn in _g.glob(os.path.join(_dist, "docs-3*.js")):
+        os.remove(fn)
+    for sfx in SUFFIXES:
+        src = "docs-3%s.js" % sfx
+        if os.path.exists(src):
+            import shutil
+            shutil.copyfile(src, os.path.join(_dist, src))
+    print("已同步到 dist/data，并清理旧的大分片")
+
+print("生成官网直链记录:", len(uniq))
 print(dict(Counter(r["b"] for r in uniq)))
-print("docs-3.js 大小: %.2f MB"%(os.path.getsize("docs-3.js")/1048576))
+print("docs-3 分片合计: %.2f MB（原单文件约 %.1f MB）" % (total_size/1048576, total_size/1048576/0.74))

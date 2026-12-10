@@ -7,7 +7,7 @@
 import json, os, time, urllib.request, urllib.parse, ssl, sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-DOCS_FILE = "../dist/data/docs-3.js"
+DOCS_GLOB = "../dist/data/docs-3*.js"
 REPORT_FILE = "pdf_health_report.json"
 TIMEOUT = 15
 MAX_WORKERS = 10
@@ -64,11 +64,20 @@ def fix_url(url):
     return url
 
 def load_docs():
-    with open(DOCS_FILE, 'r', encoding='utf-8') as f:
-        content = f.read()
-    start = content.find('[')
-    end = content.rfind(']')
-    return json.loads(content[start:end+1])
+    """分片已拆成 docs-3a..d.js，合并读取"""
+    import glob
+    docs = []
+    files = sorted(glob.glob(DOCS_GLOB))
+    if not files and os.path.exists("../dist/data/docs-3.js"):
+        files = ["../dist/data/docs-3.js"]
+    for fn in files:
+        with open(fn, 'r', encoding='utf-8') as f:
+            content = f.read()
+        start = content.find('[')
+        end = content.rfind(']')
+        if start >= 0 and end > start:
+            docs.extend(json.loads(content[start:end+1]))
+    return docs
 
 def check_pdf(doc):
     """检测单个PDF是否正常"""
