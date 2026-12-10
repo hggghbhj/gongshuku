@@ -260,7 +260,8 @@ async function openWith(url,mode){
       en.target.setAttribute('data-done','1');
       const _ph=en.target.querySelector('.ph');
       if(_ph)_ph.innerHTML='<span class="spin"></span>';
-      pdfDoc.getPage(n).then(pg=>renderInto(en.target,pg,n)).catch(()=>{
+      pdfDoc.getPage(n).then(pg=>renderInto(en.target,pg,n)).catch(err=>{
+        console.warn('page render failed',n,err&&err.message||err);
         const ph=en.target.querySelector('.ph');if(ph)ph.innerHTML='第 '+n+' 页渲染失败';
       });
     });
