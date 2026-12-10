@@ -504,6 +504,36 @@ for _r in uniq:
         _r["pdf"] = _pdf
 print(f"本地PDF匹配已禁用（统一外链+代理），记录数: {len(uniq)}")
 
+# 压缩包（.rar/.zip）说明书已在站内解包为 /pdfs/*.pdf：构建时按映射替换，保证重建后仍可预览
+import json as _json, re as _re
+_mf = "materialized.json"
+if os.path.exists(_mf):
+    try:
+        _map = {}
+        for _m in _json.load(open(_mf, encoding="utf-8")):
+            if _m.get("url") and _m.get("out"):
+                _map.setdefault(_m["url"], []).append(_m)
+        _final, _seen = [], set()
+        for _r in uniq:
+            _u = _r.get("pdf") or ""
+            if _re.search(r"\.(rar|zip)$", _u, _re.I) and _u in _map:
+                for _m in _map[_u]:
+                    _nr = dict(_r)
+                    _nr["pdf"] = _m["out"]
+                    _nr["t"] = (_m.get("title") or _r.get("t") or "")[:80]
+                    _nr["src"] = (_r.get("src") or "").split("（")[0] + "（站内解包）"
+                    if _nr["pdf"] in _seen:
+                        continue
+                    _seen.add(_nr["pdf"])
+                    _final.append(_nr)
+            else:
+                _final.append(_r)
+        uniq = _final
+        print("压缩包映射完成，记录数: %d" % len(uniq))
+    except Exception as _e:
+        print("压缩包映射失败:", _e)
+
+
 json.dump(uniq,open("docs_new_records.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
 # 最终全局清理：修复任何残留的双 pdfs 路径
 for _r in uniq:
