@@ -114,6 +114,7 @@ window.gskPdfProgress=function(loaded,total){
   try{
     var el=document.getElementById('loadMsg');
     if(!el||!total||total<1024)return;
+    loaded=Math.min(loaded,total);
     var pct=Math.min(99,Math.round(loaded/total*100));
     el.textContent='正在加载 '+(loaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB（'+pct+'%）';
   }catch(e){}
