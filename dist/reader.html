@@ -288,7 +288,7 @@ async function startLoad(){
   triedModes=[];
   // 非 .pdf 结尾的链接先探测真实类型：厂商下载页返回 HTML，直接给官网入口而不是报一串错误
   // 明确的厂商下载页特征：不探测，立即给出官网入口（避免白等十几秒）
-  if(!isLocalPdf(RAW) && /downloadcentercounter|downloadcenter|confirmation|\/download|down\.aspx|download\.aspx|\/dl_center\//i.test(RAW)){
+  if(!isLocalPdf(RAW) && /downloadcentercounter|downloadcenter|confirmation|\/dl_center\//i.test(RAW)){
     showDownloadPage(); return;
   }
   if(!isLocalPdf(RAW) && !/\.pdf(\?|#|$)/i.test(RAW)){
