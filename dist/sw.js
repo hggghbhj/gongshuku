@@ -1,5 +1,5 @@
 /* 工书库 Service Worker：外壳离线缓存，数据分片 network-first；PDF 和 vendor 库不缓存直连网络。 */
-const CACHE='gongshuku-v'+"20261210-1254";
+const CACHE='gongshuku-v'+"20261210-1359";
 // 数据分片体积大，不做安装期预缓存，改为首次访问时按需写入缓存
 const SHELL=['./index.html','./data/stats.json','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png','./viewer.html','./reader.html','./vendor/pdf.min.js','./vendor/pdf.worker.min.js'];
 self.addEventListener('install',function(e){

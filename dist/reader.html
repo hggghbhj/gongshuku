@@ -33,6 +33,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",s
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:flex;gap:10px;box-shadow:0 -2px 12px rgba(0,0,0,.12);z-index:30}
 .bar .btn{flex:1;justify-content:center;color:var(--brand);background:#eef3f2;border-color:var(--line)}
 .bar .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* 浅色阅读器 */
+body{background:#eef1f5;color:#17212b}
+.topbar{background:#ffffff;color:#17212b;border-bottom:1px solid #e2e8f0;box-shadow:0 1px 8px rgba(15,40,70,.06)}
+.topbar .btn{background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+.topbar .btn-y{background:#f0761a;color:#fff;border-color:#f0761a}
+#pginfo{color:#64748b}
+.loading{color:#64748b}
+.sheet{box-shadow:0 2px 10px rgba(15,40,70,.12)}
+.sheet .ph{background:#f8fafc}
+.err .e-btn.alt{background:#f1f5f9;color:#0b6f83}
+.bar{box-shadow:0 -2px 10px rgba(15,40,70,.08)}
+.err .tip{color:#7a8a9e;font-size:12.5px;margin-top:8px}
+.compat-tip{max-width:900px;margin:0 auto 8px;padding:9px 12px;background:#fff8e6;border:1px solid #f3dfbd;border-radius:8px;color:#7a5a12;font-size:12.5px;line-height:1.6}
+.compat-frame{width:100%;max-width:900px;height:calc(100vh - 170px);min-height:420px;border:0;background:#fff;display:block;margin:0 auto;border-radius:8px;box-shadow:0 2px 10px rgba(15,40,70,.12)}
 </style>
 </head>
 <body>
@@ -81,7 +96,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",s
 })();
 </script>
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
-<script src="vendor/pdf-range.js?v=20261210-1254"></script>
+<script src="vendor/pdf-range.js?v=20261210-1337"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js?v=20260923-01';
 const P=new URLSearchParams(location.search);
@@ -157,16 +172,34 @@ function report(ok,extra){
       body:JSON.stringify(Object.assign({url:RAW,ok,title:TITLE,brand:P.get('brand')||''},extra||{})),keepalive:true}).catch(()=>{});
   }catch(e){}
 }
+function openCompat(){
+  try{
+    loadingEl.style.display='none'; errEl.style.display='none';
+    pagesEl.innerHTML='';
+    var tip=document.createElement('div');
+    tip.className='compat-tip';
+    tip.innerHTML='兼容模式：直接用你的网络打开厂家原文件。若下方空白，点右上角“新窗口”。';
+    pagesEl.appendChild(tip);
+    var f=document.createElement('iframe');
+    f.src=RAW; f.className='compat-frame'; f.setAttribute('referrerpolicy','no-referrer');
+    pagesEl.appendChild(f);
+    pginfo.textContent='兼容模式';
+  }catch(e){}
+}
 function showError(msg,reason){
   loadingEl.style.display='none';
   pagesEl.innerHTML='';
   errEl.style.display='block';
-  errEl.innerHTML='<div class="big">⚠ 这份说明书暂时无法正常预览</div><div>'+msg+'</div>'+
+  errEl.innerHTML='<div class="big">⚠ 这份说明书暂时无法在站内预览</div>'+
+    '<div>'+msg+'</div>'+
+    '<div class="tip">常见原因：厂家服务器只允许国内直连、拒绝了云端代理，或链接已失效。下面按钮会直接用你的浏览器打开原文件。</div>'+
     '<div class="btns">'+
-      '<a class="e-btn" href="'+RAW.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">↗ 直接打开官方原文件</a>'+
+      '<a class="e-btn" href="'+RAW.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">↗ 用浏览器打开原文件</a>'+
+      '<button class="e-btn" type="button" onclick="openCompat()">🖼 站内兼容模式打开</button>'+
       '<a class="e-btn alt" href="/?q='+encodeURIComponent(TITLE)+'">🔍 重新搜索同类说明书</a>'+
     '</div>';
   report(false,{reason:reason||'loadfail'});
+  if(reason==='blocked'){ setTimeout(openCompat, 700); }
 }
 function canvasNonBlank(cv){
   try{
@@ -235,11 +268,16 @@ async function openWith(url,mode){
     pdfDoc=await task.promise;
   }catch(e){
     const msg=String(e&&e.message||e);
+    // 云端代理被源站拒绝时，先用浏览器直连试一次（部分厂商允许跨域），不行再明确提示
+    if(/PROXY_REJECT/.test(msg) && !triedModes.includes('rawdirect')){
+      triedModes.push('rawdirect');
+      return openWith(RAW,'rawdirect');
+    }
     if(/password/i.test(msg)){showError('该文件已加密且需要密码，无法在线预览。','password');return;}
     if(/MissingPDF|404|403|network|Failed|fetch/i.test(msg)){
       if(mode==='proxy'&&!triedModes.includes('direct')){triedModes.push('direct');return openWith(RAW,'direct');}
       if(mode==='direct'&&!triedModes.includes('proxy')){triedModes.push('proxy');return openWith(proxy(RAW),'proxy');}
-      showError('官方文件链接可能已失效或服务器暂时拒绝访问（'+msg.slice(0,60)+'）。','missing');return;
+      showError('厂家服务器拒绝了云端访问，通常是只允许国内网络直连，或该链接已失效。','blocked');return;
     }
     if(/InvalidPDF|invalid/i.test(msg)){
       if(mode==='direct'&&!triedModes.includes('proxy')){triedModes.push('proxy');return openWith(proxy(RAW),'proxy');}

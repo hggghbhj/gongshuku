@@ -123,7 +123,16 @@
       rangeChunkSize: RANGE_CHUNK
     }, extra || {});
     let transport = null;
-    try { transport = await makeRangeTransport(pdfjsLib, url); } catch(e){ transport = null; }
+    try { transport = await makeRangeTransport(pdfjsLib, url); } catch(e){
+      // 源站直接拒绝（5xx/403）时，没必要再用整份 URL 重试一次，否则要白等十几秒
+      const m = String(e && e.message || e);
+      if (/chunk (4\d\d|5\d\d)|no-range/.test(m)) {
+        const err = new Error('PROXY_REJECT:' + m);
+        err.code = 'PROXY_REJECT';
+        throw err;
+      }
+      transport = null;
+    }
     if(transport){
       return pdfjsLib.getDocument(Object.assign({ range: transport }, base));
     }

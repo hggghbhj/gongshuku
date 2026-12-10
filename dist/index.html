@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // 版本自动检测：发现新版本自动刷新
-var PAGE_VERSION='20261210-1254';
+var PAGE_VERSION='20261210-1359';
 try{
   if(localStorage.getItem('gs_ver')!==PAGE_VERSION){
     localStorage.setItem('gs_ver',PAGE_VERSION);
@@ -668,12 +668,12 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);updateCountdown();
 </script>
-<script defer src="data/docs-1.js?v=20261210-1254"></script>
-<script defer src="data/docs-2.js?v=20261210-1254"></script>
-<script defer src="data/docs-3a.js?v=20261210-1254"></script>
-<script defer src="data/docs-3b.js?v=20261210-1254"></script>
-<script defer src="data/docs-3c.js?v=20261210-1254"></script>
-<script defer src="data/docs-3d.js?v=20261210-1254"></script>
+<script defer src="data/docs-1.js?v=20261210-1359"></script>
+<script defer src="data/docs-2.js?v=20261210-1359"></script>
+<script defer src="data/docs-3a.js?v=20261210-1359"></script>
+<script defer src="data/docs-3b.js?v=20261210-1359"></script>
+<script defer src="data/docs-3c.js?v=20261210-1359"></script>
+<script defer src="data/docs-3d.js?v=20261210-1359"></script>
 <script>;
 
 /* ===== 归一化与匹配 ===== */
@@ -1421,6 +1421,87 @@ else{bootWithData();}
   #gskSet .gsk-body{background:var(--bg,#eef2f3);max-width:520px;width:100%;margin-left:auto;box-shadow:-10px 0 40px rgba(0,0,0,.2)}
 }
 
+
+/* ===== 浅色主题（覆盖层，放在最后确保生效） ===== */
+:root{
+  --bg:#f6f8fb; --bg2:#ffffff; --bg3:#ffffff;
+  --card:#ffffff; --card-solid:#ffffff;
+  --ink:#17212b; --ink2:#3d4d61; --mut:#6f7f93;
+  --line:rgba(20,50,80,.10); --line2:rgba(20,50,80,.18);
+  --navy:#eef3f8; --navy2:#e3ebf3;
+  --orange:#f0761a; --orange2:#e2620d;
+  --green:#059669; --greenbg:rgba(5,150,105,.10);
+  --blue:#0b6fc0; --bluebg:rgba(11,111,192,.09);
+  --amber:#a85b00; --amberbg:rgba(168,91,0,.10);
+  --red:#c53030; --redbg:rgba(197,48,48,.08);
+  --cyan:#0b6f83; --purple:#5b45c9; --pink:#b0246a;
+  --glow-orange:none; --glow-cyan:none; --glow-green:none;
+}
+body{background:var(--bg);color:var(--ink);
+  background-image:radial-gradient(ellipse 70% 45% at 50% -10%,rgba(11,111,192,.07),transparent 70%)}
+::-webkit-scrollbar-thumb{background:#c7d2de}
+::-webkit-scrollbar-thumb:hover{background:#aebdcd}
+.topbar{background:rgba(255,255,255,.92);color:var(--ink);border-bottom:1px solid var(--line);
+  box-shadow:0 2px 14px rgba(15,40,70,.06)}
+.logo-txt b{background:linear-gradient(90deg,#12314f,#0b7285);-webkit-background-clip:text;background-clip:text}
+.logo-txt span{color:#0b7285}
+.searchbox{background:#fff;border:1px solid var(--line2);
+  box-shadow:0 2px 10px rgba(15,40,70,.06)}
+.searchbox:focus-within{box-shadow:0 0 0 3px rgba(11,111,192,.12),0 4px 14px rgba(15,40,70,.08)}
+.top-stats b{color:#0b6f83;text-shadow:none}
+.suggest{background:#fff;border:1px solid var(--line2);box-shadow:0 18px 50px rgba(15,40,70,.14)}
+.sug-sec{color:#0b6f83}
+.sug-item:hover,.sug-item.act{background:#f2f7fb}
+.sug-item .ic.b{color:#fff}
+.hero{background:linear-gradient(135deg,#ffffff 0%,#f7fbff 60%,#eff6fc 100%);
+  color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 34px rgba(15,40,70,.07)}
+.hero h1{color:#132435}
+.hero p{color:#4a5b70}
+.hero-stats .hs b{color:#16273a}
+.hero-stats .hs span{color:#6b7c91}
+.hero-stats .hs b#h-new{color:#047857}
+.hero-stats .hs b#h-countdown{color:#c2410c}
+.hero-search .searchbox{box-shadow:0 6px 20px rgba(15,40,70,.08)}
+.crawl-status{background:#f0faf6;border-color:rgba(5,150,105,.25);color:#324a42}
+.crawl-status.warn{background:#fff5f5;border-color:rgba(197,48,48,.22)}
+.panel,.doc,.brandcard,.sortsel{background:#fff;border-color:var(--line);box-shadow:0 2px 10px rgba(15,40,70,.05)}
+.doc.main{background:#fff}
+.doc:hover{box-shadow:0 8px 26px rgba(15,40,70,.10)}
+.doc-title em{background:linear-gradient(transparent 58%,rgba(240,118,26,.22) 58%);color:#c2410c}
+.tag.brand{background:#eaf6fb;color:#0b6f83;border-color:#cfe6f0}
+.tag.type{background:#eef4fb;color:#0b5fa5;border-color:#d6e5f6}
+.tag.ver{background:#fff4e2;color:#a85b00;border-color:#f3dfbd}
+.tag.lang{background:#f2f5f9;color:#3d4d61;border-color:var(--line)}
+.tag.latest{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:none}
+.tag.other{background:#f2f5f9;color:#6f7f93}
+.tag.fmt{background:#fff1e6;color:#c2410c;border-color:#f6d8bf}
+.doc-sum{color:#5a6b80}
+.doc-meta{color:#7a8a9e}
+.btn-dl{background:#eef2f7;color:#324a60;border:1px solid var(--line2);box-shadow:none}
+.btn-dl:hover{border-color:#0b6f83;color:#0b6f83;box-shadow:none}
+.btn-pdf{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 2px 10px rgba(5,150,105,.18)}
+.btn-pdf:hover{box-shadow:0 6px 16px rgba(5,150,105,.26)}
+.toolbar h2{background:linear-gradient(90deg,#16273a,#0b7285);-webkit-background-clip:text;background-clip:text}
+.toolbar .count{color:#0b5fa5;background:#eef4fb;border-color:#d6e5f6}
+.sortsel button{color:#6f7f93}
+.sortsel button.on{background:linear-gradient(135deg,#0b7285,#0b5fa5);color:#fff}
+.brandcard .nm{color:#16273a}
+.brandcard .en{color:#7a8a9e}
+.brandcard .num{color:#c2410c}
+.panel-h{color:#0b6f83;border-color:var(--line)}
+.filt label{color:#3d4d61}
+.filt label:hover{background:#f2f7fb}
+.filt label.ck{background:#eaf6fb;color:#0b6f83}
+.sw{background:#d7dfe9}
+.sw::after{background:#fff;box-shadow:0 1px 4px rgba(15,40,70,.25)}
+footer{color:#7a8a9e;border-color:var(--line)}
+footer a{color:#0b6f83}
+.crumb{color:#7a8a9e}
+.crumb b,.crumb a:hover{color:#0b6f83}
+.empty{color:#6f7f93}
+#gskPanel,#gskSet{color:var(--ink)}
+.badge-direct{font-size:11px;color:#047857}
+.badge-direct i{box-shadow:none;background:#047857}
 </style>
 <script>
 ﻿/* ========== 工书库 检索 + AI 助手 + 设置（云端/本地双模式） ==========
@@ -2196,7 +2277,13 @@ window.addEventListener('load',function(){
     if(_dq){
       var _t=document.getElementById('qtop'),_h=document.getElementById('qhome');
       if(_t)_t.value=_dq; if(_h)_h.value=_dq;
-      setTimeout(function(){try{doSearch('top');}catch(e){}}, 120);
+      var _tries=0;
+      (function _deep(){
+        try{
+          if((typeof DOCS==='undefined'||!DOCS.length)&&_tries++<40){return setTimeout(_deep,200);}
+          doSearch('top');
+        }catch(e){}
+      })();
       return;
     }
     if(typeof S!=='undefined' && S.q && S.q.trim()){
