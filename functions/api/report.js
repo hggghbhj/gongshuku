@@ -10,6 +10,8 @@ export async function onRequestOptions(){
 
 export async function onRequestPost({ request }){
   try{
+    const cl = request.headers.get('content-length');
+    if(cl && parseInt(cl,10) > 8192) return new Response('{"logged":false}', {status:413, headers:{'Content-Type':'application/json'}});
     const data = await request.json().catch(()=>({}));
     // 只记录非敏感字段：URL 的域名/路径、是否成功、原因、页数，不记录任何凭证
     const safe = {

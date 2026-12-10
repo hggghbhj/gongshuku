@@ -87,7 +87,7 @@ const pageState = {}; // n -> {text, translated}
 function showErr(msg, rawUrl){
   const e = document.getElementById('err');
   e.style.display='block';
-  e.innerHTML = msg + (rawUrl ? '<br><br><button class="btn btn-y" onclick="location.href=\'reader.html?pdf='+encodeURIComponent(rawUrl)+'&title='+encodeURIComponent(TITLE)+'\'">📄 改为在线阅读 PDF 画面</button>' : '');
+  e.innerHTML = escapeHtml(String(msg)) + (rawUrl ? '<br><br><button class="btn btn-y" onclick="location.href=\'reader.html?pdf='+encodeURIComponent(rawUrl)+'&title='+encodeURIComponent(TITLE)+'\'">📄 改为在线阅读 PDF 画面</button>' : '');
   document.getElementById('loading').style.display='none';
 }
 

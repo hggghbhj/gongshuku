@@ -40,7 +40,7 @@ fi
 
 echo ""
 echo "=== 2. 部署到Cloudflare ==="
-export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-***REMOVED***}"
+export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-${CLOUDFLARE_API_TOKEN:?请先设置环境变量}}"
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-11fbdbef946c8525ff9713e92b8ad4b3}"
 npx -y wrangler@4.136.0 pages deploy dist --project-name=gongshuku --branch=main --commit-dirty=true
 

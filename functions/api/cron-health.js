@@ -37,6 +37,10 @@ async function runFullHealth(origin, full){
 async function handle({ request, waitUntil }){
   const url = new URL(request.url);
   const force = url.searchParams.has('force');
+  // 公开接口不允许强制/同步触发全量检查（防止被当作免费探测/压测入口）
+  if(force || url.searchParams.has('sync')){
+    return new Response(JSON.stringify({error:'该参数已关闭'}), {status:403, headers:{'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'}});
+  }
   const cache = caches.default;
 
   const prevResp = await cache.match(RESULT_KEY).catch(()=>null);

@@ -2,9 +2,19 @@
 // v4：边缘缓存分块响应（Range 请求按块缓存 1 小时），重复打开/翻页不再回源；
 //     透传 Range 支持 206 分段加载；支持 HEAD 探测；CORS 暴露长度信息。
 // v2：多轮重试（换 UA / 换 Referer / 去 Referer），提升 520/522/526/403 的命中率。
+import { ALLOWED_HOSTS } from './hosts.js';
+
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const UA_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
-const CACHE_MAX_BYTES = 4 * 1024 * 1024;   // 单块超过 4MB 不缓存，避免占用边缘存储
+const CACHE_MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 48 * 1024 * 1024;   // 单份文件上限，防止被当成免费大文件中转
+
+function hostAllowed(h){
+  if(!h) return false;
+  if(/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0)/i.test(h)) return false;
+  for(const a of ALLOWED_HOSTS){ if(h===a || h.endsWith('.'+a)) return true; }
+  return false;
+}   // 单块超过 4MB 不缓存，避免占用边缘存储
 
 function cacheKeyFor(url, range) {
   // Cache API 只按 URL 建键，必须把 Range 编进查询参数，避免不同分块互相串用
@@ -29,6 +39,10 @@ async function proxy(context, headOnly) {
     parent = host.replace(/^(oss|cdn|files|dl|download|static|assets|file|upload)\./, '');
   } catch (e) {
     return new Response('Invalid url', { status: 400 });
+  }
+
+  if(!hostAllowed(host)) {
+    return new Response('该来源不在允许代理的名单内', { status: 403, headers: {'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'} });
   }
 
   const range = request.headers.get('Range') || '';
@@ -78,13 +92,13 @@ async function proxy(context, headOnly) {
         if (cr) out.set('Content-Range', cr);
         const ar = resp.headers.get('accept-ranges');
         if (ar) out.set('Accept-Ranges', ar);
-        out.set('Access-Control-Allow-Origin', '*');
-        out.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Type');
+        out.set('X-Content-Type-Options', 'nosniff');
         out.set('Cache-Control', 'public, max-age=3600');
 
         if (headOnly) return new Response(null, { status: resp.status, headers: out });
 
         const len = cl ? parseInt(cl, 10) : 0;
+        if(len > MAX_BYTES){ return new Response('文件过大，请到官网下载', { status: 413, headers: {'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'} }); }
         if (range && resp.status === 206 && len > 0 && len <= CACHE_MAX_BYTES) {
           // Cloudflare Cache API 不接受 206，这里把分块存成 200 并附带原始状态信息，
           // 命中时再还原成 206，客户端看到的仍是标准分段响应。
@@ -113,7 +127,6 @@ async function proxy(context, headOnly) {
     status: 502,
     headers: {
       'Content-Type': 'text/plain;charset=utf-8',
-      'Access-Control-Allow-Origin': '*',
       'Cache-Control': 'no-store'
     }
   });

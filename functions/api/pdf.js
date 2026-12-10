@@ -47,7 +47,6 @@ function normalizeUrl(u){
 
 function corsHeaders(extra){
   const h = {
-    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     'Access-Control-Allow-Headers': 'Range, If-Range, Content-Type, Accept',
     'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, Content-Type, Last-Modified, ETag, X-Cache',
@@ -193,7 +192,6 @@ async function handleGet({ request, waitUntil }){
   const cached = await cache.match(fullKey).catch(()=>null);
   if(cached){
     const h = new Headers(cached.headers);
-    h.set('Access-Control-Allow-Origin','*');
     h.set('X-Cache','HIT');
     return new Response(cached.body, {status:200, headers:h});
   }
@@ -234,7 +232,9 @@ export async function onRequestHead({ request }){
   try {
     const up = await fetchWithRetry(u, {...baseReqHeaders(u)});
     const h = corsHeaders({'Content-Type':'application/pdf','Accept-Ranges':'bytes'});
-    const cl = up.headers.get('content-length'); if(cl) h['Content-Length']=cl;
+    const cl = up.headers.get('content-length');
+    if(cl && parseInt(cl,10) > 48*1024*1024) return new Response('文件过大，请到官网下载',{status:413,headers:{'Content-Type':'text/plain;charset=utf-8'}});
+    if(cl) h['Content-Length']=cl;
     return new Response(null, {status:up.status, headers:h});
   }catch(e){
     return new Response(null, {status:502, headers:corsHeaders()});

@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // 版本自动检测：发现新版本自动刷新
-var PAGE_VERSION='20261210-1423';
+var PAGE_VERSION='20261210-1501';
 try{
   if(localStorage.getItem('gs_ver')!==PAGE_VERSION){
     localStorage.setItem('gs_ver',PAGE_VERSION);
@@ -34,6 +34,11 @@ if('serviceWorker' in navigator){
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="工书库">
 <title>工书库 · 工业说明书直取中心</title>
+<meta name="description" content="工书库收录 2.8 万份工业说明书，覆盖 PLC、变频器、HMI、伺服、传感器、制冷压缩机等 260 多个品牌，输入型号可在线预览或直达官网下载。">
+<link rel="canonical" href="https://gongshuku.pages.dev/">
+<meta property="og:title" content="工书库 · 工业说明书直取中心">
+<meta property="og:description" content="2.8 万份工业说明书，输入型号直接取，支持在线预览。">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
 :root{
@@ -535,7 +540,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       </div>
       <div class="suggest" id="sug-top"></div>
     </div>
-    <div class="top-stats"><b id="statDocs">0</b><span>可直取说明书 / 文档</span></div>
+    <div class="top-stats"><b id="statDocs">—</b><span>收录说明书 / 文档</span></div>
   </div>
 </header>
 
@@ -544,7 +549,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   <div style="max-width:1440px;margin:0 auto;padding:24px">
     <div class="hero">
       <h1>全网工业说明书，<span class="o">输入型号直接取</span></h1>
-      <p>覆盖 PLC、变频器、HMI、伺服、传感器、制冷压缩机与控制器等工控设备。支持中英文、拼音、型号片段、相似词模糊匹配；外文手册一键翻译，PDF 可在线阅读或下载。</p>
+      <p>覆盖 PLC、变频器、HMI、伺服、传感器、制冷压缩机与控制器等工控设备。支持中英文、拼音、型号片段、相似词模糊匹配；外文手册可在线查看原文，PDF 可在线阅读或下载。</p>
       <div class="hero-search">
         <div class="searchbox">
           <input id="qhome" autocomplete="off" placeholder="试试：G120C、FX5U、ACS580、VLT、比泽尔、FC302、S7-1500…" oninput="onSug(this.value,'home')" onfocus="onSug(this.value,'home')" onkeydown="onKey(event,'home')">
@@ -600,7 +605,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
         <div class="filt" id="f-brand"></div>
       </div>
       <div class="panel">
-        <div class="switch-row">仅看免费直取 <div class="sw" id="sw-pdf" onclick="togglePdf()"></div></div>
+        <div class="switch-row">仅看可在线预览 <div class="sw" id="sw-pdf" onclick="togglePdf()"></div></div>
         <div class="switch-row">仅看最新版本 <div class="sw" id="sw-latest" onclick="toggleLatest()"></div></div>
       </div>
       <button class="filter-apply" onclick="closeFilter()">查看筛选结果</button>
@@ -668,12 +673,12 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);updateCountdown();
 </script>
-<script defer src="data/docs-1.js?v=20261210-1423"></script>
-<script defer src="data/docs-2.js?v=20261210-1423"></script>
-<script defer src="data/docs-3a.js?v=20261210-1423"></script>
-<script defer src="data/docs-3b.js?v=20261210-1423"></script>
-<script defer src="data/docs-3c.js?v=20261210-1423"></script>
-<script defer src="data/docs-3d.js?v=20261210-1423"></script>
+<script defer src="data/docs-1.js?v=20261210-1501"></script>
+<script defer src="data/docs-2.js?v=20261210-1501"></script>
+<script defer src="data/docs-3a.js?v=20261210-1501"></script>
+<script defer src="data/docs-3b.js?v=20261210-1501"></script>
+<script defer src="data/docs-3c.js?v=20261210-1501"></script>
+<script defer src="data/docs-3d.js?v=20261210-1501"></script>
 <script>;
 
 /* ===== 归一化与匹配 ===== */
@@ -814,7 +819,7 @@ function searchDocs(q){
   if(S.types.size)res=res.filter(r=>S.types.has(r.d.ty));
   if(S.langs.size)res=res.filter(r=>S.langs.has(r.d.l));
   if(S.brands.size)res=res.filter(r=>S.brands.has(r.d.b));
-  if(S.pdfOnly)res=res.filter(r=>r.d.pdf);
+  if(S.pdfOnly)res=res.filter(r=>canPreviewUrl(r.d.pdf));
   if(S.latestOnly)res=res.filter(r=>r.d.latest);
   if(S.sort==='rel')res.sort((a,b)=>b.sc-a.sc||(b.d.pdf?1:0)-(a.d.pdf?1:0)||(b.d.d>a.d.d?1:-1));
   else if(S.sort==='date')res.sort((a,b)=>b.d.d<a.d.d?-1:1);
@@ -859,13 +864,14 @@ const ICON={
   size:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>',
   hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12s-3-7-10-7-10 7-10 7 3 7 10 7 10-7 10-7z"/><circle cx="12" cy="12" r="3"/></svg>'
 };
+function canPreviewUrl(u){u=String(u||'');return /^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u);}
 function typeColor(ty){return 'type';}
 function docCard(d,terms){
   const direct=!!d.pdf;
   const fm=(direct&&d.pdf)?((d.pdf.toLowerCase().split('?')[0].match(/\.([a-z0-9]+)$/)||[])[1]||''):'';
   const isArc=['zip','rar','7z','gz'].indexOf(fm)>=0;
   // 判断是否为PDF：.pdf后缀 或 API下载链接（download/api/down/file等关键词），非压缩包
-  const isPdf=fm==='pdf' || (direct && !isArc && /(download|api|down|file\/down|dodown|downfile)/i.test(d.pdf));
+  const isPdf=canPreviewUrl(d.pdf);
   const isDoc=['doc','docx','ppt','pptx','xls','xlsx','txt','wps','rtf'].indexOf(fm)>=0;
   const tags=[];
   if(d.b)tags.push('<span class="tag brand">'+esc(d.b)+'</span>');
@@ -888,16 +894,16 @@ function docCard(d,terms){
       acts+='<a class="btn btn-pdf" onclick="sessionStorage.setItem(\'gsk_return\',location.href)" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
       if(bad)acts+='<div class="badflag" style="flex:1 1 100%;color:#b91c1c;font-size:12px;margin-top:2px">⚠ 自动检测该链接可能异常，已优先排到后面（点开仍会尝试备用通道）</div>';
       acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+'下载</a>';
-      if(d.l==='英文')acts+='<button class="btn btn-tr" onclick="translate(\''+encodeURIComponent(d.pdf)+'\',\''+encodeURIComponent(d.t)+'\')">'+ICON.tr+'翻译</button>';
+
     }else{
-      const lab=isArc?'下载压缩包':(isDoc?'下载文档':'下载文件');
+      const lab=isArc?'下载压缩包':(isDoc?'下载文档':'前往官网下载');
       acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+lab+(fm?' · '+fm.toUpperCase():'')+'</a>';
     }
   }else{
     acts+='<span class="btn btn-page" style="opacity:.55;cursor:default">'+ICON.page+'暂未找到免费直链</span>';
   }
   const isBad=direct&&window.BAD_URLS&&window.BAD_URLS[d.pdf];
-  return '<div class="doc '+(direct?'direct':'')+(isBad?' is-bad':'')+'">'
+  return '<div class="doc '+(isPdf?'direct':'')+(isBad?' is-bad':'')+'">'
     +'<div class="doc-l"><div class="doc-title">'+hl(d.t,terms)+'</div>'
     +'<div class="doc-tags">'+tags.join('')+'</div>'
     +(d.sum?'<div class="doc-sum">'+esc(d.sum)+'</div>':'')
@@ -919,10 +925,10 @@ function runSearch(){
   S.cur=res; S.page=1;
   // 标题
   const titleEl=document.getElementById('listTitle');
-  if(S.brands.size===1)titleEl.innerHTML='品牌：<span class="hl">'+[...S.brands][0]+'</span>';
+  if(S.brands.size===1)titleEl.innerHTML='品牌：<span class="hl">'+esc([...S.brands][0])+'</span>';
   else if(q)titleEl.innerHTML='“<span class="hl">'+esc(q)+'</span>” 的说明书';
   else titleEl.innerHTML='全部文档';
-  document.getElementById('listCount').textContent=res.length+' 份 · '+res.filter(d=>d.pdf).length+' 份可直取';
+  document.getElementById('listCount').textContent=res.length+' 份 · '+res.filter(d=>canPreviewUrl(d.pdf)).length+' 份可在线预览';
   renderFilters(res);
   renderCrumb();
   renderDocs(terms);
@@ -1185,10 +1191,12 @@ function renderHome(){
       var staleText='';
       try{
         if(d.last_run){
-          var _ms=Date.parse(d.last_run.replace(' ','T')+':00+08:00');
+          var _ms=Date.parse(d.last_run.replace(' ','T')+'+08:00');
           if(isFinite(_ms)){
             var _h=(Date.now()-_ms)/3600000;
-            if(_h>=12) staleText=' · <b style="color:#ff8c6b">数据已停更 '+Math.floor(_h/24)+' 天'+(Math.floor(_h%24)?Math.floor(_h%24)+' 小时':'')+'</b>';
+            if(_h>=6){ var _d=Math.floor(_h/24), _hh=Math.floor(_h%24);
+              staleText=' · <b style="color:#c2410c">数据已停更快 '+( _d>0 ? (_d+' 天'+(_hh?_hh+' 小时':'')) : (_hh+' 小时') )+'，自动采集可能未运行</b>';
+            }
           }
         }
       }catch(e2){}
@@ -1254,7 +1262,7 @@ function catPick(key){
   res.sort(function(a,b){return b.d>a.d?1:-1;});
   S.cur=res;
   document.getElementById('listTitle').innerHTML='分类：<span class="hl">'+c.name+'</span>';
-  document.getElementById('listCount').textContent=res.length+' 份 · '+res.filter(function(d){return d.pdf;}).length+' 份可直取';
+  document.getElementById('listCount').textContent=res.length+' 份 · '+res.filter(function(d){return canPreviewUrl(d.pdf);}).length+' 份可在线预览';
   renderFilters(res);
   document.getElementById('crumb').innerHTML='<a onclick="go(\'home\')">首页</a> › <b>'+c.name+'</b>';
   renderDocs([]);
