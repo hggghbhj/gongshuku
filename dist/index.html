@@ -883,7 +883,7 @@ function docCard(d,terms){
   if(direct&&fm&&!isPdf)tags.push('<span class="tag fmt">'+fm.toUpperCase()+'</span>');
   const meta=[];
   if(d.d)meta.push('<span>'+ICON.date+d.d+'</span>');
-  if(d.size)meta.push('<span>'+ICON.size+esc(d.size)+'</span>');
+  if(d.size)meta.push('<span>'+ICON.size+esc((String(d.size).replace(/\D/g,'').length>=5&&!canPreviewUrl(d.pdf))?'官网页面':d.size)+'</span>');
   if(d._dl)meta.push('<span>'+ICON.hit+d._dl+'</span>');
   meta.push('<span>来源：'+esc(d.src)+'</span>');
   let acts='';
@@ -906,7 +906,7 @@ function docCard(d,terms){
   return '<div class="doc '+(isPdf?'direct':'')+(isBad?' is-bad':'')+'">'
     +'<div class="doc-l"><div class="doc-title">'+hl(d.t,terms)+'</div>'
     +'<div class="doc-tags">'+tags.join('')+'</div>'
-    +(d.sum?'<div class="doc-sum">'+esc(d.sum)+'</div>':'')
+    +(d.sum?'<div class="doc-sum">'+esc(canPreviewUrl(d.pdf)?d.sum:String(d.sum).replace('支持在线预览与下载','可前往官网下载页面获取').replace('支持在线预览','可前往官网获取'))+'</div>':'')
     +'<div class="doc-meta">'+meta.join('')+'</div></div>'
     +'<div class="doc-r">'+acts+'</div>'
     +(isBad?'<div class="badge-direct" style="background:#7f1d1d;color:#fff">⚠ 链接可能失效</div>':direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>')
