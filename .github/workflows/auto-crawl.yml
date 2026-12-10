@@ -64,6 +64,18 @@ jobs:
           echo "分片: $(ls dist/data/docs-3*.js | wc -l) 个"
           echo "总条目数: $(grep -ho '"pdf"' dist/data/docs-3*.js | wc -l)"
 
+      - name: 刷新数据分片版本号（避免浏览器缓存旧数据）
+        run: |
+          python - <<'PY'
+          import re,time
+          p='dist/index.html'
+          s=open(p,encoding='utf-8').read()
+          v=time.strftime('%Y%m%d-%H%M')
+          s=re.sub(r'docs-([0-9a-d]+)\.js\?v=[0-9-]+', r'docs-\1.js?v='+v, s)
+          open(p,'w',encoding='utf-8').write(s)
+          print('data version ->',v)
+          PY
+
       - name: 部署到Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

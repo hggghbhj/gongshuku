@@ -596,6 +596,18 @@ if os.path.isdir(_dist):
             shutil.copyfile(src, os.path.join(_dist, src))
     print("已同步到 dist/data，并清理旧的大分片")
 
+# 用实际入库条数回写 stats.total，避免「统计数」与「站内可搜到数」不一致
+try:
+    _sp = "../dist/data/stats.json"
+    if os.path.exists(_sp):
+        _st = json.load(open(_sp, encoding="utf-8"))
+        _st["total"] = len(uniq)
+        _st["total_all"] = len(uniq)
+        json.dump(_st, open(_sp, "w", encoding="utf-8"), ensure_ascii=False)
+        print("stats.total 已回写为实际入库数:", len(uniq))
+except Exception as _e:
+    print("回写 stats.total 失败:", _e)
+
 print("生成官网直链记录:", len(uniq))
 print(dict(Counter(r["b"] for r in uniq)))
 print("docs-3 分片合计: %.2f MB（原单文件约 %.1f MB）" % (total_size/1048576, total_size/1048576/0.74))
