@@ -1211,7 +1211,8 @@ function renderHome(){
       // 填充详情面板
       var cd=document.getElementById('crawlDetail');
       if(cd&&d.steps){
-        var html='<div class="cd-summary">采集状态：<span class="cd-ok">正常 '+okCount+' 个</span> / <span class="cd-fail">异常 '+failCount+' 个</span>（共 '+totalBrands+' 个品牌）</div>';
+        var html='<div class="cd-summary">采集状态：<span class="cd-ok">正常 '+okCount+' 个</span> / <span class="cd-fail">异常 '+failCount+' 个</span>（共 '+totalBrands+' 个自动采集品牌）</div>';
+        html+='<div class="cd-summary" style="margin-top:6px">口径说明：全站共 '+(window.DOCS?DOCS.length:0).toLocaleString()+' 份；其中自动采集库 '+(d.total||0).toLocaleString()+' 份（其余为早期本地库），全站 '+(window.BRAND_COUNT?Object.keys(BRAND_COUNT).length:0)+' 个品牌</div>';
         html+='<div class="cd-grid">';
         for(var b in d.steps){
           var isOk=d.steps[b]==='ok';
