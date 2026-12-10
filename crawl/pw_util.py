@@ -10,7 +10,9 @@ def chromium_path():
         return "/usr/local/bin/chromium"
     for pat in (
         "~/.cache/ms-playwright/chromium-*/chrome-linux/chrome",
+        "~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome",
         "~/.cache/ms-playwright/chromium*/chrome-linux/chrome",
+        "/opt/hostedtoolcache/*/*/chrome-linux*/chrome",
     ):
         c=sorted(glob.glob(os.path.expanduser(pat)))
         if c:

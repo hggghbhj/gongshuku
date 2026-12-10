@@ -1,3 +1,4 @@
+from pw_util import chromium_path
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """正泰电器 electric.chint.com 采集器 - playwright逐页点击下载"""
@@ -30,7 +31,7 @@ def main():
     
     with sync_playwright() as p:
         browser = p.chromium.launch(
-            executable_path="/usr/local/bin/chromium",
+            executable_path=chromium_path(),
             args=["--no-sandbox", "--disable-dev-shm-usage", "--ignore-certificate-errors"]
         )
         context = browser.new_context(

@@ -1,3 +1,4 @@
+from pw_util import chromium_path
 #!/usr/bin/env python3
 """施耐德 Schneider 采集器：playwright过WAF + page.goto访问download-api + request context下载PDF。
 分类：安装和用户指南(120246088490)、产品参数表(120246065965)、目录和宣传册(120245911031)。
@@ -51,7 +52,7 @@ def run():
     new_count=0
     fail_count=0
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path="/usr/local/bin/chromium",
+        browser=p.chromium.launch(executable_path=chromium_path(),
             args=["--no-sandbox","--disable-dev-shm-usage"])
         context=browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",locale="zh-CN")
         page=context.new_page()

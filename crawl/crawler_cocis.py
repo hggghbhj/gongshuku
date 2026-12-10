@@ -1,3 +1,4 @@
+from pw_util import chromium_path
 # -*- coding: utf-8 -*-
 """无锡科思 COCIS 采集器
 官网下载页: https://www.chinacocis.com/download
@@ -35,7 +36,7 @@ def get_file_list():
     """用playwright获取下载列表"""
     files = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path="/usr/local/bin/chromium",
+        browser = p.chromium.launch(executable_path=chromium_path(),
             args=["--no-sandbox", "--disable-dev-shm-usage", "--ignore-certificate-errors"])
         page = browser.new_page()
         page.goto("https://www.chinacocis.com/download", timeout=30000)

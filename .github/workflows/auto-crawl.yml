@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: auto-crawl
+  cancel-in-progress: false
+
 jobs:
   crawl-deploy:
     runs-on: ubuntu-latest
@@ -27,7 +31,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils ghostscript
 
       - name: 安装Python依赖
-        run: python -m pip install --quiet --upgrade requests playwright pypdf playwright-stealth
+        run: python -m pip install --quiet --upgrade requests playwright pypdf playwright-stealth libarchive-c
 
       - name: 安装Chromium
         run: python -m playwright install --with-deps chromium
@@ -65,12 +69,26 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx -y wrangler@4.136.0 pages deploy dist --project-name=gongshuku --branch=main --commit-dirty=true
-        continue-on-error: true
 
-      - name: 验证线上部署
+      - name: 验证线上部署（必须是本次运行的数据）
         run: |
-          sleep 10
-          curl -s https://gongshuku.pages.dev/data/stats.json | head -c 300
+          sleep 8
+          python - <<'PY'
+          import json,urllib.request,datetime,os
+          want=json.load(open('dist/data/stats.json',encoding='utf-8'))['last_run']
+          for i in range(6):
+              try:
+                  r=urllib.request.urlopen('https://gongshuku.pages.dev/data/stats.json?x=%d'%i,timeout=20)
+                  got=json.load(r).get('last_run')
+                  print('线上 last_run =',got,'| 本次 =',want)
+                  if got==want:
+                      print('OK 线上已更新为本次数据');break
+              except Exception as e:
+                  print('读取失败',e)
+              import time;time.sleep(10)
+          else:
+              raise SystemExit('线上数据未更新，部署或缓存异常')
+          PY
 
       - name: 回写采集清单
         run: |

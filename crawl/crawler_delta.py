@@ -1,3 +1,4 @@
+from pw_util import chromium_path
 # -*- coding: utf-8 -*-
 """台达电子说明书采集器（playwright版）
 下载中心: https://downloadcenter.delta-china.com.cn/
@@ -35,7 +36,7 @@ def main():
     m=load_manifest(); new=0; fail=0
     pdf_urls=set()
     with sync_playwright() as p:
-        br=p.chromium.launch(executable_path="/usr/local/bin/chromium",
+        br=p.chromium.launch(executable_path=chromium_path(),
             args=["--no-sandbox","--disable-dev-shm-usage","--ignore-certificate-errors"])
         pg=br.new_page(user_agent=UA)
         # 工业自动化分类

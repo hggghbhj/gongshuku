@@ -1,3 +1,4 @@
+from pw_util import chromium_path
 # -*- coding: utf-8 -*-
 import sys
 from playwright.sync_api import sync_playwright
@@ -5,7 +6,7 @@ import time
 UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 url=sys.argv[1]
 with sync_playwright() as p:
-    b=p.chromium.launch(headless=True,executable_path="/usr/local/bin/chromium",args=["--no-sandbox","--disable-dev-shm-usage"])
+    b=p.chromium.launch(headless=True,executable_path=chromium_path(),args=["--no-sandbox","--disable-dev-shm-usage"])
     pg=b.new_page(user_agent=UA)
     try:
         pg.goto(url,wait_until="networkidle",timeout=35000)
