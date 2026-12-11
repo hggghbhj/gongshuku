@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#f4f7fb">
 <title>说明书详情 · 工书库</title>
 <meta name="description" content="工业设备说明书详情，支持在线预览与下载。">
+<meta property="og:site_name" content="工书库">
+<meta property="og:type" content="article">
+<meta property="og:title" id="ogTitle" content="说明书详情 · 工书库">
+<meta property="og:description" id="ogDesc" content="工业设备说明书详情，支持在线预览与下载。">
+<meta property="og:url" id="ogUrl" content="https://gongshuku.pages.dev/doc">
 <link rel="canonical" id="canonical" href="https://gongshuku.pages.dev/doc">
 <style>
   :root{--bg:#eef2f5;--card:#fff;--ink:#17212b;--sub:#607080;--line:#dde5ec;--brand:#0b63ce;--orange:#c2410c;--mut:#8a9aa8}
@@ -73,16 +78,18 @@
   function isPdf(u){return /^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u);}
   function canRead(u){return isPdf(u);}
   function setMeta(name,content){var m=document.querySelector('meta[name="'+name+'"]');if(m)m.setAttribute('content',content);}
+  function setProp(name,content){var m=document.getElementById(name)||document.querySelector('meta[property="'+name+'"]');if(m)m.setAttribute('content',content);}
   function render(){
     if(!pdf){
       main.innerHTML='<div class="err"><div class="big">缺少说明书参数</div><p>链接不完整，请从搜索结果或工书库首页重新进入。</p><p><a href="/">返回首页</a></p></div>';return;
     }
     var title=meta.t||'说明书';
     if(meta.b) title=meta.b+' · '+title;
-    document.title=title+' - 工书库';
     setMeta('description',(meta.t||'说明书')+'：'+(meta.b||'工业设备')+'说明书，支持在线预览与下载。');
     var baseTitle=(meta.t||'').replace(/\s*说明书\s*$/,'')||'工业设备';var titleLong=(meta.b?meta.b+' ':'')+baseTitle+' 说明书 PDF 下载';
     var canonical='https://gongshuku.pages.dev/doc?pdf='+encodeURIComponent(pdf);
+    document.title=titleLong+' - 工书库';
+    setProp('ogTitle',document.title);setProp('ogDesc',(meta.t||'说明书')+'：'+(meta.b||'工业设备')+'说明书，支持在线预览与下载。');setProp('ogUrl',canonical);
     var cl=document.getElementById('canonical');if(cl)cl.setAttribute('href',canonical);
     cb.innerHTML=meta.b?'<a href="/?q='+encodeURIComponent(meta.b)+'">'+esc(meta.b)+'</a> · '+esc(meta.ty||'说明书'):esc(meta.ty||'说明书');
     var tags='';
@@ -116,7 +123,7 @@
     try{
       var old=document.getElementById('docld');if(old)old.remove();
       var s=document.createElement('script');s.type='application/ld+json';s.id='docld';
-      s.textContent=JSON.stringify({"@context":"https://schema.org","@type":"DigitalDocument","name":title,"description":meta.sum||'','url':canonical,"encodingFormat":"application/pdf","publisher":{"@type":"Organization","name":meta.b||'工书库'},"isPartOf":{"@type":"WebSite","name":"工书库","url":"https://gongshuku.pages.dev/"}});
+      s.textContent=JSON.stringify([{"@context":"https://schema.org","@type":"DigitalDocument","name":title,"description":meta.sum||'','url':canonical,"encodingFormat":"application/pdf","publisher":{"@type":"Organization","name":meta.b||'工书库'},"isPartOf":{"@type":"WebSite","name":"工书库","url":"https://gongshuku.pages.dev/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gongshuku.pages.dev/"},{"@type":"ListItem","position":2,"name":meta.b||'品牌',"item":"https://gongshuku.pages.dev/?q="+encodeURIComponent(meta.b||'')},{"@type":"ListItem","position":3,"name":title,"item":canonical}]}]);
       document.head.appendChild(s);
     }catch(e){}
   }
