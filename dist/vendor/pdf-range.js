@@ -60,6 +60,9 @@
             });
           });
           dataCache[key] = p;
+          // 失败的块不能永久留在缓存里，否则 PDF.js 后续再请求同一块
+          // 会一直拿到 rejected Promise，整份文档就卡死/退化成全量扫描。
+          p.catch(function(){ if(dataCache[key]===p) delete dataCache[key]; });
           return p;
         }
 
