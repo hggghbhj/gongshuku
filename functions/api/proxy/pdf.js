@@ -67,7 +67,11 @@ async function proxy(context, headOnly) {
     return new Response('该来源不在允许代理的名单内', { status: 403, headers: {'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'} });
   }
 
-  const range = capRange(request.headers.get('Range') || '');
+  const isDownload = url.searchParams.get('dl') === '1';
+  let range = capRange(request.headers.get('Range') || '');
+  // 预览类请求即使客户端没带 Range，也先向源站取 256KB 首块。
+  // 这样 60MB+ 的手册不会在代理层被 MAX_BYTES 直接 413，PDF.js 可继续按需取块。
+  if(!range && !headOnly && !isDownload) range = 'bytes=0-' + (RANGE_CHUNK - 1);
   const cache = caches.default;
   const ckey = cacheKeyFor(url, range);
 

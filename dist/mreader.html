@@ -250,7 +250,7 @@
     try{
       loadmsg.textContent='连接资料库…';
       var task=pdfjsLib.getDocument({url:SRC,disableAutoFetch:true,rangeChunkSize:262144,isEvalSupported:false});
-      var doc=await Promise.race([task.promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error('range-timeout'));},15000);})]);
+      var doc=await Promise.race([task.promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error('range-timeout'));},30000);})]);
       clearInterval(timer);
       return doc;
     }catch(e1){
