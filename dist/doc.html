@@ -82,7 +82,7 @@
   window.DOCS=window.DOCS||[];
   var P=new URLSearchParams(location.search);
   var pdf=P.get('pdf')||'';
-  var meta={t:P.get('t')||'',b:P.get('b')||'',ty:P.get('ty')||'',d:P.get('d')||'',size:P.get('size')||'',l:P.get('l')||'',v:P.get('v')||'',src:P.get('src')||'',pages:P.get('pages')||'',sum:P.get('sum')||''};
+  var meta={t:P.get('t')||'',b:P.get('b')||'',ty:P.get('ty')||'',d:P.get('d')||'',size:P.get('size')||'',l:P.get('l')||'',v:P.get('v')||'',src:P.get('src')||'',pages:P.get('pages')||'',sum:P.get('sum')||'',bad:0};
   var main=document.getElementById('main'), crumb=document.getElementById('crumb'), cb=document.getElementById('cb');
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)||/^\/(?!\/)/.test(u)?u:'';}
@@ -116,8 +116,12 @@
     if(meta.v)ms.push('<div><b>版本</b>'+esc(meta.v)+'</div>');
     var acts='';var safe=safeUrl(pdf);
     if(canRead(safe)){
-      acts+='<a class="btn p" href="reader?pdf='+encodeURIComponent(safe)+'&title='+encodeURIComponent(meta.t||'说明书')+'&brand='+encodeURIComponent(meta.b||'')+'">在线预览</a>';
-      acts+='<a class="btn d" target="_blank" rel="noopener" href="'+(/^https?:/i.test(safe)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(safe)):esc(safe))+'">下载 PDF</a>';
+      if(meta.bad){
+        acts+='<span class="btn ghost" style="opacity:.65;cursor:default">链接异常，已隐藏</span>';
+      }else{
+        acts+='<a class="btn p" href="reader?pdf='+encodeURIComponent(safe)+'&title='+encodeURIComponent(meta.t||'说明书')+'&brand='+encodeURIComponent(meta.b||'')+'">在线预览</a>';
+        acts+='<a class="btn d" target="_blank" rel="noopener" href="'+(/^https?:/i.test(safe)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(safe)):esc(safe))+'">下载 PDF</a>';
+      }
     }else{
       acts+='<a class="btn d" target="_blank" rel="noopener" href="'+esc(safe)+'">前往官网下载</a>';
     }
@@ -129,6 +133,7 @@
       +'<div class="acts">'+acts+'</div>'
       +'<div class="notice" id="wn">该链接为外部官网地址，若打不开可能需要登录厂商账号或链接已调整，可返回搜索同类资料。</div></div>';
     if(!canRead(safe)){var w=document.getElementById('wn');if(w)w.style.display='block';}
+    if(meta.bad){var w2=document.getElementById('wn');if(w2){w2.textContent='该资料链接已确认失效，已隐藏预览和下载入口，可搜索同类资料。';w2.style.display='block';}}
     addJsonLd(title,meta,canonical);
   }
   function addJsonLd(title,meta,canonical){
@@ -154,9 +159,19 @@
       el.style.display='block';
     }).catch(function(){});
   }
+  var linkChecked=false;
+  function checkLink(){
+    if(linkChecked||meta.bad)return;
+    if(!canRead(pdf)||!/^https?:/i.test(pdf))return;
+    if(location.hostname==='127.0.0.1'||location.hostname==='localhost')return;
+    linkChecked=true;
+    fetch('/api/proxy/pdf?url='+encodeURIComponent(pdf),{method:'HEAD',cache:'no-store'}).then(function(r){
+      if(r.status===404||r.status===410){meta.bad=r.status;render();}
+    }).catch(function(){});
+  }
   function boot(){
     if(!pdf){render();return;}
-    if(meta.t&&meta.b){render();renderRelated();return;}
+    if(meta.t&&meta.b){render();renderRelated();checkLink();return;}
     var shard=0;for(var i=0;i<pdf.length;i++)shard+=pdf.charCodeAt(i);shard=shard%32;
     var name='data/doc-lookup-'+(shard<10?'0':'')+shard+'.json';
     fetch(name).then(function(r){return r.ok?r.json():null;}).then(function(map){
@@ -166,8 +181,8 @@
         meta.d=meta.d||a[3]||'';meta.size=meta.size||a[4]||'';meta.l=meta.l||a[5]||'';
         meta.v=meta.v||a[6]||'';meta.src=meta.src||a[7]||'';meta.sum=meta.sum||a[8]||'';meta.pages=meta.pages||a[9]||'';
       }
-      render();renderRelated();
-    }).catch(function(){render();renderRelated();});
+      render();renderRelated();checkLink();
+    }).catch(function(){render();renderRelated();checkLink();});
   }
   boot();
 })();
