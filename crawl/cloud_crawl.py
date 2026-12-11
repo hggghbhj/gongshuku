@@ -112,9 +112,15 @@ def main():
             old=json.load(open("cloud_crawl_state.json",encoding="utf-8"))
             fail_counts=old.get("fail_counts",{})
     except Exception:pass
+    t_start=time.time()
+    BUDGET=6600  # 全局预算110分钟，保证后面构建/部署/校验一定能跑完
     try:
         for name,cmd in STEPS:
             if only and name not in only:continue
+            if time.time()-t_start>BUDGET:
+                summary[name]="skip(global budget)"
+                print("【%s】跳过：已达全局时间预算"%name)
+                continue
             t0=time.time()
             try:
                 r=subprocess.run(cmd,capture_output=True,text=True,timeout=480)
