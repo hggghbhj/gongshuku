@@ -891,7 +891,7 @@ function docCard(d,terms){
     if(isPdf){
       const rdHref='reader?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t)+'&brand='+encodeURIComponent(d.b||'')+'&ret='+encodeURIComponent(location.href);
       const bad=window.BAD_URLS&&window.BAD_URLS[d.pdf];
-      acts+='<a class="btn btn-pdf" onclick="sessionStorage.setItem(\'gsk_return\',location.href)" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
+      acts+='<a class="btn btn-pdf" onclick="try{saveListState();sessionStorage.setItem(\'gsk_return\',location.href)}catch(e){}" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
       if(bad)acts+='<div class="badflag" style="flex:1 1 100%;color:#b91c1c;font-size:12px;margin-top:2px">⚠ 自动检测该链接可能异常，已优先排到后面（点开仍会尝试备用通道）</div>';
       const dlHref=/^https?:/i.test(d.pdf)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(d.pdf)):d.pdf;
       acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(dlHref)+'">'+ICON.dl+'下载</a>';
@@ -934,6 +934,25 @@ function runSearch(){
   renderCrumb();
   renderDocs(terms);
   go('list');
+}
+/* 列表状态暂存：从阅读器后退/返回时恢复筛选、页码和滚动位置 */
+function saveListState(){
+  try{sessionStorage.setItem('gsk_list_state',JSON.stringify({q:S.q,types:[...S.types],langs:[...S.langs],brands:[...S.brands],pdfOnly:S.pdfOnly,latestOnly:S.latestOnly,page:S.page,sort:S.sort,y:scrollY,ts:Date.now()}));}catch(e){}
+}
+function restoreListState(){
+  try{
+    var st=JSON.parse(sessionStorage.getItem('gsk_list_state')||'null');
+    if(!st||Date.now()-(st.ts||0)>1800000)return false;
+    if((st.q||'')!==(S.q||''))return false;
+    S.types=new Set(st.types||[]);S.langs=new Set(st.langs||[]);S.brands=new Set(st.brands||[]);
+    S.pdfOnly=!!st.pdfOnly;S.latestOnly=!!st.latestOnly;S.page=st.page||1;S.sort=st.sort||'rel';
+    var swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest');
+    if(swp)swp.className='sw'+(S.pdfOnly?' on':'');if(swl)swl.className='sw'+(S.latestOnly?' on':'');
+    document.querySelectorAll('.sortsel button').forEach(function(b){b.classList.toggle('on',b.dataset.s===S.sort);});
+    runSearch();
+    setTimeout(function(){try{scrollTo(0,st.y||0);}catch(e){}},120);
+    return true;
+  }catch(e){return false;}
 }
 function renderDocs(terms){
   const list=document.getElementById('docList');
@@ -1034,8 +1053,10 @@ function doSearch(where){
     if(swp)swp.className='sw';if(swl)swl.className='sw';
     saveHistory(S.q);
     hideSug();
-    runSearch();
+    // 先同步地址栏，再渲染卡片：卡片里的 ret 参数要用带 q 的地址，
+    // 否则从阅读器返回时只能回到首页。
     try{history.replaceState(null,'',location.pathname+(S.q?'?q='+encodeURIComponent(S.q):''));}catch(e){}
+    runSearch();
   }catch(err){
     console.error('doSearch error:',err);
     try{hideSug();runSearch();}catch(e2){}
@@ -2296,6 +2317,7 @@ window.addEventListener('load',function(){
         try{
           if((typeof DOCS==='undefined'||!DOCS.length)&&_tries++<40){return setTimeout(_deep,200);}
           doSearch('top');
+          restoreListState();
         }catch(e){}
       })();
       return;
