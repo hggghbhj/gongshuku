@@ -167,6 +167,7 @@
       return doc;
     }catch(e1){
       clearInterval(timer);
+      try{ if(task && task.destroy) task.destroy(); }catch(e){}
       loadmsg.textContent='站点响应较慢，转为整包加载…';
       var buf=await fetchPdf();
       return await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;
