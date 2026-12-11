@@ -41,8 +41,17 @@ jobs:
               f.write("due=%s\n" % due)
           PY
 
+      - name: 检查是否已有采集在跑
+        id: running
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh run list --workflow=auto-crawl.yml --status=in_progress --limit 1 --json databaseId --jq 'length')
+          echo "running=$n" >> "$GITHUB_OUTPUT"
+          echo "进行中的采集任务数：$n"
+
       - name: 触发云端采集
-        if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
+        if: (steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch') && steps.running.outputs.running == '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
