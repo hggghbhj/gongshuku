@@ -84,6 +84,8 @@ STEPS=[
  ("ABB电机",["python3","crawler_abb_motor.py"]),
  # 自动发现：轮转尝试 auto_brands.json 里的新品牌官网，成功即入库
  ("自动发现品牌",["python3","crawler_auto_brand.py","--limit","6","--budget","360"]),
+ # 开放式发现：Bing filetype:pdf 按品类滚雪球，自动识别新品牌/新文档
+ ("搜索发现",["python3","crawler_web_pdf.py","--queries","2","--limit","15"]),
  # 通用采集：自动扫描 BRAND_SITES 中所有品牌官网，发现新说明书
  ("通用采集",["python3","generic_crawl.py","--max-pages","3"]),
  # Playwright采集：处理JS动态渲染的困难品牌（台达/欧姆龙/SMC等）
