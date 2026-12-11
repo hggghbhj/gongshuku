@@ -140,7 +140,7 @@
   }
   function renderRelated(){
     if(!meta.b)return;
-    fetch('data/brand-top.json?v='+Date.now()).then(function(r){return r.ok?r.json():null;}).then(function(all){
+    fetch('data/brand-top.json').then(function(r){return r.ok?r.json():null;}).then(function(all){
       if(!all)return;
       var rows=(all[meta.b]||[]).filter(function(x){return x&&x.pdf&&x.pdf!==pdf;}).slice(0,6);
       if(!rows.length)return;
