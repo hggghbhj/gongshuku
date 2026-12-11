@@ -58,6 +58,7 @@
 <div id="toast" role="status"></div>
 <div id="tocPanel" aria-label="文档目录"><div id="tocHead"><span>文档目录</span><button id="tocClose" aria-label="关闭">×</button></div><div id="tocList"></div></div>
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
+<script src="vendor/pdf-range.js?v=20261211-01"></script>
 <script>
 (function(){
   pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.js?v=20260923-01';
@@ -249,7 +250,13 @@
     var timer=setInterval(function(){ waited++; loadmsg.textContent='连接资料库… 已等待 '+waited+' 秒'; },1000);
     try{
       loadmsg.textContent='连接资料库…';
-      var task=pdfjsLib.getDocument({url:SRC,disableAutoFetch:true,rangeChunkSize:262144,isEvalSupported:false});
+      var task;
+      if(window.GskRange&&window.GskRange.getPdfTask){
+        // 主动分块：先拿 256KB 首块并预取末块/后续块，PDF.js 只按需取页数据
+        task=await window.GskRange.getPdfTask(pdfjsLib,SRC,{});
+      }else{
+        task=pdfjsLib.getDocument({url:SRC,disableAutoFetch:true,rangeChunkSize:262144,isEvalSupported:false});
+      }
       var doc=await Promise.race([task.promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error('range-timeout'));},30000);})]);
       clearInterval(timer);
       return doc;
