@@ -157,11 +157,17 @@
 
   async function openDoc(){
     // 优先按 Range 分段加载：先拿前 256KB 渲染第一页，大文件不用整包等完
+    var waited=0;
+    var timer=setInterval(function(){ waited++; loadmsg.textContent='连接资料库… 已等待 '+waited+' 秒'; },1000);
     try{
       loadmsg.textContent='连接资料库…';
-      return await pdfjsLib.getDocument({url:SRC,disableAutoFetch:true,rangeChunkSize:262144,isEvalSupported:false}).promise;
+      var task=pdfjsLib.getDocument({url:SRC,disableAutoFetch:true,rangeChunkSize:262144,isEvalSupported:false});
+      var doc=await Promise.race([task.promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error('range-timeout'));},15000);})]);
+      clearInterval(timer);
+      return doc;
     }catch(e1){
-      loadmsg.textContent='整包加载中…';
+      clearInterval(timer);
+      loadmsg.textContent='站点响应较慢，转为整包加载…';
       var buf=await fetchPdf();
       return await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;
     }
