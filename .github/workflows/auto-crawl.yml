@@ -64,6 +64,9 @@ jobs:
           echo "分片: $(ls dist/data/docs-3*.js | wc -l) 个"
           echo "总条目数: $(grep -ho '"pdf"' dist/data/docs-3*.js | wc -l)"
 
+      - name: 更新PDF代理白名单（新品牌自动放行）
+        run: python crawl/gen_hosts.py
+
       - name: 生成 sitemap（按品牌）
         run: python crawl/gen_sitemap.py
 
