@@ -299,10 +299,17 @@ async function renderInto(sheet,page,num){
 
 let triedModes=[];
 async function openWith(url,mode){
-  document.getElementById('loadMsg').textContent=mode==='direct'?'正在直连官方资料库…':'正在通过安全通道加载…';
+  document.getElementById('loadMsg').textContent='正在下载说明书…';
   let task;
   try{
-    task=await GskRange.getPdfTask(pdfjsLib,url,{
+    const r=await fetch(url);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const len=parseInt(r.headers.get('content-length')||'0',10);
+    if(len>26*1024*1024){ throw new Error('TOO_BIG'); }
+    const buf=await r.arrayBuffer();
+    document.getElementById('loadMsg').textContent='正在解析排版…';
+    task=pdfjsLib.getDocument({
+      data:new Uint8Array(buf),
       cMapUrl:'vendor/cmaps/',
       cMapPacked:true,
       isEvalSupported:false
@@ -409,7 +416,7 @@ async function startLoad(){
   const firstUrl=loadUrl(RAW);
   triedModes.push('direct');openWith(firstUrl,'direct');
 }
-setTimeout(function(){try{if(!document.querySelector('#pages canvas')&&(!errEl||errEl.style.display==='none'))nativeFallback()}catch(e){}},8000);
+setTimeout(function(){try{if(!document.querySelector('#pages canvas')&&(!errEl||errEl.style.display==='none'))nativeFallback()}catch(e){}},15000);
 </script>
 <script>
 // 访问驱动的云端健康自检：服务器端按边缘节点节流为每小时一次，不阻塞预览
