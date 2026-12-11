@@ -283,10 +283,31 @@ async function renderInto(sheet,page,num){
 }
 
 let triedModes=[];
+// 小文件（≤6MB）整包一次取回，比分块往返更快；大文件仍走 Range 分块
+async function tryFastSmall(url){
+  try{
+    const h=await fetch(url,{method:'HEAD'});
+    const len=parseInt(h.headers.get('Content-Length')||'0',10);
+    if(!len||len>6291456)return null;
+    document.getElementById('loadMsg').textContent='正在加载 '+(len/1048576).toFixed(1)+' MB…';
+    const r=await fetch(url);
+    if(!r.ok)return null;
+    const reader=r.body.getReader();let got=0;const parts=[];
+    while(true){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;window.gskPdfProgress(got,len);}
+    const buf=new Uint8Array(got);let off=0;parts.forEach(function(c){buf.set(c,off);off+=c.length;});
+    const t=pdfjsLib.getDocument({data:buf,cMapUrl:'vendor/cmaps/',cMapPacked:true,isEvalSupported:false});
+    return await t.promise;
+  }catch(e){return null;}
+}
 async function openWith(url,mode){
   document.getElementById('loadMsg').textContent=mode==='direct'?'正在直连官方资料库…':'正在通过安全通道加载…';
   let task;
   try{
+    if(mode!=='rawdirect'){
+      const fastDoc=await tryFastSmall(url);
+      if(fastDoc){pdfDoc=fastDoc;}
+    }
+    if(!pdfDoc){
     task=await GskRange.getPdfTask(pdfjsLib,url,{
       cMapUrl:'vendor/cmaps/',
       cMapPacked:true,
@@ -297,6 +318,7 @@ async function openWith(url,mode){
       cb(new Error('password'));
     };
     pdfDoc=await task.promise;
+    }
   }catch(e){
     const msg=String(e&&e.message||e);
     // 云端代理被源站拒绝时，先用浏览器直连试一次（部分厂商允许跨域），不行再明确提示
