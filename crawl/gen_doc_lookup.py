@@ -37,7 +37,8 @@ def main():
             bucket[u] = [
                 d.get('t') or '', d.get('b') or '', d.get('ty') or '',
                 d.get('d') or '', d.get('size') or '', d.get('l') or '',
-                d.get('v') or '', d.get('src') or '', d.get('sum') or ''
+                d.get('v') or '', d.get('src') or '', d.get('sum') or '',
+                str(d.get('pages') or '')
             ]
     total = 0
     for i, bucket in enumerate(shards):

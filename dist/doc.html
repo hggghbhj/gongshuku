@@ -82,7 +82,7 @@
   window.DOCS=window.DOCS||[];
   var P=new URLSearchParams(location.search);
   var pdf=P.get('pdf')||'';
-  var meta={t:P.get('t')||'',b:P.get('b')||'',ty:P.get('ty')||'',d:P.get('d')||'',size:P.get('size')||'',l:P.get('l')||'',v:P.get('v')||'',src:P.get('src')||'',sum:P.get('sum')||''};
+  var meta={t:P.get('t')||'',b:P.get('b')||'',ty:P.get('ty')||'',d:P.get('d')||'',size:P.get('size')||'',l:P.get('l')||'',v:P.get('v')||'',src:P.get('src')||'',pages:P.get('pages')||'',sum:P.get('sum')||''};
   var main=document.getElementById('main'), crumb=document.getElementById('crumb'), cb=document.getElementById('cb');
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)||/^\/(?!\/)/.test(u)?u:'';}
@@ -110,6 +110,7 @@
     if(meta.v)tags+='<span class="tag">'+esc(meta.v)+'</span>';
     var ms=[];
     if(meta.d)ms.push('<div><b>更新时间</b>'+esc(meta.d)+'</div>');
+    if(meta.pages)ms.push('<div><b>页数</b>'+esc(meta.pages)+' 页</div>');
     if(meta.size)ms.push('<div><b>文件大小</b>'+esc(meta.size)+'</div>');
     if(meta.src)ms.push('<div><b>来源</b>'+esc(meta.src)+'</div>');
     if(meta.v)ms.push('<div><b>版本</b>'+esc(meta.v)+'</div>');
@@ -163,7 +164,7 @@
       if(a&&a.length){
         meta.t=meta.t||a[0]||'';meta.b=meta.b||a[1]||'';meta.ty=meta.ty||a[2]||'';
         meta.d=meta.d||a[3]||'';meta.size=meta.size||a[4]||'';meta.l=meta.l||a[5]||'';
-        meta.v=meta.v||a[6]||'';meta.src=meta.src||a[7]||'';meta.sum=meta.sum||a[8]||'';
+        meta.v=meta.v||a[6]||'';meta.src=meta.src||a[7]||'';meta.sum=meta.sum||a[8]||'';meta.pages=meta.pages||a[9]||'';
       }
       render();renderRelated();
     }).catch(function(){render();renderRelated();});
