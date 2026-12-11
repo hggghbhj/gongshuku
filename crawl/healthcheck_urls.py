@@ -103,6 +103,28 @@ def find_crawler(brand):
     }
     return mapping.get(brand)
 
+
+def sync_stats_total():
+    """健康巡检可能新增文档，回写 total_all，避免状态接口与首页数量不一致。"""
+    docs=[]
+    for fp in sorted(glob.glob("../dist/data/docs-*.js")):
+        try:
+            txt=open(fp,encoding="utf-8").read(); i=txt.find("["); j=txt.rfind("]")
+            if i>=0 and j>i: docs.extend(json.loads(txt[i:j+1]))
+        except Exception as e:
+            print("统计读取失败",fp,e)
+    if not docs:return
+    sp="../dist/data/stats.json"
+    try:
+        st=json.load(open(sp,encoding="utf-8"))
+    except Exception:
+        st={}
+    st["total_all"]=len(docs)
+    st["last_health"]=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime())
+    with open(sp,"w",encoding="utf-8") as f:
+        json.dump(st,f,ensure_ascii=False,indent=1)
+    print(f"统计已同步：total_all={len(docs)}")
+
 def main():
     print("="*60)
     print("云端说明书URL健康检查")
@@ -184,6 +206,7 @@ def main():
             print("  完成")
         else:
             print(f"  失败: {r.stderr[-200:]}")
+    sync_stats_total()
     print("\n健康检查+自动修复完成")
 
 if __name__=="__main__":
