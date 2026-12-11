@@ -115,7 +115,13 @@ async function proxy(context, headOnly) {
     } catch (e) {}
   }
 
-  const attempts = [
+  // gongkong 系列源站对 Safari UA + 主域 Referer 明显更快：
+  // 过去先试 Chrome 会先白等 7 秒。这里按主机调整顺序。
+  const isGongkong = /(^|\.)gongkong\.com$/i.test(host);
+  const attempts = isGongkong ? [
+    { ua: UA_SAFARI, ref: 'https://' + parent + '/' },
+    { ua: UA_CHROME, ref: 'https://' + host + '/' }
+  ] : [
     { ua: UA_CHROME, ref: 'https://' + host + '/' },
     { ua: UA_SAFARI, ref: 'https://' + parent + '/' }
   ];
