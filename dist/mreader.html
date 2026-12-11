@@ -271,13 +271,16 @@
           if(hr.ok) len=parseInt(hr.headers.get('content-length')||'0',10)||0;
         }catch(e){}
       }
+      if(len > 40*1024*1024){
+        var bigErr=new Error('文件较大（'+Math.round(len/1024/1024)+'MB），手机在线阅读会下载很久，建议点“用浏览器打开原文件”。');
+        bigErr.code='too-large'; throw bigErr;
+      }
       if(!isGongkong && len>0 && len<=8*1024*1024){
         loadmsg.textContent='正在加载整份说明书…';
         var fr=await fetch(fullUrl,{cache:'no-store'});
         if(!fr.ok) throw new Error('HTTP '+fr.status);
         var ab=await fr.arrayBuffer();
-        try{console.log('gsk-full',len,fr.status,ab.byteLength,fr.headers.get('content-range'),fr.headers.get('x-gsk-cache'),fullUrl);}catch(e){}
-        clearInterval(timer);
+                clearInterval(timer);
         return await pdfjsLib.getDocument({data:new Uint8Array(ab),isEvalSupported:false}).promise;
       }
       var task;
@@ -291,6 +294,7 @@
       return doc;
     }catch(e1){
       clearInterval(timer);
+      if(e1 && e1.code==='too-large') throw e1;
       try{ if(task && task.destroy) task.destroy(); }catch(e){}
       loadmsg.textContent='站点响应较慢，转为整包加载…';
       var buf=await fetchPdf();
