@@ -54,7 +54,10 @@
           }).catch(function(e){
             inflight.n--;
             // 源站偶发 502/超时：退避后再试一次，避免整份 PDF 因一个块失败
-            return new Promise(function(res){setTimeout(res,400);}).then(function(){return fetchChunk(url, begin, end);}).catch(function(e2){ throw e2; });
+            return new Promise(function(res){setTimeout(res,400);}).then(function(){return fetchChunk(url, begin, end);}).catch(function(e2){
+              try{console.warn('gsk-range-fail', begin, end, String(e2&&e2.message||e2));}catch(_){}
+              throw e2;
+            });
           });
           dataCache[key] = p;
           return p;
