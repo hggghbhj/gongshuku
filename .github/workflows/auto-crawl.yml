@@ -94,21 +94,23 @@ jobs:
           python - <<'PY'
           import json,urllib.request,datetime,os
           want=json.load(open('dist/data/stats.json',encoding='utf-8'))['last_run']
-          for i in range(6):
+          import time
+          for i in range(20):
               try:
-                  r=urllib.request.urlopen('https://gongshuku.pages.dev/data/stats.json?x=%d'%i,timeout=20)
+                  r=urllib.request.urlopen('https://gongshuku.pages.dev/data/stats.json?cb=%d'%int(time.time()),timeout=20)
                   got=json.load(r).get('last_run')
                   print('线上 last_run =',got,'| 本次 =',want)
                   if got==want:
                       print('OK 线上已更新为本次数据');break
               except Exception as e:
                   print('读取失败',e)
-              import time;time.sleep(10)
+              time.sleep(15)
           else:
               raise SystemExit('线上数据未更新，部署或缓存异常')
           PY
 
       - name: 回写采集清单
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
