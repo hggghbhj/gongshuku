@@ -58,7 +58,7 @@
 <div id="toast" role="status"></div>
 <div id="tocPanel" aria-label="文档目录"><div id="tocHead"><span>文档目录</span><button id="tocClose" aria-label="关闭">×</button></div><div id="tocList"></div></div>
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
-<script src="vendor/pdf-range.js?v=20261211-05"></script>
+<script src="vendor/pdf-range.js?v=20261211-06"></script>
 <script>
 (function(){
   pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.js?v=20260923-01';
@@ -198,28 +198,27 @@
   function pump(){
     while(active<2 && queue.length){
       var i=queue.shift(); if(rendered[i]) continue;
-      active++; renderPage(i).catch(function(e){try{console.warn('gsk-page-fail',i,String(e&&e.message||e));}catch(_){}}).then(function(){active--;pump();});
+      active++; renderPage(i).catch(function(){}).then(function(){active--;pump();});
     }
   }
 
   function renderPage(i){
     var s=sheets[i-1]; if(!s) return Promise.resolve();
-    return pdfDoc.getPage(i).then(function(pg){ try{console.log('gsk-page-start',i);}catch(_){}
+    return pdfDoc.getPage(i).then(function(pg){
       var base=pg.getViewport({scale:1});
       var cssW=Math.min(pagesEl.clientWidth-16,900);
       var dpr=total>40?1:Math.min(window.devicePixelRatio||1,2);
       var vp=pg.getViewport({scale:cssW/base.width});
-      try{console.log('gsk-render-begin',i,Math.round(vp.width),Math.round(vp.height),dpr);}catch(_){}
       var cv=document.createElement('canvas');
       cv.width=Math.floor(vp.width*dpr); cv.height=Math.floor(vp.height*dpr);
       cv.style.width='100%';
       var ctx=cv.getContext('2d');
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){ try{console.log('gsk-render-done',i);}catch(_){}
+      return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
         s.innerHTML=''; s.appendChild(cv); s.style.minHeight='auto';
         rendered[i]=1; var n=Object.keys(rendered).length;
         document.getElementById('pginfo').textContent=''+n+'/'+total+' 页';
-      }).catch(function(e){try{console.warn('gsk-render-fail',i,String(e&&e.message||e));}catch(_){}; throw e;});
+      }).catch(function(e){throw e;});
     });
   }
 
