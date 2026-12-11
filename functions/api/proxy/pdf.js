@@ -20,6 +20,7 @@ function cacheKeyFor(url, range) {
   // Cache API 只按 URL 建键，必须把 Range 编进查询参数，避免不同分块互相串用
   const u = new URL(url.toString());
   u.searchParams.set('_r', range || 'full');
+  u.searchParams.set('_v', '2');
   return new Request(u.toString(), { method: 'GET' });
 }
 
@@ -98,6 +99,8 @@ async function proxy(context, headOnly) {
         if (cr) out.set('Content-Range', cr);
         const ar = resp.headers.get('accept-ranges');
         if (ar) out.set('Accept-Ranges', ar);
+        // 部分源站支持 Range 但不回 Accept-Ranges，pdf.js 会因此退化成整包下载
+        else if (resp.status === 206 || (range && cr)) out.set('Accept-Ranges', 'bytes');
         out.set('X-Content-Type-Options', 'nosniff');
         out.set('Cache-Control', 'public, max-age=3600');
         if (url.searchParams.get('dl') === '1') {
