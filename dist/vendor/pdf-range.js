@@ -46,7 +46,9 @@
           const key = begin + '_' + end;
           if(dataCache[key]) return dataCache[key];
           inflight.n++;
+          try{console.log('gsk-block-start', begin, end);}catch(_){}
           const p = fetchChunk(url, begin, end).then(function(ab){
+            try{console.log('gsk-block-done', begin, end, ab.byteLength);}catch(_){}
             inflight.n--;
             loadedBytes += (ab.byteLength || 0);
             reportProgress();
