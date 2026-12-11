@@ -893,7 +893,8 @@ function docCard(d,terms){
       const bad=window.BAD_URLS&&window.BAD_URLS[d.pdf];
       acts+='<a class="btn btn-pdf" onclick="sessionStorage.setItem(\'gsk_return\',location.href)" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
       if(bad)acts+='<div class="badflag" style="flex:1 1 100%;color:#b91c1c;font-size:12px;margin-top:2px">⚠ 自动检测该链接可能异常，已优先排到后面（点开仍会尝试备用通道）</div>';
-      acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+'下载</a>';
+      const dlHref=/^https?:/i.test(d.pdf)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(d.pdf)):d.pdf;
+      acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(dlHref)+'">'+ICON.dl+'下载</a>';
 
     }else{
       const lab=isArc?'下载压缩包':(isDoc?'下载文档':'前往官网下载');

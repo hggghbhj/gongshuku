@@ -71,18 +71,24 @@ async function proxy(context, headOnly) {
     { ua: UA_CHROME, ref: null }
   ];
 
+  // 部分厂商源站用了私有 CA（如火山引擎 ALB 自签证书），边缘 TLS 校验会报 526，
+  // 此时降级用 http 回源；文件是公开 PDF，服务端取回后再套 HTTPS 给浏览器。
+  const targets = [target];
+  if (target.startsWith('https://')) targets.push('http://' + target.slice(8));
+
   let lastStatus = 0;
   let lastMsg = '';
-  for (const a of attempts) {
+  for (const tgt of targets) for (const a of attempts) {
+    const tgtHost = new URL(tgt).hostname;
     const headers = {
       'User-Agent': a.ua,
       'Accept': 'application/pdf,application/octet-stream,*/*;q=0.8',
       'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8'
     };
-    if (a.ref) headers['Referer'] = a.ref;
+    if (a.ref) headers['Referer'] = (tgt.startsWith('http://') ? 'http://' : 'https://') + tgtHost + '/';
     if (range) headers['Range'] = range;
     try {
-      const resp = await fetch(target, { method: headOnly ? 'HEAD' : 'GET', headers, redirect: 'follow' });
+      const resp = await fetch(tgt, { method: headOnly ? 'HEAD' : 'GET', headers, redirect: 'follow', signal: (typeof AbortSignal!=='undefined' && AbortSignal.timeout) ? AbortSignal.timeout(25000) : undefined });
       if (resp.status === 200 || resp.status === 206 || resp.status === 304) {
         const out = new Headers();
         out.set('Content-Type', resp.headers.get('content-type') || 'application/pdf');
@@ -94,6 +100,12 @@ async function proxy(context, headOnly) {
         if (ar) out.set('Accept-Ranges', ar);
         out.set('X-Content-Type-Options', 'nosniff');
         out.set('Cache-Control', 'public, max-age=3600');
+        if (url.searchParams.get('dl') === '1') {
+          let fn = 'manual.pdf';
+          try { fn = decodeURIComponent(new URL(tgt).pathname.split('/').pop() || '') || fn; } catch (e) {}
+          fn = fn.replace(/[\\/:*?"<>|\r\n]/g, '_').slice(-80) || 'manual.pdf';
+          out.set('Content-Disposition', 'attachment; filename="' + fn + '"');
+        }
 
         if (headOnly) return new Response(null, { status: resp.status, headers: out });
 
