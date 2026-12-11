@@ -10,4 +10,5 @@ for(const f of ["docs-1","docs-2","docs-3a","docs-3b","docs-3c","docs-3d"])vm.ru
 const s=JSON.parse(fs.readFileSync("dist/data/stats.json","utf8"));
 console.log("部署数据：说明书",c.DOCS.length,"条，stats.last_run",s.last_run);
 '
-npx -y wrangler@4.136.0 pages deploy dist --project-name=gongshuku --branch=main --commit-dirty=true
+python3 crawl/prepare_deploy.py --out .deploy-dist
+npx -y wrangler@4.136.0 pages deploy .deploy-dist --project-name=gongshuku --branch=main --commit-dirty=true
