@@ -1,0 +1,14 @@
+[
+ {
+  "key": "mornsun",
+  "brand": "金升阳",
+  "src": "mornsun.cn",
+  "mode": "sitemap",
+  "sitemap": "https://www.mornsun.cn/sitemap.xml",
+  "allow": ["mornsun.cn"],
+  "type": "产品样本",
+  "max_docs": 320,
+  "delay": 0.2,
+  "manifest": "mornsun_manifest.json"
+ }
+]

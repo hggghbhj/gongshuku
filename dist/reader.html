@@ -118,6 +118,7 @@ body{background:#eef1f5;color:#17212b}
   if(!bind())document.addEventListener('DOMContentLoaded',bind);
 })();
 </script>
+<link rel="preload" href="vendor/pdf.min.js?v=20260923-01" as="script">
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
 <script src="vendor/pdf-range.js?v=20261210-1337"></script>
 <script>
@@ -127,6 +128,13 @@ const RAW=P.get('pdf')||'';
 const TITLE=P.get('title')||'说明书';
 document.getElementById('ttl').textContent=TITLE;
 document.title=TITLE+' · 在线预览';
+// 记录最近浏览（首页“最近浏览”读这份数据）
+try{
+  var _rc=JSON.parse(localStorage.getItem('gsk_recent')||'[]');
+  _rc=_rc.filter(function(x){return x&&x.u!==RAW;});
+  _rc.unshift({u:RAW,t:TITLE,b:P.get('brand')||'',ts:Date.now()});
+  localStorage.setItem('gsk_recent',JSON.stringify(_rc.slice(0,12)));
+}catch(e){}
 // 分块加载进度：让用户看到“还在动”，而不是一直转圈
 window.gskPdfProgress=function(loaded,total){
   try{

@@ -25,6 +25,7 @@ if('serviceWorker' in navigator){
 }
 if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}
 </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"工书库","url":"https://gongshuku.pages.dev/","potentialAction":{"@type":"SearchAction","target":"https://gongshuku.pages.dev/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -162,6 +163,9 @@ input{font-family:inherit}
 .doc-title em{font-style:normal;background:linear-gradient(transparent 60%,rgba(255,140,66,.3) 60%);color:var(--orange);padding:0 1px}
 .doc-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;line-height:1.5;white-space:nowrap;letter-spacing:.3px}
+.tag.fav{cursor:pointer;background:#eef3f8;color:#8b9bb0;font-size:14px;padding:1px 8px;user-select:none}
+.tag.fav:hover{background:#e2ecf7;color:#c77700}
+.tag.fav.on{background:#fff3df;color:#c77700}
 .tag.brand{background:linear-gradient(135deg,rgba(34,211,238,.15),rgba(56,189,248,.1));color:var(--cyan);border:1px solid rgba(34,211,238,.2)}
 .tag.type{background:var(--bluebg);color:var(--blue);border:1px solid rgba(56,189,248,.15)}
 .tag.ver{background:var(--amberbg);color:var(--amber);font-family:var(--mono);border:1px solid rgba(251,191,36,.15)}
@@ -573,6 +577,11 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
     <div class="sec-h"><div class="bar"></div><h3>按设备类型</h3><span>覆盖工控全品类</span></div>
     <div class="catgrid" id="catGrid"></div>
 
+    <div id="recentWrap" style="display:none">
+      <div class="sec-h"><div class="bar"></div><h3>最近浏览</h3><span>接着上次继续看</span></div>
+      <div class="doclist" id="recentDocs"></div>
+    </div>
+
     <div class="sec-h"><div class="bar"></div><h3>最新入库</h3><span>按入库时间排序 · 云端实时更新</span></div>
     <div class="live-connect">
       <span class="lc-dot"></span>
@@ -604,6 +613,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       <div class="panel">
         <div class="switch-row">仅看可在线预览 <div class="sw" id="sw-pdf" onclick="togglePdf()"></div></div>
         <div class="switch-row">仅看最新版本 <div class="sw" id="sw-latest" onclick="toggleLatest()"></div></div>
+        <div class="switch-row">仅看我的收藏 <div class="sw" id="sw-fav" onclick="toggleFavOnly()"></div></div>
       </div>
       <button class="filter-apply" onclick="closeFilter()">查看筛选结果</button>
     </aside>
@@ -670,12 +680,12 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);updateCountdown();
 </script>
-<script defer src="data/docs-1.js?v=20261211-1115"></script>
-<script defer src="data/docs-2.js?v=20261211-1115"></script>
-<script defer src="data/docs-3a.js?v=20261211-1115"></script>
-<script defer src="data/docs-3b.js?v=20261211-1115"></script>
-<script defer src="data/docs-3c.js?v=20261211-1115"></script>
-<script defer src="data/docs-3d.js?v=20261211-1115"></script>
+<script defer src="data/docs-1.js?v=20261211-1230"></script>
+<script defer src="data/docs-2.js?v=20261211-1230"></script>
+<script defer src="data/docs-3a.js?v=20261211-1230"></script>
+<script defer src="data/docs-3b.js?v=20261211-1230"></script>
+<script defer src="data/docs-3c.js?v=20261211-1230"></script>
+<script defer src="data/docs-3d.js?v=20261211-1230"></script>
 <script>;
 
 /* ===== 归一化与匹配 ===== */
@@ -740,7 +750,31 @@ function prepDocIndex(){
 }
 
 /* ===== 状态 ===== */
-const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),pdfOnly:false,latestOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
+const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
+var FAVS=new Set();
+try{JSON.parse(localStorage.getItem('gsk_favs')||'[]').forEach(function(u){FAVS.add(u);});}catch(e){}
+function saveFavs(){try{localStorage.setItem('gsk_favs',JSON.stringify([...FAVS]));}catch(e){}}
+function toggleFav(e,url){
+  try{e.preventDefault();e.stopPropagation();}catch(err){}
+  if(FAVS.has(url))FAVS.delete(url);else FAVS.add(url);
+  saveFavs();
+  var el=e&&e.currentTarget;
+  if(el){el.textContent=FAVS.has(url)?'★':'☆';el.classList.toggle('on',FAVS.has(url));}
+  var cnt=document.getElementById('favCount'); if(cnt)cnt.textContent=FAVS.size;
+  if(S.favOnly)runSearch();
+}
+function toggleFavOnly(){S.favOnly=!S.favOnly;var el=document.getElementById('sw-fav');if(el)el.className='sw'+(S.favOnly?' on':'');S.page=1;runSearch();}
+function getRecent(){try{return JSON.parse(localStorage.getItem('gsk_recent')||'[]');}catch(e){return[];}}
+function renderRecent(){
+  var wrap=document.getElementById('recentWrap'),box=document.getElementById('recentDocs');
+  if(!wrap||!box)return;
+  var list=getRecent(),seen={},out=[];
+  list.forEach(function(it){if(!it||!it.u||seen[it.u])return;seen[it.u]=1;var d=DOCS.find(function(x){return x.pdf===it.u;});if(d)out.push(d);});
+  out=out.slice(0,6);
+  if(!out.length){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  box.innerHTML=out.map(function(d){return docCard(d,[]);}).join('');
+}
 
 /* ===== 品牌/类型统计 ===== */
 const BRAND_COUNT={},TYPE_COUNT={};
@@ -818,6 +852,7 @@ function searchDocs(q){
   if(S.brands.size)res=res.filter(r=>S.brands.has(r.d.b));
   if(S.pdfOnly)res=res.filter(r=>canPreviewUrl(r.d.pdf));
   if(S.latestOnly)res=res.filter(r=>r.d.latest);
+  if(S.favOnly)res=res.filter(r=>FAVS.has(r.d.pdf));
   if(S.sort==='rel')res.sort((a,b)=>b.sc-a.sc||(b.d.pdf?1:0)-(a.d.pdf?1:0)||(b.d.d>a.d.d?1:-1));
   else if(S.sort==='date')res.sort((a,b)=>b.d.d<a.d.d?-1:1);
   else res.sort((a,b)=>(b.d._dl||0)-(a.d._dl||0));
@@ -872,6 +907,8 @@ function docCard(d,terms){
   const isDoc=['doc','docx','ppt','pptx','xls','xlsx','txt','wps','rtf'].indexOf(fm)>=0;
   const tags=[];
   if(d.b)tags.push('<span class="tag brand">'+esc(d.b)+'</span>');
+  var _fav=FAVS.has(d.pdf);
+  tags.push('<span class="tag fav'+(_fav?' on':'')+'" title="收藏到我的收藏" onclick="toggleFav(event,decodeURIComponent(\''+encodeURIComponent(d.pdf)+'\'))">'+(_fav?'★':'☆')+'</span>');
   tags.push('<span class="tag type">'+esc(d.ty)+'</span>');
   if(d.v)tags.push('<span class="tag ver">'+esc(d.v)+'</span>');
   if(d.latest)tags.push('<span class="tag latest">最新版</span>');
@@ -1046,8 +1083,9 @@ function doSearch(where){
     S.q=el.value.trim();
     ['qtop','qhome'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=S.q;});
     S.types.clear();S.langs.clear();S.brands.clear();S.pdfOnly=false;S.latestOnly=false;
-    const swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest');
-    if(swp)swp.className='sw';if(swl)swl.className='sw';
+    const swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest'),swf=document.getElementById('sw-fav');
+    if(swp)swp.className='sw';if(swl)swl.className='sw';if(swf)swf.className='sw';
+    S.favOnly=false;
     saveHistory(S.q);
     hideSug();
     // 先同步地址栏，再渲染卡片：卡片里的 ret 参数要用带 q 的地址，
@@ -1169,6 +1207,7 @@ function renderHome(){
     if(!n)return '';
     return '<div class="catcard" onclick="catPick(\''+c.key+'\')"><div class="ci">'+c.ic+'</div><div class="ct"><b>'+c.name+'</b><span>'+n+' 份</span></div></div>';
   }).join('');
+  try{renderRecent();}catch(e){}
   // 最新入库（显示PDF和API下载链接，按采集时间ct降序，跟自动采集同步）
   var now=Date.now(); var _seenL={};
   var latest=DOCS.filter(function(d){
@@ -1366,6 +1405,16 @@ function bootWithData(){
   try{prepDocIndex();prepCounts();}catch(e){console.error('prep error:',e);}
   try{renderHome();}catch(e){console.error('renderHome init error:',e);}
 }
+// 键盘：/ 聚焦搜索，Esc 退出输入
+document.addEventListener('keydown',function(e){
+  var tag=(document.activeElement&&document.activeElement.tagName)||'';
+  if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(tag)){
+    var q=document.getElementById('qtop');
+    if(!q||q.offsetParent===null)q=document.getElementById('qhome');
+    if(q){e.preventDefault();q.focus();q.select&&q.select();}
+  }
+  if(e.key==='Escape'&&/INPUT|TEXTAREA/.test(tag)){try{document.activeElement.blur();}catch(err){}}
+});
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',bootWithData);}
 else{bootWithData();}
 

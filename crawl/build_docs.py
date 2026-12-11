@@ -58,6 +58,7 @@ BRANDS={
  "huibang":{"b":"汇邦科技","page":"https://www.hbkj.com.cn/download-39-0-1.html","ty_default":"说明书"},
  "kaimin":{"b":"开民电器","page":"http://www.cnkaimin.net/downlist/T1","ty_default":"使用说明书"},
  "gclsi":{"b":"协鑫集成","page":"https://www.gclsi.com/download.html","ty_default":"安装手册"},
+ "mornsun":{"b":"金升阳","page":"https://www.mornsun.cn/","ty_default":"产品规格书"},
  "people":{"b":"人民电器","page":"https://www.chinapeople.com","ty_default":"说明书"},
  "fotek":{"b":"阳明电机","page":"https://www.fotek.com.tw/zh-cn/download","ty_default":"说明书"},
  "airtac":{"b":"亚德客","page":"https://www.airtac.com/download","ty_default":"产品手册"},

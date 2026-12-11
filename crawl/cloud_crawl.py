@@ -66,6 +66,7 @@ STEPS=[
  ("富士电机",["python3","crawler_fuji.py"]),
  ("开民电器",["python3","crawler_kaimin.py"]),
  ("协鑫集成",["python3","crawler_gclsi.py"]),
+ ("金升阳",["python3","crawler_generic.py","--site","mornsun"]),
  ("亚泰仪表",["python3","crawler_yatai.py"]),
  ("正泰电器",["python3","crawler_chint_mobile.py"]),
  ("亚德客",["python3","crawler_airtac.py"]),
