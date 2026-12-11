@@ -1292,7 +1292,7 @@ function renderHome(){
       var cd=document.getElementById('crawlDetail');
       if(cd&&d.steps){
         var html='<div class="cd-summary">采集状态：<span class="cd-ok">正常 '+okCount+' 个</span> / <span class="cd-fail">异常 '+failCount+' 个</span>（共 '+totalBrands+' 个自动采集品牌）</div>';
-        html+='<div class="cd-summary" style="margin-top:6px">口径说明：全站共 '+(window.DOCS?DOCS.length:0).toLocaleString()+' 份；其中自动采集库 '+(d.total||0).toLocaleString()+' 份（其余为早期本地库），全站 '+(window.BRAND_COUNT?Object.keys(BRAND_COUNT).length:0)+' 个品牌</div>';
+        html+='<div class="cd-summary" style="margin-top:6px">口径说明：全站共 '+(window.DOCS?DOCS.length:0).toLocaleString()+' 份；其中自动采集库 '+(d.total||0).toLocaleString()+' 份（其余为早期本地库），全站 '+(typeof BRAND_COUNT!=='undefined'?Object.keys(BRAND_COUNT).length:0)+' 个品牌</div>';
         html+='<div class="cd-grid">';
         for(var b in d.steps){
           var isOk=d.steps[b]==='ok';
@@ -2328,10 +2328,24 @@ async function healthSync(){
       if(n&&typeof rerender==='function')rerender();
     }catch(e){}
   };
-  fireCheck();loadMap();loadBad();
+  // 健康自检（health_report.json）里有更全的 404 清单，同样并入前端坏链表
+  const loadHealth=async()=>{
+    try{
+      const r=await fetch(origin+'/data/health_report.json?cb='+Date.now(),{cache:'no-store'});
+      if(!r.ok)return;const j=await r.json();
+      if(!j||!Array.isArray(j.bad_links))return;
+      let n=0;
+      j.bad_links.forEach(function(x){
+        if(x&&x.url&&!window.BAD_URLS[x.url]){window.BAD_URLS[x.url]='health-404';n++;}
+      });
+      if(n&&typeof rerender==='function')rerender();
+    }catch(e){}
+  };
+  fireCheck();loadMap();loadBad();loadHealth();
   setInterval(fireCheck,60000);
   setInterval(loadMap,240000);
   setInterval(loadBad,300000);
+  setInterval(loadHealth,300000);
 }
 
 /* ---------- 工具函数 ---------- */
