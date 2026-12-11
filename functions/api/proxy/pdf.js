@@ -14,6 +14,22 @@ const MAX_BYTES = 48 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 7000;
 const TOTAL_BUDGET_MS = 16000;   // 单份文件上限，防止被当成免费大文件中转
 
+
+// 大文件首次请求常见 Range: bytes=0-（开放式）。源站若返回整包 61MB，
+// 代理会因 MAX_BYTES 直接 413，手机端表现为“几十页 PDF 根本打不开”。
+// 把开放式/超大 Range 收敛为 256KB 分块，让 PDF.js 按需继续取后续分块。
+const RANGE_CHUNK = 256 * 1024;
+function capRange(raw){
+  const m = /^bytes=(\d+)-(\d*)$/i.exec(String(raw || '').trim());
+  if(!m) return raw;
+  const start = parseInt(m[1], 10);
+  let end = m[2] ? parseInt(m[2], 10) : start + RANGE_CHUNK - 1;
+  if(!isFinite(start) || start < 0) return raw;
+  if(!isFinite(end) || end < start) return raw;
+  if(end - start + 1 > RANGE_CHUNK) end = start + RANGE_CHUNK - 1;
+  return 'bytes=' + start + '-' + end;
+}
+
 function hostAllowed(h){
   if(!h) return false;
   if(/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0)/i.test(h)) return false;
@@ -51,7 +67,7 @@ async function proxy(context, headOnly) {
     return new Response('该来源不在允许代理的名单内', { status: 403, headers: {'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'} });
   }
 
-  const range = request.headers.get('Range') || '';
+  const range = capRange(request.headers.get('Range') || '');
   const cache = caches.default;
   const ckey = cacheKeyFor(url, range);
 
