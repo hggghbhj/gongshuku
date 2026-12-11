@@ -5,6 +5,12 @@ name: 工书库采集调度器
 on:
   schedule:
     - cron: '47 * * * *'
+  # GitHub 的 schedule 会延迟或漏跑；采集/健康巡检结束后再兜底检查一次
+  workflow_run:
+    workflows:
+      - 工书库自动采集
+      - 说明书健康自检
+    types: [completed]
   workflow_dispatch:
 
 permissions:
