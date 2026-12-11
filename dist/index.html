@@ -1862,9 +1862,7 @@ function ensureLiveBox(){
 }
 function liveCard(d){
   const rdHref='reader?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t)+'&brand='+encodeURIComponent(d.b||'')+'&ret='+encodeURIComponent(location.href);
-  const trHref='viewer.html?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t);
-  const acts='<a class="btn btn-pdf" onclick="sessionStorage.setItem(\'gsk_return\',location.href)" href="'+esc(rdHref)+'">在线预览</a>'
-    +(d.l==='英文'?'<a class="btn btn-tr" href="'+esc(trHref)+'">翻译</a>':'');
+  const acts='<a class="btn btn-pdf" onclick="sessionStorage.setItem(\'gsk_return\',location.href)" href="'+esc(rdHref)+'">在线预览</a>';
   return '<div class="live-card"><div class="lc-body">'+
     '<div class="lc-t">'+esc(d.t)+'</div>'+
     '<div class="lc-m">'+esc(d.b||'')+' · '+esc(d.ty||'')+' · '+esc(d.l||'')+' · '+(d.d?esc(d.d):'')+' · 来源：'+esc(d.src||'')+'</div>'+
