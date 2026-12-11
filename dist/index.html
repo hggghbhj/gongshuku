@@ -627,6 +627,10 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
         <div class="filt" id="f-lang"></div>
       </div>
       <div class="panel">
+        <div class="panel-h">年份 <span class="cnt" id="f-year-cnt"></span></div>
+        <div class="filt" id="f-year"></div>
+      </div>
+      <div class="panel">
         <div class="panel-h">品牌 <span class="cnt" id="f-brand-cnt"></span></div>
         <div class="filt" id="f-brand"></div>
       </div>
@@ -770,7 +774,7 @@ function prepDocIndex(){
 }
 
 /* ===== 状态 ===== */
-const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
+const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),years:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
 var FAVS=new Set();
 try{JSON.parse(localStorage.getItem('gsk_favs')||'[]').forEach(function(u){FAVS.add(u);});}catch(e){}
 function saveFavs(){try{localStorage.setItem('gsk_favs',JSON.stringify([...FAVS]));}catch(e){}}
@@ -870,6 +874,7 @@ function searchDocs(q){
   if(S.types.size)res=res.filter(r=>S.types.has(r.d.ty));
   if(S.langs.size)res=res.filter(r=>S.langs.has(r.d.l));
   if(S.brands.size)res=res.filter(r=>S.brands.has(r.d.b));
+  if(S.years.size)res=res.filter(r=>S.years.has(String(r.d.d||'').slice(0,4)));
   if(S.pdfOnly)res=res.filter(r=>canPreviewUrl(r.d.pdf));
   if(S.latestOnly)res=res.filter(r=>r.d.latest);
   if(S.favOnly)res=res.filter(r=>FAVS.has(r.d.pdf));
@@ -999,14 +1004,14 @@ function runSearch(){
 }
 /* 列表状态暂存：从阅读器后退/返回时恢复筛选、页码和滚动位置 */
 function saveListState(){
-  try{sessionStorage.setItem('gsk_list_state',JSON.stringify({q:S.q,types:[...S.types],langs:[...S.langs],brands:[...S.brands],pdfOnly:S.pdfOnly,latestOnly:S.latestOnly,page:S.page,sort:S.sort,y:scrollY,ts:Date.now()}));}catch(e){}
+  try{sessionStorage.setItem('gsk_list_state',JSON.stringify({q:S.q,types:[...S.types],langs:[...S.langs],brands:[...S.brands],years:[...S.years],pdfOnly:S.pdfOnly,latestOnly:S.latestOnly,page:S.page,sort:S.sort,y:scrollY,ts:Date.now()}));}catch(e){}
 }
 function restoreListState(){
   try{
     var st=JSON.parse(sessionStorage.getItem('gsk_list_state')||'null');
     if(!st||Date.now()-(st.ts||0)>1800000)return false;
     if((st.q||'')!==(S.q||''))return false;
-    S.types=new Set(st.types||[]);S.langs=new Set(st.langs||[]);S.brands=new Set(st.brands||[]);
+    S.types=new Set(st.types||[]);S.langs=new Set(st.langs||[]);S.brands=new Set(st.brands||[]);S.years=new Set(st.years||[]);
     S.pdfOnly=!!st.pdfOnly;S.latestOnly=!!st.latestOnly;S.page=st.page||1;S.sort=st.sort||'rel';
     var swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest');
     if(swp)swp.className='sw'+(S.pdfOnly?' on':'');if(swl)swl.className='sw'+(S.latestOnly?' on':'');
@@ -1061,6 +1066,14 @@ function renderFilters(res){
   const lc={};res.forEach(d=>{if(d.l)lc[d.l]=(lc[d.l]||0)+1;});
   document.getElementById('f-lang').innerHTML=Object.keys(lc).map(l=>
     '<label class="'+(S.langs.has(l)?'ck':'')+'"><input type="checkbox" '+(S.langs.has(l)?'checked':'')+' onchange="toggleSet(S.langs,\''+l+'\',this.checked)">'+l+'<span class="n">'+lc[l]+'</span></label>').join('');
+  // 年份
+  const yc={};res.forEach(d=>{var y=String(d.d||'').slice(0,4);if(/^20\d{2}$/.test(y))yc[y]=(yc[y]||0)+1;});
+  var yearList=Object.keys(yc).sort(function(a,b){return b-a;}).slice(0,8);
+  var fy=document.getElementById('f-year');
+  if(fy)fy.innerHTML=yearList.length?yearList.map(function(y){
+    return '<label class="'+(S.years.has(y)?'ck':'')+'"><input type="checkbox" '+(S.years.has(y)?'checked':'')+' onchange="toggleSet(S.years,\''+y+'\',this.checked)">'+y+'<span class="n">'+yc[y]+'</span></label>';
+  }).join(''):'<div style="color:var(--mut);font-size:12px">暂无年份信息</div>';
+  var fyc=document.getElementById('f-year-cnt');if(fyc)fyc.textContent=S.years.size?S.years.size:'';
   // 品牌（取当前结果中前15）
   const bc={};res.forEach(d=>{if(d.b)bc[d.b]=(bc[d.b]||0)+1;});
   const top=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,16);
@@ -1118,7 +1131,7 @@ function doSearch(where){
     const el=document.getElementById('q'+(where==='home'?'home':'top'));
     S.q=el.value.trim();
     ['qtop','qhome'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=S.q;});
-    S.types.clear();S.langs.clear();S.brands.clear();S.pdfOnly=false;S.latestOnly=false;
+    S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;
     const swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest'),swf=document.getElementById('sw-fav');
     if(swp)swp.className='sw';if(swl)swl.className='sw';if(swf)swf.className='sw';
     S.favOnly=false;
@@ -1191,7 +1204,7 @@ function go(v){
   });
   if(v==='home'){
     // 清除搜索状态，确保hero正常显示
-    S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;S.cur=[];
+    S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;S.cur=[];
     ['qtop','qhome'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
     try{history.replaceState(null,'',location.pathname);}catch(e){}
     try{renderHome();}catch(e){console.error(e);}
@@ -1359,14 +1372,14 @@ function toggleCrawlDetail(){
 
 /* ===== 品牌/分类点击 ===== */
 function pickBrand(b){
-  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.pdfOnly=false;S.latestOnly=false;
+  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;
   S.brands.add(b);
   ['qtop','qhome'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
   runSearch();
 }
 function catPick(key){
   var c=CATS.find(function(x){return x.key===key;});if(!c)return;
-  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;
+  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;
   var res=DOCS.filter(function(d){return catMatch(d).indexOf(key)>=0;});
   res.sort(function(a,b){return b.d>a.d?1:-1;});
   S.cur=res;
