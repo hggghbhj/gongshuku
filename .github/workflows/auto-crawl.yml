@@ -67,6 +67,9 @@ jobs:
       - name: 去重合并重复 PDF 记录
         run: python crawl/dedupe_docs.py --apply
 
+      - name: 生成详情页同品牌索引
+        run: python crawl/gen_brand_top.py
+
       - name: 更新PDF代理白名单（新品牌自动放行）
         run: python crawl/gen_hosts.py
 
