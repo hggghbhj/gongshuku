@@ -155,13 +155,22 @@
     sheets.forEach(function(s){io.observe(s);});
   }
 
+  async function openDoc(){
+    // 优先按 Range 分段加载：先拿前 256KB 渲染第一页，大文件不用整包等完
+    try{
+      loadmsg.textContent='连接资料库…';
+      return await pdfjsLib.getDocument({url:SRC,disableAutoFetch:true,rangeChunkSize:262144,isEvalSupported:false}).promise;
+    }catch(e1){
+      loadmsg.textContent='整包加载中…';
+      var buf=await fetchPdf();
+      return await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;
+    }
+  }
+
   (async function(){
     try{
       if(!RAW && !P.get('local')) return fail('缺少 PDF 地址。');
-      loadmsg.textContent='连接资料库…';
-      var buf=await fetchPdf();
-      loadmsg.textContent='解析中…';
-      pdfDoc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;
+      pdfDoc=await openDoc();
       total=pdfDoc.numPages;
       loading.style.display='none';
       makeSheets(); observe();
