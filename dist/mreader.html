@@ -58,13 +58,14 @@
 <div id="toast" role="status"></div>
 <div id="tocPanel" aria-label="文档目录"><div id="tocHead"><span>文档目录</span><button id="tocClose" aria-label="关闭">×</button></div><div id="tocList"></div></div>
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
-<script src="vendor/pdf-range.js?v=20261211-09"></script>
+<script src="vendor/pdf-range.js?v=20261211-10"></script>
 <script>
 (function(){
   pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.js?v=20260923-01';
   var P=new URLSearchParams(location.search);
   var RAW=P.get('pdf')||'', TITLE=P.get('title')||'说明书', RET=P.get('ret')||'';
   var isExternal=/^(https?:)?\/\//i.test(RAW);
+  var PROXY='/api/proxy/pdf';
   var SRC=P.get('local')?P.get('local'):(isExternal?('/api/proxy/pdf?url='+encodeURIComponent(RAW)):RAW);
   document.title=TITLE+' · 在线预览';
   document.getElementById('ttl').textContent=TITLE;
