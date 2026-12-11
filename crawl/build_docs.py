@@ -95,6 +95,18 @@ BRANDS={
  "yaskawa":{"b":"安川电机","page":"https://www.yaskawa.com.cn/database/","ty_default":"产品说明书"},
  "panasonic":{"b":"松下电器","page":"https://device.panasonic.cn/ac/c/dl_center/manual/","ty_default":"用户手册"},
 }
+
+# 自动发现品牌的元数据由采集器写入，动态并入，避免每加一个品牌都改代码
+try:
+    _auto_meta=json.load(open("auto_brands_meta.json",encoding="utf-8"))
+    _n=0
+    for _k,_v in _auto_meta.items():
+        if _k not in BRANDS and _v.get("b"):
+            BRANDS[_k]={"b":_v["b"],"page":_v.get("page",""),"ty_default":_v.get("ty_default","产品手册")}
+            _n+=1
+    if _n:print("并入自动发现品牌:",_n)
+except Exception:
+    pass
 def clean_title(t,b):
     raw=(t or '').strip()
     t=re.sub(r'\.pdf$','',raw,flags=re.I).strip()

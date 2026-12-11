@@ -1,0 +1,53 @@
+name: 工书库采集调度器
+
+# GitHub 自带的 schedule 经常延迟或漏跑；这里每小时检查一次线上 last_run，
+# 超过 2.7 小时才真正触发采集工作流。这样一天有 24 次机会，既不空跑也不漏跑。
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: crawl-trigger
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 判断是否到采集时间
+        id: due
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone, timedelta
+          url = "https://gongshuku.pages.dev/data/stats.json?ts=" + str(int(datetime.now().timestamp()))
+          try:
+              st = json.load(urllib.request.urlopen(url, timeout=20))
+              last = datetime.strptime(st["last_run"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(timedelta(hours=8)))
+              age = (datetime.now(timezone.utc) - last).total_seconds() / 3600
+          except Exception as e:
+              print("读取 last_run 失败，按到期处理:", e)
+              age = 99
+          due = "true" if age >= 2.7 else "false"
+          print("last_run 距今 %.2f 小时，due=%s" % (age, due))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("due=%s\n" % due)
+          PY
+
+      - name: 触发云端采集
+        if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/auto-crawl.yml/dispatches" \
+            -d '{"ref":"main"}'
+          echo "已触发 auto-crawl.yml"

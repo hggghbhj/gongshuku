@@ -73,7 +73,8 @@ def parse_sitemap(url, allow, out, depth=0, seen=None, limit=10000):
     locs = [e.text.strip() for e in root.iter() if e.tag.split("}")[-1] == "loc" and e.text]
     if tag == "sitemapindex":
         for loc in locs:
-            if any(loc.endswith(x) for x in (".xml", ".xml.gz")):
+            # 兼容 ?page=N / sitemap.php 这类不以下缀 .xml 结尾的子地图
+            if ("sitemap" in loc.lower() or loc.lower().endswith((".xml", ".xml.gz"))) and host_ok(loc, allow):
                 parse_sitemap(loc, allow, out, depth + 1, seen, limit)
         return
     for loc in locs:
