@@ -1,238 +1,3568 @@
 {
- "check_time": "2026-12-11 08:40:36",
- "total": 1000,
- "bad_count": 38,
+ "check_time": "2026-12-11 18:04:38",
+ "total": 2000,
+ "bad_count": 593,
  "bad_by_brand": {
-  "鸣志": 38
+  "松下电器": 593
  },
  "bad_links": [
   {
-   "brand": "鸣志",
-   "title": "DCU17035G18-S022-MS16-1024-PG16M-0035",
-   "url": "https://www.moons.com.cn/medias/DCU17035G18-S022-MS16-1024-PG16M-0035.pdf?context=bWFzdGVyfHJvb3R8NDU1MDA2fGFwcGxpY2F0aW9uL3BkZnxoMTAvaGI3Lzg4NjI2Njg1NTQyNzAucGRmfGM4MjEwYWNjZmUwM2FlNzUzYTE0YWI0ZjkyZWVlMTE4NWM1ZjNkZWYxNzEwMzc3MGJjMzkxMWUwZDgzYWJiOTY&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] ER-TF□-EX",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-tf-ex_e.pdf?f_cd=980",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H06-S002-MS10-1024",
-   "url": "https://www.moons.com.cn/medias/ECH10032H06-S002-MS10-1024.pdf?context=bWFzdGVyfHJvb3R8MTk3MTY0M3xhcHBsaWNhdGlvbi9wZGZ8aDI0L2hkNi84ODU3MzA2MDM4MzAyLnBkZnw3NDYzMjU1YmEzZmY1ZjQ4YzUzMmNhNTIyMzFkMjBmYzdiMTk5ZDE5NTMzOGI0NTFiY2JhMmM3NWUyY2U4ZjIx&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] ER-TF□-EX",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-tf-ex_c.pdf?f_cd=981",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H09-S002-MS10-1024",
-   "url": "https://www.moons.com.cn/medias/ECH10032H09-S002-MS10-1024.pdf?context=bWFzdGVyfHJvb3R8MTk3MjQxMnxhcHBsaWNhdGlvbi9wZGZ8aDNkL2hhNC84ODU3MzA2MDcxMDcwLnBkZnxmY2EwZTc5MTBlNjU2NGU1MmY1M2QwYjdjYzY0ODE5YmNhMmU1YWU1NDllNWU4ZWVkODA5NDlhMWFjNDRkNGMz&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] Before Using 4-core Bottom Cap Comp",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/area/manual/sf2b-cb05-b_e.pdf?f_cd=466",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H12-S002-MS10-1024",
-   "url": "https://www.moons.com.cn/medias/ECH10032H12-S002-MS10-1024.pdf?context=bWFzdGVyfHJvb3R8MTk3NDQwNHxhcHBsaWNhdGlvbi9wZGZ8aGNhL2hhZC84ODU3MzA2MTAzODM4LnBkZnwyMDQ0ZWVmNmRmN2ZkZmVjZjA5ZDFmNzlmMGRjYTA5Mjg3ZThmMzdlZWYxMjVhMjY0ZjdlYzM5MzRlM2MwZWIy&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] FB-1 [Fiber bender]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/fiber/manual/fb-1_e.pdf?f_cd=137",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7952"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H18-S002-MS10-1024",
-   "url": "https://www.moons.com.cn/medias/ECH10032H18-S002-MS10-1024.pdf?context=bWFzdGVyfHJvb3R8MTk3NzcwM3xhcHBsaWNhdGlvbi9wZGZ8aDA4L2g1ZC84ODU3MzA2MTM2NjA2LnBkZnw0Zjk1OTBkMjA0YTZlZWI4NTAwMmI2YWQ1YmY5NmE1MDhhNmJkY2Y2NzgwN2VkOTBmNDUzYjU4MTc2ZjY5YjZj&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] FC-SF4BG-H□ [Front Protection Cover",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/fc-sf4bg-h_e.pdf?f_cd=1714",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H24-S001",
-   "url": "https://www.moons.com.cn/medias/ECH10032H24-S001.pdf?context=bWFzdGVyfHJvb3R8MTQzOTA2OHxhcHBsaWNhdGlvbi9wZGZ8aGYyL2g3OS84ODU5MTQxNTA1MDU0LnBkZnw0ZGQzMThjOTEwYThhMGJlMzQzZjJhYTQ0N2Q4NjA0YjY2MDg3OGNlMGFhYTE0NDIwZTUyMmVhYzcxMThhMzQ4&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] MS-SF4BG-3",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/mssf4bg3_e.pdf?f_cd=1417",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H24-S002-MS10-1024",
-   "url": "https://www.moons.com.cn/medias/ECH10032H24-S002-MS10-1024.pdf?context=bWFzdGVyfHJvb3R8MTMyNDMxNnxhcHBsaWNhdGlvbi9wZGZ8aDZhL2hmNC84ODU5NjA4OTQwNTc0LnBkZnw5M2FlZjM0NWJmNDY5NmQ4ZDViN2MxMjdkMjAzYTc4OTdlNGNjYWRjOGI2ZTlkOTA0YWRlYTQ3NTIzMTIyMmUz&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] OS-RXL-□ [Narrow-view slit mask]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/os-rxl_e.pdf?f_cd=295",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H24-S003-MS10-1024-PG10M-0016",
-   "url": "https://www.moons.com.cn/medias/ECH10032H24-S003-MS10-1024-PG10M-0016.pdf?context=bWFzdGVyfHJvb3R8MTg4MDYwOXxhcHBsaWNhdGlvbi9wZGZ8aGE5L2gwYy84ODU5MTQxMzczOTgyLnBkZnwwNmI2YjhkYjQ3YThmNWIzZWNhNDhhNGU1MzMzZDhjZGE2M2Y2NjRkNjMxYjk0MDQ1ZmQ0NjNhNzhjNTMxYWFl&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] RX-LS200(-P)",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/rx-ls200_e.pdf?f_cd=224",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H24-S003-MS10-1024-PG10M-0062",
-   "url": "https://www.moons.com.cn/medias/ECH10032H24-S003-MS10-1024-PG10M-0062.pdf?context=bWFzdGVyfHJvb3R8MTkwNzkzMHxhcHBsaWNhdGlvbi9wZGZ8aGQwL2g3Ni84ODU3MzA2MjAyMTQyLnBkZnw1YzM1OWI3YjYwZTQwN2Q0NjYwMjMyODEyMjM0YzdiNTA5YmVmYjg3MGEwZTc5ZTE1NzdjM2Q3OTYyMzViYjEw&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] RX-LS200(-P)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/rx-ls200_c.pdf?f_cd=226",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H24-S003-PG10M-0004",
-   "url": "https://www.moons.com.cn/medias/ECH10032H24-S003-PG10M-0004.pdf?context=bWFzdGVyfHJvb3R8MTQzNjQ5MnxhcHBsaWNhdGlvbi9wZGZ8aDJiL2gwNS84ODU3NTc0MzQyNjg2LnBkZnw4NjJkMzc5MDgyMzY4ZDZhMTI0ZThlMTU5MGU4NWU0ZWI0YWVjMjM3ZGMzNzdlMDgyZGZhMDljZmVhMzM0ZGM2&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF2B QUICK INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf2b_quick_jec.pdf?f_cd=356",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH10032H24-S005-MS10-1024-PG10C-0256",
-   "url": "https://www.moons.com.cn/medias/ECH10032H24-S005-MS10-1024-PG10C-0256.pdf?context=bWFzdGVyfHJvb3R8MTkwMjkyNXxhcHBsaWNhdGlvbi9wZGZ8aGMzL2gxOS84ODU3MzA2MjM0OTEwLnBkZnw3OTk1OWNmMDFmYWQwMDQ3NDdmY2I2MmViODE2NjA2ZjM5ZWE4MjE1ZWZmNDEwMTFlOTUwMDQyYWYxM2IyNGU4&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] SF2B 简单说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/safety/manual/sf2b_quick_jec.pdf?f_cd=357",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH22045H18-S001",
-   "url": "https://www.moons.com.cn/medias/ECH22045H18-S001.pdf?context=bWFzdGVyfHJvb3R8Mzk3MjI2fGFwcGxpY2F0aW9uL3BkZnxoM2YvaGFmLzg4NTcyNjc5OTQ2NTQucGRmfGZlMTJmNmNjMThiNTI4ZDcyZDgwZjcwMWU0YjFmNWNhM2E2MzI1YmRhODMwOTI3Njc4MTQ4ODQ4YjIxOWE4NzY&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF2B Instruction Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf2b_e.pdf?f_cd=352",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH22045H36-S001",
-   "url": "https://www.moons.com.cn/medias/ECH22045H36-S001.pdf?context=bWFzdGVyfHJvb3R8MzkzODM1fGFwcGxpY2F0aW9uL3BkZnxoOGQvaDEwLzg4NTcyNjgwNjAxOTAucGRmfGJlNzk2MzhlZDA2YmViNjZiMzU5OGVmM2E3NTljZWY3NDRmY2JjODAzYmVkNTRkODVjNzJlNTUyZDY0NTk4ZDI&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] SF2B 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/safety/manual/sf2b_c.pdf?f_cd=354",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
   },
   {
-   "brand": "鸣志",
-   "title": "ECH22045H48-S001",
-   "url": "https://www.moons.com.cn/medias/ECH22045H48-S001.pdf?context=bWFzdGVyfHJvb3R8NDAwNzExfGFwcGxpY2F0aW9uL3BkZnxoMzAvaDRhLzg4NTcyNjgwOTI5NTgucGRmfDY0MTQ1ZDVhOTQwNTQ2NTZjYTVlZGVmN2Q3MjE1ZTRkNGUyOGU4MjEzOGM2NzMwZDg2OGRhYTQzZmY3OWMzOGQ&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF2B-□SL INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf2b-sl_e.pdf?f_cd=358",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7956"
   },
   {
-   "brand": "鸣志",
-   "title": "ECT22064H48-S001-4611180000634",
-   "url": "https://www.moons.com.cn/medias/ECT22064H48-S001-4611180000634.pdf?context=bWFzdGVyfHJvb3R8OTg3NDA3fGFwcGxpY2F0aW9uL3BkZnxoYTkvaGZmLzg4NjE2MzUwMTg3ODIucGRmfDI4NTBlYzRiODMwMjY4NDY3ZTVmMzljZDY3YzFkOTY2NzNjYjkzODJmYTMxYTMwOWEyMDdkMjk1ODgyZTNkMjg&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF4B-H□G-01<V2> QUICK INSTRUCTION M",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf4b-hg-01_quick_e.pdf?f_cd=1951",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7966"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16024H12-S104-PG16M-0021",
-   "url": "https://www.moons.com.cn/medias/ECU16024H12-S104-PG16M-0021.pdf?context=bWFzdGVyfHJvb3R8NDI5OTA0fGFwcGxpY2F0aW9uL3BkZnxoM2IvaDkyLzg4NTcyNjk3MzEzNTgucGRmfGZhOWMwZDVmNjQ5ODAxZTAxMTQ1YTk5M2I0YjNlZTBhMWQ2MjhmODhlZTgxMTY2MGE1NDFmZTg2NGVkZGI4MTc&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] SF4B-H□G-01<V2> 简单说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/safety/manual/sf4b-hg-01_quick_c.pdf?f_cd=1952",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8423"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H12-S101",
-   "url": "https://www.moons.com.cn/medias/ECU16036H12-S101.pdf?context=bWFzdGVyfHJvb3R8MzkxMTA4fGFwcGxpY2F0aW9uL3BkZnxoY2IvaDk3Lzg4NTcyNjYzNTYyNTQucGRmfDBiYmIyODcxYWNhOTA4NmUxNTZlZGI0YWNjMzZjYTRlODNmZmQ5OTNjOWM5MzI2Nzk0MWFhOWNkYWM1NWIzZDY&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF4B-□-03 Ver.2 Instruction Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf4b-03_v2_inst_e.pdf?f_cd=1896",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H12-S104-PG16M-0021",
-   "url": "https://www.moons.com.cn/medias/ECU16036H12-S104-PG16M-0021.pdf?context=bWFzdGVyfHJvb3R8Mzc3MzA2fGFwcGxpY2F0aW9uL3BkZnxoMzEvaDk3Lzg4NTcyNjY2MTgzOTgucGRmfGFhNjA5ZDUyZTQzYjliOGM5MTliMGJlZmU4YTVkNWEwYjk5ZDhkYmUwNGU5Y2I2NTZmMWQ5Y2VlNWMxMjkxOWE&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF4B-□-03 Ver.2 Instruction Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf4b-03_v2_e.pdf?f_cd=348",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7959"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H12-S104-PG16M-0083",
-   "url": "https://www.moons.com.cn/medias/ECU16036H12-S104-PG16M-0083.pdf?context=bWFzdGVyfHJvb3R8Mzc2MzQ0fGFwcGxpY2F0aW9uL3BkZnxoMTEvaDY4Lzg4NTcyNjY3MTY3MDIucGRmfDhkZWMxZGZmZGExY2ZiODI3MDI5NjE3ZDNmY2Y1ZDRhMzIyZDEzMWE1ZjUzOTliZTViYzkzYzIzMTA1YzYxOWI&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF4B-□G-01<V2> Instruction Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf4b-g-01_e.pdf?f_cd=1954",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7959"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H12-S108-M16-1024-PG16M-0021",
-   "url": "https://www.moons.com.cn/medias/ECU16036H12-S108-M16-1024-PG16M-0021.pdf?context=bWFzdGVyfHJvb3R8MjA3NDg4MnxhcHBsaWNhdGlvbi9wZGZ8aDJhL2hiYy84ODU3MjY2OTc4ODQ2LnBkZnwyYzcwMDA3ZTVjZDQ5NTA3MWU2ZGNkYWZmZGJiN2FkYzhhYTc2YzRlNDk2NmFhMWYwZDY1YTlkNzk2MjBjNWNl&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] SF4B-□G-01<V2> 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/safety/manual/sf4b-g-01_c.pdf?f_cd=1955",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8416"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H18-S101",
-   "url": "https://www.moons.com.cn/medias/ECU16036H18-S101.pdf?context=bWFzdGVyfHJvb3R8Mzk0MjMxfGFwcGxpY2F0aW9uL3BkZnxoMDcvaDczLzg4NTcyNjYzODkwMjIucGRmfDljODA0YzUyNTliODg4ZWJmMGNiNjg1Y2Y0MGQ3NTQwOTA0OGYyOTBlZjcwZDI4YzMzMWVmMmE0MDY1MDk5NDU&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF4B-□G<V2> QUICK INSTRUCTION MANUA",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf4b-g_quick_e.pdf?f_cd=1675",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H24-S101",
-   "url": "https://www.moons.com.cn/medias/ECU16036H24-S101.pdf?context=bWFzdGVyfHJvb3R8Mzk1NTcyfGFwcGxpY2F0aW9uL3BkZnxoNmIvaDE5Lzg4NTcyNjY0MjE3OTAucGRmfDNkNzhkNGQyYjVkZTNlNjBhODliNjA0ZTE4N2RkZWRmY2FiMTRkZjMzYTA2OTA0NDFlMDI2ZDI0ZGZjM2QyYjQ&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] SF4B-□G<V2> 简单说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/safety/manual/sf4b-g_quick_c.pdf?f_cd=1676",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H24-S107-M16-1024",
-   "url": "https://www.moons.com.cn/medias/ECU16036H24-S107-M16-1024.pdf?context=bWFzdGVyfHJvb3R8NDY5MTY5fGFwcGxpY2F0aW9uL3BkZnxoZGYvaDZiLzg4NTcyNjcyNDA5OTAucGRmfDA3YWNhMmQzMWZlNmRjOGRjNzdhZTM2YjBlZWNkOTc4ODJkNjhjMWE4NDU0MWIzZGI3ZWM1OTRiYmRmYTRkZDA&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] SF4B-□G<V2> Instruction Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/sf4b-g_e.pdf?f_cd=351",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7955"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H24-S108-M16-1024-PG16M-0138",
-   "url": "https://www.moons.com.cn/medias/ECU16036H24-S108-M16-1024-PG16M-0138.pdf?context=bWFzdGVyfHJvb3R8NDUwMTEwfGFwcGxpY2F0aW9uL3BkZnxoODcvaDFkLzg4NTcyNjc4NjM1ODIucGRmfDdjMDBiZWZkMTk5ZGVhMTA4M2I5YWYwYTAyYjkxOGJiZWJlOWMyZWY2ZjBiYzFmZGQ0MzI1MmViNDFiYTU0MGE&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] SF4B-□G<V2> 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/safety/manual/sf4b-g_c.pdf?f_cd=1673",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8413"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H24-S108-M16-1024-PG16MN-0083",
-   "url": "https://www.moons.com.cn/medias/ECU16036H24-S108-M16-1024-PG16MN-0083.pdf?context=bWFzdGVyfHJvb3R8NDU4MjgwfGFwcGxpY2F0aW9uL3BkZnxoNTMvaDk0Lzg4NTcyNjc3NjUyNzgucGRmfGYzNGRkY2U4NzQ1ZTNjNmNhN2Y4NzNhNWY3ZWYzNmJmMTA3NWRkZTk3MzJkN2U1ZDMyNWE3Yjc5NWVjYmZiNmI&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GP Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime49_minas-bl-gp_manual_e.pdf?f_cd=4261",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU16036H36-S101",
-   "url": "https://www.moons.com.cn/medias/ECU16036H36-S101.pdf?context=bWFzdGVyfHJvb3R8NDMzMTA0fGFwcGxpY2F0aW9uL3BkZnxoMTgvaGVmLzg4NTcyNjY0NTQ1NTgucGRmfGE3MmViYTI5N2YzY2RjYjc3Y2I0ZTU4NjEzYjllZmIwMzg1YWRmMzc0YTZhYWE1NjFmZGI5Y2I5MTQ5OWE5NzI&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GU Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/imf02_minas-bl-gu_manual_e.pdf?f_cd=4204",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU19042H24-S002-M16-1024-PG19M-0004",
-   "url": "https://www.moons.com.cn/medias/ECU19042H24-S002-M16-1024-PG19M-0004.pdf?context=bWFzdGVyfHJvb3R8MTk5MzU3OXxhcHBsaWNhdGlvbi9wZGZ8aDhmL2gyZi84ODYwNTUzMTE3NzI2LnBkZnw2NTBlYzBiMjZiMDk3ZTQ0MWI5NzNiZDk5OWFkZTliMDhkODAwMDRhZWJhNzEwZDljZDU5MmUzNDU2ZWM5OGQz&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GV Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime40_minas-bl-gv_manual_e.pdf?f_cd=4241",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU19042H24-S002-M16-1024-PG19M-0021",
-   "url": "https://www.moons.com.cn/medias/ECU19042H24-S002-M16-1024-PG19M-0021.pdf?context=bWFzdGVyfHJvb3R8MTk5NDc3OXxhcHBsaWNhdGlvbi9wZGZ8aDU3L2gwMi84ODYwNTUzMTUwNDk0LnBkZnw4MjA3NzMzYjI4NzVmODUzMDE2YmVmZTQyMWQxMTU1NzgzNzE4ZWUwMDA1ZDg1NGU3OWFkMDhmMzExMDgyZGUx&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL KV Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime73_minas-bl-kv_manual_e.pdf?f_cd=4215",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU19042H24-S002-M16-1024-PG19M-0083",
-   "url": "https://www.moons.com.cn/medias/ECU19042H24-S002-M16-1024-PG19M-0083.pdf?context=bWFzdGVyfHJvb3R8MTk5NzAwMHxhcHBsaWNhdGlvbi9wZGZ8aDg0L2hmNy84ODYwNTUzMTgzMjYyLnBkZnwwNzViYTc4NzEyNjg0NDZiNDNlNzZkZWQ3Mzc0YzgwYjNhYzM2MjQ0MjVlNThiYWE3YzJjMDVjYWYwZmIwZjcy&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] General Information for Safety, Com",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img04_eu_25-language.pdf?f_cd=4572",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6815"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU19042H24-S002-M16-1024-PG19M-0406",
-   "url": "https://www.moons.com.cn/medias/ECU19042H24-S002-M16-1024-PG19M-0406.pdf?context=bWFzdGVyfHJvb3R8MjAwMjQzOXxhcHBsaWNhdGlvbi9wZGZ8aDg5L2g2Ni84ODYwNTUzMjE2MDMwLnBkZnw1N2ZkZDRmNTdmOTFkMzdhZWM5NjE1NDRkNDA3MjZhYWUwYmQ3MGE4N2QwOWYwZTYyYTE3YWJmMmJlMGI2YjMy&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] General Information for Safety, Com",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/imf29_eu_25-language.pdf?f_cd=4872",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6815"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU22032H24-S004-M16-1024-PG22M-0016",
-   "url": "https://www.moons.com.cn/medias/ECU22032H24-S004-M16-1024-PG22M-0016.pdf?context=bWFzdGVyfHJvb3R8MjA3MDY2NXxhcHBsaWNhdGlvbi9wZGZ8aDE3L2g5OS84ODU3MzA0ODU4NjU0LnBkZnwwNDZiYjZhMzFhMjgyN2VjN2JmZjY1YjU3MWJhNmFhZTlhNWMwMDA4MDY0NGI3ZmJiNGJmMTA5NmJiMTE2YTFj&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] GM1 Series User’s Manual (Operation",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/mc/manual/gm1ope_e.pdf?f_cd=4874",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6756"
   },
   {
-   "brand": "鸣志",
-   "title": "ECU26056H24-S002-M24-1024-PG26M-0004",
-   "url": "https://www.moons.com.cn/medias/ECU26056H24-S002-M24-1024-PG26M-0004.pdf?context=bWFzdGVyfHJvb3R8MjA2NDIyNHxhcHBsaWNhdGlvbi9wZGZ8aDVhL2g2ZC84ODU3MzA1NTE0MDE0LnBkZnwzZWE1ODUzY2U0ODUwMTZmMmZmZDhmNmM4ZjAzYmI0MWJmODZmOTdmYTExMWNlMGI5NWQ4MWJjZDMwNTIxNDNj&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] GM1 系列 用户手册 (操作篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1ope_c.pdf?f_cd=4875",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7174"
   },
   {
-   "brand": "鸣志",
-   "title": "EtherCAT-UserManual-CN20210426",
-   "url": "https://www.moons.com.cn/medias/EtherCAT-UserManual-CN20210426.pdf?context=bWFzdGVyfHJvb3R8MjQ5OTA3OHxhcHBsaWNhdGlvbi9wZGZ8aGE3L2hhYi84ODQwODkyMTUzODg2LnBkZnwzZmE4ODM0YzA4MDc3NTcwZWMxNjcyYTQ0NTUxYjgxMzhjNzk4ZjJiYzNiZDMzODMzMTAwZGQ4YjBiMDFjNGFm&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] GVENT Series Operation Manual (Japa",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/gvent_manu.pdf?f_cd=4827",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6783"
   },
   {
-   "brand": "鸣志",
-   "title": "HS24HS0L4150-01",
-   "url": "https://www.moons.com.cn/medias/HS24HS0L4150-01.pdf?context=bWFzdGVyfHJvb3R8NjUwNjU5fGFwcGxpY2F0aW9uL3BkZnxoMzEvaGYzLzg4NjI1NzgyNDU2NjIucGRmfDE2YjkxNTQxZGIxOWI2OTdkYjUyYjliYTM5YjA4MTcxMWYzOWE4MTA5ZTUzNmU5MzU5NDM3NjQ3ZjE1ZTEwZTU&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] Brushless Motors B3 series G type I",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/b3-g_manual_e.pdf?f_cd=4331",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6796"
   },
   {
-   "brand": "鸣志",
-   "title": "HS24HS0L4150-02",
-   "url": "https://www.moons.com.cn/medias/HS24HS0L4150-02.pdf?context=bWFzdGVyfHJvb3R8NjQyMDYyfGFwcGxpY2F0aW9uL3BkZnxoYTEvaDE3Lzg4NjI1NzgyNzg0MzAucGRmfDExOTM5YTUwZWUyODA0NzVkODUxOGVmNTllZGE1YTk5OWQ2MjYyNTgyM2Q0MGNiZWFmZmYzNDMyZTBjMDM4NzI&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] Brushless Motors B1 series G type I",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/b1-g_manual_e.pdf?f_cd=4328",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6796"
   },
   {
-   "brand": "鸣志",
-   "title": "HS24HS0L4150",
-   "url": "https://www.moons.com.cn/medias/HS24HS0L4150.pdf?context=bWFzdGVyfHJvb3R8MTYxOTYzOHxhcHBsaWNhdGlvbi9wZGZ8aDkyL2gyNC84ODU2NzQyNjkwODQ2LnBkZnw2N2JlNjM2YTAwYTQ1YjIyNmIwNDRhZWRiMmY2YjI3YzE3YTJhM2Y2OGU1NDRkOTMyMDI1OWM5MTZjZGUwODBh&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] Brushless Motors B1 series S type O",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/b1-s_manual_e.pdf?f_cd=4324",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6800"
   },
   {
-   "brand": "鸣志",
-   "title": "Integrated-Step-Servo-Motor-CE-Certifica",
-   "url": "https://www.moons.com.cn/medias/Integrated-Step-Servo-Motor-CE-Certification.pdf?context=bWFzdGVyfHJvb3R8MTQ2NTMxOHxhcHBsaWNhdGlvbi9wZGZ8aDQyL2g1Ni84ODUzMDk1Mjg0NzY2LnBkZnxiYzgxMDY2MzRiMWJhZWNjYmIwZDBkYzliNjcyYjI1ZGJlMDk4NzQ5ZjQzOWY4M2YzY2VkNWUwM2JjMjAzOGUw&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[英文] GM1 Series Reference Manual (Hardwa",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/mc/manual/gm1hw_e.pdf?f_cd=4461",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6746"
   },
   {
-   "brand": "鸣志",
-   "title": "MDX-Family-Brochure-CN20260605-A3-",
-   "url": "https://www.moons.com.cn/medias/MDX-Family-Brochure-CN20260605-A3-.pdf?context=bWFzdGVyfHJvb3R8MTgwNjk5NjB8YXBwbGljYXRpb24vcGRmfGgxZS9oMjMvODg2MjczOTM5ODY4Ni5wZGZ8ZWZjZDlhNzY3M2ViZGNlNzQwZmJmMWYxODc4MjRiNTRlYmFhZDYxZDNjOGM3NDFiODkxNTE4ZWFmNzY3YmVjZA&attachment=true",
-   "reason": "status=404,ct=None,size=0"
+   "brand": "松下电器",
+   "title": "[中文] GM1 系列 参考手册 (硬件篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1hw_c.pdf?f_cd=4462",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7172"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] GM1 Series Reference Manual (Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/mc/manual/gm1cmd_e.pdf?f_cd=4463",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6759"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM1 系列 参考手册 (指令篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1cmd_c.pdf?f_cd=4464",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7174"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] GM1 Series Reference Manual (Analog",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/mc/manual/gm1aio_e.pdf?f_cd=4499",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6763"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM1 系列 参考手册 (模拟输入输出单元篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1aio_c.pdf?f_cd=4500",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7192"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] GM1 Series Reference Manual (Pulse ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/mc/manual/gm1pulse_e.pdf?f_cd=4502",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6761"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM1 系列 参考手册 (脉冲输出单元篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1pulse_c.pdf?f_cd=4503",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7190"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] GM1 Series Reference Manual (Serial",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/mc/manual/gm1sc_e.pdf?f_cd=4877",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6771"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM1 系列 参考手册 (串行通信单元篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1sc_c.pdf?f_cd=4878",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7184"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Supports version 1.6.0.2 and earlie",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/mc/manual/gm1ope_v1_e.pdf?f_cd=5053",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6799"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 版本 1.6.0.2 及以前版本可以使用 GM1 系列 用户手册 (操",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1ope_v1_c.pdf?f_cd=5054",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7223"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GP Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime49_minas-bl-gp_manual_panel-b_e.pdf?f_cd=4264",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6856"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GU Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/imf02_minas-bl-gu_manua_panel-b_e.pdf?f_cd=4207",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6854"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GV Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime40_minas-bl-gv_manual_panel-b_e.pdf?f_cd=4244",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6856"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL KV Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime73_minas-bl-kv_manual_panel-b_e.pdf?f_cd=4218",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6856"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP-XH Series User Manual (Basic)",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp-xh_bas_e.pdf?f_cd=2536",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH系列 用户手册(基本篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_bas_c.pdf?f_cd=2149",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP0H Control unit User's Manual (Ba",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp0h_ctrl_users_bas_e.pdf?f_cd=2892",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP0H控制单元 用户手册 (基本篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp0h_ctrl_users_bas_c.pdf?f_cd=2893",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HG-T series User’s Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hg-t_um_e.pdf?f_cd=4006",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7967"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HG-T系列 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hg-t_um_c.pdf?f_cd=4007",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2 User’s Manual (Analog Output ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_analog_users_e.pdf?f_cd=4785",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7978"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2 用户手册 (模拟输出类型篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_analog_users_c.pdf?f_cd=4786",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8435"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-T1 User's Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-t1v3_e.pdf?f_cd=4106",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7967"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-T1 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-t1v3_c.pdf?f_cd=4107",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] WHA1 Series User's Manual (Hardware",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/hmi/hmi/manual/wha1_um_e.pdf?f_cd=4418",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7951"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] WHA1系列 用户手册 (硬件篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/hmi/hmi/manual/wha1_um_c.pdf?f_cd=4420",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8408"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM0/GM5 系列 用户手册 (操作篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm0gm5ope_z.pdf?f_cd=4984",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7184"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM0/GM5 系列 参考手册 (硬件篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm0gm5hw_z.pdf?f_cd=4985",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7182"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM0/GM5 系列 参考手册 (指令篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm0gm5cmd_z.pdf?f_cd=4986",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7184"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] GM0/GM5 系列 控制器 参考手册 (模拟输入/输出/温度测量单元",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm0gm5aio_z.pdf?f_cd=5088",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7226"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-VS02 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-vs02_e.pdf?f_cd=1700",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-VS02 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-vs02_c.pdf?f_cd=1701",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GU Series Safety Guide",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/imf03_minas-bl_gu_basic_e.pdf?f_cd=4210",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6799"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS-BL GU系列 安全注意指南",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/brushless/manual/imf03_minas-bl_gu_basic_c.pdf?f_cd=4212",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7233"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GV/GP Series Technical Ins",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime33_minas-bl-gv_gp_motor_e.pdf?f_cd=4247",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6826"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL GV/GP Series Technical Ins",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime51_minas-bl-gv_gp_amplifier_e.pdf?f_cd=4251",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6834"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS-BL GV/GP 系列 使用说明书 (基础篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/brushless/manual/ime33_minas-bl-gv_gp_motor_c.pdf?f_cd=4249",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7252"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS-BL GV/GP 系列 使用说明书 (基础篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/brushless/manual/ime52_minas-bl-gv_gp_amplifier_c.pdf?f_cd=4253",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7260"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL KV Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime74_minas-bl-kv_motor_e.pdf?f_cd=4221",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6817"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS-BL KV Series Technical Instru",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/ime45_minas-bl-kv_amplifier_e.pdf?f_cd=4225",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6825"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS-BL KV 系列 使用说明书 (基础篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/brushless/manual/ime74_minas-bl-kv_motor_c.pdf?f_cd=4223",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7243"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS-BL KV 系列 使用说明书 (基础篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/brushless/manual/ime46_minas-bl-kv_amplifier_c.pdf?f_cd=4227",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7251"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Instruction Manual [ International ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/geared/manual/imd24_shing_all_e.pdf?f_cd=4128",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6803"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 使用说明书 [ 海外规格认证产品 ]",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/geared/manual/imd24_shing_all_c.pdf?f_cd=4130",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7221"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP-XH Series User Manual (Communica",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp-xh_com_e.pdf?f_cd=2534",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH系列 用户手册(通信篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_com_c.pdf?f_cd=2147",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP0H Control Unit User’s Manual (Po",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp0h_ctrl_users_pos_e.pdf?f_cd=2894",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP0H控制单元 用户手册 (位置控制/PWM输出/高速计数器篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp0h_ctrl_users_pos_c.pdf?f_cd=2895",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HG-T1010 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hg-t1010_inst_e.pdf?f_cd=3985",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7973"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HG-T1010 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hg-t1010_inst_c.pdf?f_cd=3986",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8430"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2 User’s Manual (Communication ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_communication_users_e.pdf?f_cd=4789",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7985"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2 用户手册 (通信类型篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_communication_users_c.pdf?f_cd=4790",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8442"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-T1 User's Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-t1_e.pdf?f_cd=889",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-T1 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-t1_c.pdf?f_cd=1979",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8422"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] WHS1 Series User's Manual (Hardware",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/hmi/hmi/manual/whs1_um_e.pdf?f_cd=4422",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7951"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] WHS1系列 用户手册 (硬件篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/hmi/hmi/manual/whs1_um_c.pdf?f_cd=4423",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8408"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-VS01",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-vs01_e.pdf?f_cd=947",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-VS01",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-vs01_c.pdf?f_cd=949",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP-XH Series User's Manual(Ethernet",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp-xh_net_e.pdf?f_cd=4458",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH系列 用户手册(Ethernet 通信篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_net_c.pdf?f_cd=4451",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP0H Control Unit User's Manual (CO",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp0h_ctrl_users_com_e.pdf?f_cd=2896",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP0H 控制单元 用户手册 (COM通信篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp0h_ctrl_users_com_c.pdf?f_cd=2897",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HG-T1110 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hg-t1110_inst_e.pdf?f_cd=3990",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7973"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HG-T1110 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hg-t1110_inst_c.pdf?f_cd=3991",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8430"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2□□B-A-MK (Analog Output Type) ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_analog_inst_e.pdf?f_cd=4797",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7977"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2□□B-A-MK (模拟输出类型) 施工说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_analog_inst_c.pdf?f_cd=4798",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8434"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] xAscender Studio User's Manual (Bas",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/hmi/hmi/manual/xascender_basic_e.pdf?f_cd=4434",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7959"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] xAscender Studio 用户手册 (基本篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/hmi/hmi/manual/xascender_basic_c.pdf?f_cd=4435",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8416"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2□□B-A-SK (Analog Output Type) ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_sk_analog_inst_e.pdf?f_cd=5043",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7980"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2□□B-A-SK (模拟输出类型) 施工说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_sk_analog_inst_c.pdf?f_cd=5044",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8437"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Instruction Manual [ Gear Head (Saf",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/geared/manual/ime27_gearhead_safety_e.pdf?f_cd=4131",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6801"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 使用说明书 [ 齿轮头（安全篇）]",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/geared/manual/ime27_gearhead_safety_c.pdf?f_cd=4133",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7232"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP-XH Series User Manual (Position ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp-xh_pos_e.pdf?f_cd=2535",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH系列 用户手册(位置控制/PWM输出/高速计数器篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_pos_c.pdf?f_cd=2148",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP0H Control Unit User's Manual (Et",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp0h_ctrl_users_et_e.pdf?f_cd=2898",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP0H 控制单元 用户手册（Ethernet 通信篇）",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp0h_ctrl_users_et_c.pdf?f_cd=2899",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HG-TC□ INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hg-tc_inst_e.pdf?f_cd=4000",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7970"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HG-TC□ 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hg-tc_inst_c.pdf?f_cd=4001",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8427"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2□□B-S-MK (Communication Type) ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_communication_inst_e.pdf?f_cd=4801",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7984"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2□□B-S-MK (通信类型) 施工说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_communication_inst_c.pdf?f_cd=4802",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8441"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] xAscender Studio User's Manual (Com",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/hmi/hmi/manual/xascender_comm_e.pdf?f_cd=4439",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] xAscender Studio 用户手册 (通信篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/hmi/hmi/manual/xascender_comm_c.pdf?f_cd=4440",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8415"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2□□B-S-SK (Communication Type) ",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_sk_communication_inst_e.pdf?f_cd=5048",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7987"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2□□B-S-SK (通信类型) 施工说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_sk_communication_inst_c.pdf?f_cd=5049",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8444"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Instruction Manual [ Speed Controll",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/geared/manual/shing-mgsd_e.pdf?f_cd=4134",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6789"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 使用说明书 [ 速度控制器 MGSD型 ]",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/geared/manual/shing-mgsd_c.pdf?f_cd=4136",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7210"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP0H Control Unit User's Manual (Et",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp0h_ctrl_users_eip_e.pdf?f_cd=2900",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP0H控制单元 用户手册 (EtherNet/IP篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp0h_ctrl_users_eip_c.pdf?f_cd=2901",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2 Configuration Tool User’s Man",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_config_users_e.pdf?f_cd=4793",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7978"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2 Configuration Tool 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_config_users_c.pdf?f_cd=4794",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8435"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] SC-HG1-USB INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/sc-hg1-usb_inst_e.pdf?f_cd=3995",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7975"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] SC-HG1-USB 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/sc-hg1-usb_inst_c.pdf?f_cd=3996",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8432"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] High-Speed Counter’s Maximum Counti",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp-xh_posapp_e.pdf?f_cd=4395",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7956"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 高速计数器最高计数速度参照表(FP-XH 通用型控制单元)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_possapp.pdf?f_cd=4460",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8412"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Operation Manual [Speed controller ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/geared/manual/shing-ex.pdf?f_cd=4830",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6787"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP-XH Control Unit Programming Manu",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp-xh_prog_e.pdf?f_cd=4459",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7954"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH 控制单元 指令语手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_prog_c.pdf?f_cd=4452",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8411"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP0H Control Unit User's Manual (Lo",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp0h_ctrl_users_log_e.pdf?f_cd=2902",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP0H控制单元 用户手册 (记录跟踪功能)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp0h_ctrl_users_log_c.pdf?f_cd=2903",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HG-T Configuration Tool User’s Manu",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hg-t_config_um_e.pdf?f_cd=4010",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7974"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HG-T Configuration Tool 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hg-t_config_um_c.pdf?f_cd=4011",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8431"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] HL-G2 Startup Guide (HL-G2 Configur",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/measurement/measurement/manual/hl-g2_sug_e.pdf?f_cd=4860",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7969"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] HL-G2 入门指南 (HL-G2 Configuration Too",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/measurement/measurement/manual/hl-g2_sug_c.pdf?f_cd=4861",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8426"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP0H Control Unit Programming Manua",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp0h_ctrl_users_prog_e.pdf?f_cd=4404",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP0H 控制单元 指令语手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp0h_ctrl_users_prog_c.pdf?f_cd=4405",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Operation Manual [Speed controller ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/geared/manual/shing-us.pdf?f_cd=4829",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6789"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH M8N系列 用户手册(基本功能/RTEX 位置控制篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_m8n_users_rtex_c.pdf?f_cd=2908",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Instruction Manual [ Contactless Br",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/geared/manual/ime79_dvmb48xz_e.pdf?f_cd=4137",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6804"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 使用说明书 [ 非接触式制动装置 MB48X型 ]",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/geared/manual/ime80_dvmb48xz_c.pdf?f_cd=4139",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7228"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH M8N系列 用户手册(脉冲串位置控制/PWM 输出/高速计",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_m8n_users_pwm_c.pdf?f_cd=2907",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Operation Manual [Brake unit SD Typ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/geared/manual/shing-sd_ex.pdf?f_cd=4828",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6796"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] FP-XH M4 series User Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/fp-xh_m4_users_e.pdf?f_cd=2439",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] FP-XH M4系列 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/plc/manual/fp-xh_m4_users_c.pdf?f_cd=2353",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8415"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MDMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03956_r0-0e_a7.pdf?f_cd=4998",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MGMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03958_r0-0e_a7.pdf?f_cd=4999",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MHMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03881_r0-0e_a7.pdf?f_cd=4922",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MHMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03957_r0-0e_a7.pdf?f_cd=5000",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MSMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03955_r0-0e_a7.pdf?f_cd=5001",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MSMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04039_r1-0e_a7.pdf?f_cd=5144",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MDMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03968_r0-0e_a7.pdf?f_cd=5003",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MGMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03970_r0-0e_a7.pdf?f_cd=5004",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MHMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03894_r0-0e_a7.pdf?f_cd=5002",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MHMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03969_r0-0e_a7.pdf?f_cd=5005",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MSMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03967_r0-0e_a7.pdf?f_cd=5006",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7 MSMG Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04072_r1-0e_a7.pdf?f_cd=5145",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6794"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7B Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img07_r4_0e_minas-a7b-overall_manu_e.pdf?f_cd=4892",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6838"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7B Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img20_r3_0e_minas-a7b-tuning_manu_e.pdf?f_cd=4895",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6835"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7B 系列 使用说明书 (综合篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img08_r4_0c_minas-a7b-overall_manu_c.pdf?f_cd=4893",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7262"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7B 系列 使用说明书 (调整篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img21_r3_0c_minas-a7b-tuning_manu_c.pdf?f_cd=4896",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7260"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7B Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03714_r4_0e_a7b.pdf?f_cd=4900",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6783"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7B Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03755_r3_0e_a7b.pdf?f_cd=4901",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7B Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03752_r3_0e_a7b.pdf?f_cd=4902",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6817"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7B 系列 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03715_r4_0c_a7b.pdf?f_cd=4903",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7214"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7B 系列 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03753_r3_0c_a7b.pdf?f_cd=4905",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7235"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7B 系列 技术资料 -通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03756_r3_0c_a7b.pdf?f_cd=4904",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7229"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7BRT Type SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04045_r1_0e_a7brt.pdf?f_cd=5066",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6787"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7BRT Type Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04050_r0_1e_a7brt.pdf?f_cd=5067",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6825"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7BRT Type Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04049_r0_1e_a7brt.pdf?f_cd=5068",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7BRT 型 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04046_r1_0c_a7brt.pdf?f_cd=5070",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7217"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7BRT 型 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04051_r0_1c_a7brt.pdf?f_cd=5071",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7238"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7BRT 型 技术资料 -通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04052_r0_1c_a7brt.pdf?f_cd=5072",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7232"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7N Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img11_r4_0e_minas-a7n-overall_manu_e.pdf?f_cd=4908",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6837"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7N Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img23_r3_0e_minas-a7n-tuning_manu_e.pdf?f_cd=4909",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6835"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7N 系列 使用说明书 (综合篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img12_r4_0c_minas-a7n-overall_manu_c.pdf?f_cd=4910",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7261"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7N 系列 使用说明书 (调整篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img24_r3_0c_minas-a7n-tuning_manu_c.pdf?f_cd=4911",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7260"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7N Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03719_r3_0e_a7n.pdf?f_cd=4916",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6783"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7N Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03761_r3_0e_a7n.pdf?f_cd=4917",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A7N Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03758_r3_0e_a7n.pdf?f_cd=4915",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6817"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7N 系列 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03720_r3_0c_a7n.pdf?f_cd=4918",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7214"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7N 系列 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03759_r3_0c_a7n.pdf?f_cd=4919",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7235"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A7N 系列 技术资料 -通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03762_r3_0c_a7n.pdf?f_cd=4920",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7229"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sr-zsv00214_r4_0c.pdf?f_cd=4879",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7197"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7 MHMF Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sr-dsv13101_r0-0e_e7.pdf?f_cd=5105",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6793"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7B Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img36_r0-1e_minas-e7b-overall_manu_e.pdf?f_cd=5114",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6838"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7B Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img39_r0-1e_minas-e7b-tuning_manu_e.pdf?f_cd=5115",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6835"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 使用说明书 (综合篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img37_r0-1c_minas-e7b-overall_manu_c.pdf?f_cd=5116",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7262"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 使用说明书 (调整篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img40_r0-1c_minas-e7b-tuning_manu_c.pdf?f_cd=5117",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7260"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7B Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04020_r0_1e_e7b.pdf?f_cd=5124",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6783"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7B Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04012_r0_1e_e7b.pdf?f_cd=5125",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7B Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04011_r0_1e_e7b.pdf?f_cd=5126",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6817"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04021_r0_1c_e7b.pdf?f_cd=5127",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7214"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04015_r0_1c_e7b.pdf?f_cd=5128",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7235"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 技术资料 -通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04016_r0_1c_e7b.pdf?f_cd=5129",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7229"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 (EtherCAT) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04041_r0_0c.pdf?f_cd=5058",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7216"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 (EtherCAT) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04041_r0_1c.pdf?f_cd=5150",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7216"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 (EtherCAT) 技术资料 -调整规格篇",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00166_r0_0c.pdf?f_cd=5060",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7231"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 (EtherCAT) 技术资料 -Ether",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00165_r0_0c.pdf?f_cd=5061",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7240"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7B 系列 (EtherCAT) 技术资料 -基本功能规",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00164_r0_0c.pdf?f_cd=5059",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7237"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7S Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img27_r0-1e_minas-e7s-overall_manu_e.pdf?f_cd=5091",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6838"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7S Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img30_r0-1e_minas-e7s-tuning_manu_e.pdf?f_cd=5092",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6835"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 系列 使用说明书 (综合篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img28_r0-1c_minas-e7s-overall_manu_c.pdf?f_cd=5093",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7262"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 系列 使用说明书 (调整篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img31_r0-1c_minas-e7s-tuning_manu_c.pdf?f_cd=5094",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7260"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7S Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04018_r0_1e_e7s.pdf?f_cd=5098",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6783"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7S Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04008_r0_1e_e7s.pdf?f_cd=5099",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS E7S Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04007_r0_1e_e7s.pdf?f_cd=5100",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6817"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 系列 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04060_r0_1c_e7s.pdf?f_cd=5101",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7214"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 系列 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04013_r0_1c_e7s.pdf?f_cd=5102",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7235"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 系列 技术资料 -通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04014_r0_1c_e7s.pdf?f_cd=5103",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7229"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00172_r0_0c.pdf?f_cd=5082",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7198"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 技术资料 -调整规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00170_r0_0c.pdf?f_cd=5083",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7213"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 技术资料 -Modbus通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00169_r0_0c.pdf?f_cd=5084",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7219"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00168_r0_0c.pdf?f_cd=5085",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7219"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03926_r4_0c.pdf?f_cd=4880",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7198"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 技术资料 -调整规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00143_r2_1c.pdf?f_cd=5057",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7213"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 技术资料 -Modbus通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00129_r2_1c.pdf?f_cd=5056",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7219"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS E7S 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00130_r2_1c.pdf?f_cd=5055",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7219"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] SAFETY NOTE (ORIGINAL INSTRUCTIONS)",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img55_e7_saftynote.pdf?f_cd=5106",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6826"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6 Series Operating Instructi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/ime87_minas-a6_manu_e.pdf?f_cd=2586",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6806"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6系列通用型使用说明书 (综合篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/ime88_minas-a6_manu_c.pdf?f_cd=2587",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7237"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6 Series Operating Instructi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/ime83_a6_safetyguide_e.pdf?f_cd=4015",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6813"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6系列通用型使用说明书 (安全注意指南)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/ime83_a6_safetyguide_c.pdf?f_cd=4016",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7248"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6 Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03167_r7_1e.pdf?f_cd=3864",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6774"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6S Series SPECIFICATIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03025_r14_0e.pdf?f_cd=2690",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6777"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6S Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03031_r7_1e.pdf?f_cd=2693",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6809"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6S Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03283_r6_1e.pdf?f_cd=3867",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6809"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6S Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03042_r7_0e.pdf?f_cd=2696",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6839"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6 系列 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03054_r14_0c.pdf?f_cd=2691",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7206"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6S 系列 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03299_r0_0c.pdf?f_cd=4890",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7205"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6S 系列 技术资料 －Modbus通信规格・Block",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00015_r7_0c.pdf?f_cd=2697",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7251"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6S 系列 技术资料 －基本功能规格篇－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00014_r7_1c.pdf?f_cd=2694",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7230"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6S 系列 技术资料 －基本功能规格篇－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00036_r6_1c.pdf?f_cd=3868",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7230"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] A6 IO-Interface/Modbus Block functi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/a6_io-interface_modbus_block_function_v11_161221_e.pdf?f_cd=4713",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6863"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6 系列 Block动作应用说明资料 －I/F启动－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/a6bm-i01-block-if.pdf?f_cd=4714",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7234"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6 系列 Block动作应用说明资料 －Modbus启动",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/a6bm-m01-block-modbus.pdf?f_cd=4715",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7245"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6 系列 Block动作事例",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/a6_io-interface_modbus_block_function_v11_161221_c.pdf?f_cd=4716",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7272"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6N series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/ime96_minas-a6n_manu_e.pdf?f_cd=2842",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6809"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6N系列通用型使用说明书 (综合篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/ime97_minas-a6n_manu_c.pdf?f_cd=2591",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7240"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6N Series (RTEX) SPECIFICATI",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03089_r17_0e.pdf?f_cd=2700",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6784"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6N Series (RTEX) SPECIFICATI",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03516_r2_0e.pdf?f_cd=4562",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6782"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6N Series (RTEX) Technical R",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03077_r14_0e.pdf?f_cd=2702",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6818"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6N Series (RTEX) Technical R",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03078_r14_0e.pdf?f_cd=2705",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6826"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6N系列 (RTEX) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03174_r17_0c.pdf?f_cd=4087",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7213"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6N系列 (RTEX) 技术资料 －RTEX通信规格篇－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00023_r14_0c.pdf?f_cd=2706",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7236"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6N系列 (RTEX) 技术资料 －基本功能规格篇－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00022_r14_0c.pdf?f_cd=2703",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7238"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6NL Series (RTEX) SPECIFICAT",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03224_r14_0e.pdf?f_cd=4068",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6785"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6NL Series (RTEX) Technical ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03182_r10_0e.pdf?f_cd=2869",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6819"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6NL Series (RTEX) Technical ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03212_r10_0e.pdf?f_cd=2870",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6827"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6NL系列 (RTEX) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03223_r17_0c.pdf?f_cd=4088",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7214"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6NL系列 (RTEX) 技术资料 －RTEX通信规格篇",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00027_r10_0c.pdf?f_cd=2872",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7237"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6NL系列 (RTEX) 技术资料 －基本功能规格篇－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00026_r10_0c.pdf?f_cd=2871",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7239"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] A6N Series Presentation",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/a6n_presen_r6e.pdf?f_cd=4719",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6761"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Network Servo A6N An Installation E",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/a6n_installation_r1e.pdf?f_cd=4720",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6791"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6N系列 介绍",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/a6n_presen_r6c.pdf?f_cd=4721",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7189"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 网络式伺服A6N 设置例",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/a6n_installation_r1c.pdf?f_cd=4722",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7207"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6B Series (EtherCAT) SPECIFI",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03190_r16_0e.pdf?f_cd=2841",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6789"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6B Series (EtherCAT) SPECIFI",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03510_r2_0e.pdf?f_cd=4561",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6787"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6B Series (EtherCAT) Technic",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03242_r16_0e.pdf?f_cd=2855",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6836"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6B Series (EtherCAT) Technic",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03241_r16_0e.pdf?f_cd=2857",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6823"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6B 系列 (EtherCAT) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03193_r16_0c.pdf?f_cd=2859",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7219"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6B 系列 (EtherCAT) 技术资料 -Ether",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03244_r16_0c.pdf?f_cd=2856",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7243"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6B 系列 (EtherCAT) 技术资料 -基本功能规",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03243_r16_0c.pdf?f_cd=2858",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7240"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BL Series (EtherCAT) SPECIF",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03335_r15_0e.pdf?f_cd=4070",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6789"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BL Series (EtherCAT) Techni",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03307_r16_0e.pdf?f_cd=3976",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6836"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BL Series (EtherCAT) Techni",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03306_r16_0e.pdf?f_cd=3975",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6823"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BL 系列 (EtherCAT) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03336_r15_0c.pdf?f_cd=4090",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7219"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BL 系列 (EtherCAT) 技术资料 -Ethe",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00038_r16_0c.pdf?f_cd=4365",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7243"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BL 系列 (EtherCAT) 技术资料 -基本功能",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00037_r16_0c.pdf?f_cd=4364",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7240"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BU Series (EtherCAT) SPECIF",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03724_r5_0e.pdf?f_cd=4648",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6787"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BU Series (EtherCAT) Techni",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03729_r5_0e.pdf?f_cd=4653",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6834"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BU Series (EtherCAT) Techni",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03728_r5_0e.pdf?f_cd=4652",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BU 系列 (EtherCAT) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03725_r5_0c.pdf?f_cd=4649",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7217"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BU 系列 (EtherCAT) 技术资料 -Ethe",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03731_r5_0c.pdf?f_cd=4655",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7241"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BU 系列 (EtherCAT) 技术资料 -基本功能",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03730_r5_0c.pdf?f_cd=4654",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7238"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BN Series (EtherCAT) SPECIF",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03740_r3_0e.pdf?f_cd=4677",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6787"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BN Series (EtherCAT) Techni",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03736_r2_1e.pdf?f_cd=4678",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6834"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BN Series (EtherCAT) Techni",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03735_r2_1e.pdf?f_cd=4679",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6821"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BN 系列 (EtherCAT) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03741_r3_0c.pdf?f_cd=4680",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7217"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BN 系列 (EtherCAT) 技术资料 -Ethe",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03738_r2_1c.pdf?f_cd=4681",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7241"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BN 系列 (EtherCAT) 技术资料 -基本功能",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03737_r2_1c.pdf?f_cd=4682",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7238"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BL0C0 Series (EtherCAT) SPE",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03939_r2_0e.pdf?f_cd=5076",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6790"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BL0C0 Series (EtherCAT) Tec",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03930_r2_0e.pdf?f_cd=5077",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6836"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BL0C0 Series (EtherCAT) Tec",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03929_r2_0e.pdf?f_cd=5078",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6824"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BL0C0 系列 (EtherCAT) 标准规格书&n",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03978_r2_0c.pdf?f_cd=4974",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7222"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BL0C0 系列 (EtherCAT) 技术资料 -E",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03981_r2_0c.pdf?f_cd=4976",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7244"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BL0C0 系列 (EtherCAT) 技术资料 -基",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03980_r2_0c.pdf?f_cd=4975",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7241"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BN0C0 Series (EtherCAT) SPE",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03910_r1_0e.pdf?f_cd=5010",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6790"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BN0C0 Series (EtherCAT) Tec",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03934_r1_2e.pdf?f_cd=5012",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6837"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BN0C0 Series (EtherCAT) Tec",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03933_r1_2e.pdf?f_cd=5011",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6824"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BN0C0 系列 (EtherCAT) 标准规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03979_r1_0c.pdf?f_cd=4977",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7220"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BN0C0 系列 (EtherCAT) 技术资料 -E",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03983_r1_2c.pdf?f_cd=4979",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7245"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BN0C0 系列 (EtherCAT) 技术资料 -基",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03982_r1_2c.pdf?f_cd=4978",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7241"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BE product number ending wi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04132_r0_0e.pdf?f_cd=5190",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6818"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BE product number ending wi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04117_r1_0e.pdf?f_cd=5181",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6865"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A6BE product number ending wi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv04116_r1_0e.pdf?f_cd=5182",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6852"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BE 编号末尾018系列 (EtherCAT) 标准规",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04133_r0_0c.pdf?f_cd=5191",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7232"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BE 编号末尾018系列 (EtherCAT) 技术资",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04119_r1_0c.pdf?f_cd=5183",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7256"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A6BE 编号末尾018系列 (EtherCAT) 技术资",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv04118_r1_0c.pdf?f_cd=5184",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7253"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Console for AC Servo Motor & Driver",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/imd21_minas_console_all_e.pdf?f_cd=2636",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6805"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] PANATERM for BL Instruction Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/brushless/manual/panaterm_for_bl_en.pdf?f_cd=4337",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6788"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5II・A5IIE・A5・A5E Series Oper",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/ime10_minas-a5_manu_e.pdf?f_cd=4019",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6827"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5II・A5IIE・A5・A5E 系列使用说明书 (综合",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/ime09_minas-a5_manu_c.pdf?f_cd=4020",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7250"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IIE・A5E Series Operating In",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/ime04_a5e-400v_basic_e.pdf?f_cd=2606",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6843"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5II・A5 Series Operating Inst",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/imd88_a5_basic_e.pdf?f_cd=2602",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6829"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5II・A5 Series Operating Inst",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/imd89_a5-400v_basic_e.pdf?f_cd=2604",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6839"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5II・A5 Series Operating Inst",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/ime15_a5_basic_e.pdf?f_cd=2603",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6830"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5II・A5IIE・A5・A5E Series Oper",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/imd61_a5_safty_e.pdf?f_cd=2607",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6816"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5IIE・A5E 系列使用说明书 (基本篇 D型～F型)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/ime04_a5e-400v_basic_c.pdf?f_cd=2612",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7261"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5II・A5 系列使用说明书 (基本篇 A型～F型) (",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/imd88_a5_basic_c.pdf?f_cd=2608",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7247"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5II・A5 系列使用说明书 (基本篇 D型～F型) (",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/imd89_a5-400v_basic_c.pdf?f_cd=2610",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7257"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5II・A5 系列使用说明书 (基本篇 G型・H型) (",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/ime15_a5_basic_c.pdf?f_cd=2609",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7247"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5II・A5IIE・A5・A5E 系列使用说明书 (安全",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/imd61_a5_safty_c.pdf?f_cd=2613",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7240"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5 Series Reference Specifica",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/[a5m]sx-dsv03068_r1_4e.pdf?f_cd=2817",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6803"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5系列 M型 参考规格书 (驱动器)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/[a5m]sx-zsv00017_r1_4c.pdf?f_cd=2818",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7230"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5 Series Reference Specifica",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03107_r1_0e.pdf?f_cd=3854",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6792"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5 Series Reference Specifica",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03109_r1_0e.pdf?f_cd=3855",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6792"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5系列 参考规格书 (电机)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03140_r1_0c.pdf?f_cd=3856",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7212"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5系列 参考规格书 (电机)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv03141_r1_0c.pdf?f_cd=3857",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7212"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5IIN・A5N系列使用说明书 综合篇",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/ime81_minas-a5n_manu_c.pdf?f_cd=2594",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7239"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Example of Servo A5N Installation",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/a5n_installation_r2e.pdf?f_cd=2726",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6783"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IIN Series Reference Specif",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02842_r1_5e.pdf?f_cd=2728",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6787"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IIN・A5N Series Reference Sp",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02201_r2_4e.pdf?f_cd=2718",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6793"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IIN・A5N Series Technical Re",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02202_r2_3e.pdf?f_cd=2720",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6817"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IIN・A5N Series Technical Re",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02203_r2_3e.pdf?f_cd=2723",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6825"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5N Series Reference Specific",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/[a5mn]sx-dsv02846_r2_3e.pdf?f_cd=2808",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6797"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5ND1,A5N21 Series Technical ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02843_r1_2e.pdf?f_cd=3650",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6818"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5ND1,A5N21 Series Technical ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02844_r1_2e.pdf?f_cd=3652",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6825"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5IIN系列参考规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00011_r1_4c.pdf?f_cd=2729",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7205"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5N系列 参考规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00010_r2_3c.pdf?f_cd=2809",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7204"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS-A5ND1,A5N21系列技术资料 －RTEX通信规格篇－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00009_r1_2c.pdf?f_cd=2724",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7234"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS-A5ND1,A5N21系列技术资料 －基本功能规格篇－",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-zsv00008_r1_2c.pdf?f_cd=2721",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7236"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IINL Series Reference Speci",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02308_r2_4e.pdf?f_cd=2745",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6788"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IINL・A5NL Series Technical ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02309_r2_1e.pdf?f_cd=2747",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6819"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5IINL・A5NL Series Technical ",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02310_r2_1e.pdf?f_cd=2749",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6827"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5NL Series Reference Specifi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/[a5mnl]sx-dsv02848_r2_3e.pdf?f_cd=2751",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6800"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5NL系列 参考规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/[a5mnl]sx-zsv00016_r2_3c.pdf?f_cd=2812",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7219"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Function Updates Ver.1.01 → Ver.3.0",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/A5B_V301_Functions_Updates.pdf?f_cd=2769",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6830"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Function Updates Ver.3.02 → 3.04 (F",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/A5B_V304_Functions_Updates.pdf?f_cd=2768",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6815"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5B Series Reference Specific",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/[a5mb]sx-dsv02913_r1_3e.pdf?f_cd=2805",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6797"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5B Series Reference Specific",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02471_r5_3e.pdf?f_cd=2756",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6820"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5B Series Reference Specific",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv03002_r4_4e.pdf?f_cd=2765",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6820"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5B Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02473_r4_01e.pdf?f_cd=2762",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6824"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5B Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02472_r4_01e.pdf?f_cd=2759",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6811"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5B 系列 参考规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/[a5mb]sx-dsv03070_r1_3c.pdf?f_cd=2806",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7217"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5B 系列 参考规格书 (驱动器型号的末尾：01、A1)",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv02818_r0_3c.pdf?f_cd=2757",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7242"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5B系列 技术资料 -EtherCAT 通信规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv02820_r4_02c.pdf?f_cd=2763",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7230"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5B系列 技术资料 -基本功能规格篇-",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/sx-dsv02819_r4_01c.pdf?f_cd=2760",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7227"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5BL Series Reference Specifi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02828_r1_4e.pdf?f_cd=2773",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6786"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5BL Series Technical Referen",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02830_r1_01e.pdf?f_cd=2775",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6825"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5BL Series Technical Referen",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/sx-dsv02829_r1_01e.pdf?f_cd=2774",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6812"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] RTEX Cable",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/rtex_cable_r5e.pdf?f_cd=2713",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6748"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A5L Series Size M Reference S",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/[a5ml]sx-dsv02931_r1_4e.pdf?f_cd=2814",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6804"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] MINAS A5L系列 M型 参考规格书",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/[a5ml]sx-zsv00018_r1_4c.pdf?f_cd=2815",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7221"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A4 Series Operating Instructi",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/imc83_minas_a4_manu_all_e.pdf?f_cd=2597",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6814"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A4 Series Technical Reference",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/A4_ex.pdf?f_cd=3654",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6761"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A4P Series Operating Instruct",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/imd16_minas_a4p_manu_all_e.pdf?f_cd=2639",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6817"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MINAS A4P Series Technical Referenc",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/A4p_ex_e.pdf?f_cd=3656",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6768"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] RTEX related Information -Overall-",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/A4N_presen_r12e_for_web.pdf?f_cd=2780",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6790"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Operating Manual - Set-up Support S",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img15_panaterm-for-a7_manu_rev30_e.pdf?f_cd=4933",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6843"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Operating Manual - Set-up Support S",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/img64_panaterm-for-a7-tuning_manu_rev10_e.pdf?f_cd=5186",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6893"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 操作手册 - PANATERM Ver7.0",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img16_panaterm-for-a7_manu_rev30_c.pdf?f_cd=4887",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7243"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 操作手册 - PANATERM Ver7.0【Manual TUNIN",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/img65_panaterm-for-a7-tuning_manu_rev10_c.pdf?f_cd=5187",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7289"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Operating Manual - PANATERM Ver6.0",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/panaterm-for-a6_rev3_28_e.pdf?f_cd=2582",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6800"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 操作手册 - PANATERM Ver6.0",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/panaterm-for-a6_rev3_28_c.pdf?f_cd=2583",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7225"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Operating Manual - PANATERM for Mul",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/panaterm-for-multi_e_rev1_04.pdf?f_cd=4569",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6809"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 操作手册 - PANATERM for Multi",
+   "url": "https://device.panasonic.cn/ac/c_download/motor/fa-motor/ac-servo/manual/panaterm-for-multi_c_rev1_04.pdf?f_cd=4570",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7234"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] A-TB72 FLAT TIME SWITCHES",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/component/timeswitch/manual/atb-72_je.pdf?f_cd=2174",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MICH A200/A100 Hardware Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/vision/mic/manual/a210-a110_hard_f457e.pdf?f_cd=1094",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] A200/A100 硬件手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/vision/mic/manual/a210-a110_hard_f457c-4.pdf?f_cd=1095",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] MICH A210/A110 Multichecker V2 User",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/vision/mic/manual/a210-a110_users_f458e.pdf?f_cd=1097",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7966"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] A210/A110 使用手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/vision/mic/manual/a210-a110_users_f458c-3.pdf?f_cd=1098",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8425"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] AC/DC Fan Motor Installation instru",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/component/fan_motor/manual/acdc_fan_motor_e.pdf?f_cd=4634",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7970"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV40P Series Operation Manual (Japa",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/dv40p_manu.pdf?f_cd=4826",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6781"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV80X Series Operation Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/MINAS-DV80Xseries_manual_e.pdf?f_cd=4329",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6797"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Remote Operation Unit (Special Opti",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/inverter/inverter/manual/amk300-rem1_e.pdf?f_cd=4513",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] AMK300-REM1 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/inverter/inverter/manual/mk300rem1_c.pdf?f_cd=2382",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ANUJ5010",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/uv/led/manual/anuj5010_e.pdf?f_cd=1993",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7951"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ANUJ5010",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/uv/led/manual/anuj5010_c.pdf?f_cd=1994",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8408"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ANUJ5012 / ANUJ5014",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/uv/led/manual/anuj5012_5014_e.pdf?f_cd=1997",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7956"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ANUJ5012 / ANUJ5014",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/uv/led/manual/anuj5012_5014_c.pdf?f_cd=1998",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8413"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ANUJ5012V2 / ANUJ5014V2",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/uv/led/manual/anuj5012v2_5014v2_e.pdf?f_cd=2000",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ANUP5204 Manual (Discontinued)",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/uv/spot/manual/anup5204_manual_e.pdf?f_cd=1370",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7959"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ANUP5204 操作手册 (停止接受)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/uv/spot/manual/anup5204_manual_cn.pdf?f_cd=1371",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8417"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] AX40 User's Manual (Hardware/Operat",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/vision/mic/manual/ax40_users_hard_f462e.pdf?f_cd=1088",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7966"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] AX40 用户使用手册(硬件、操作篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/vision/mic/manual/ax40-users_1f462c.pdf?f_cd=1089",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] AX40 User's Manual (Color Extractio",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/vision/mic/manual/ax40_users_color_f463e.pdf?f_cd=1091",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7967"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] AX40 用户使用手册(颜色抽出篇)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/vision/mic/manual/ax40_users_color_f463c.pdf?f_cd=1092",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] BE-A INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/particular/manual/be-a_inst_e.pdf?f_cd=2426",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] BE-A 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/particular/manual/be-a_inst_c.pdf?f_cd=2427",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] BE-AC101 series INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/particular/manual/be-ac101_e.pdf?f_cd=4952",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] BE-AC101系列 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/particular/manual/be-ac101_c.pdf?f_cd=4953",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] BE-AH161 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/particular/manual/be-ah161_e.pdf?f_cd=4949",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] BE-AH161 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/particular/manual/be-ah161_c.pdf?f_cd=4950",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] BSF4-AH80 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/safety/manual/bsf4-ah80_e.pdf?f_cd=360",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] BSF4-AH80 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/safety/manual/bsf4-ah80_c.pdf?f_cd=362",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8415"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] Base FB Lib Manual GM1 基础功能库手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/plc/mc/manual/gm1_base_fb_lib_manual_v21150.pdf?f_cd=4865",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7225"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CA2-T□",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/controllers/manual/ca2_e.pdf?f_cd=556",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7957"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Communication Unit for CC-Link SC-G",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/fiber/manual/sc-gu3-01_com_e.pdf?f_cd=2115",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Conditions in use for CE marking co",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/wiresaving/manual/s-link_ce_e.pdf?f_cd=626",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] 为了适合CE的使用条件 (S-LINK)",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/wiresaving/manual/s-link_ce_c.pdf?f_cd=1831",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CHX-SC2",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/controllers/manual/chx-sc2_e.pdf?f_cd=551",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-14A [Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/fiber/manual/cn-14a_e.pdf?f_cd=16",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CN-14A [匹配连接器]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/fiber/manual/cn-14a_c.pdf?f_cd=18",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-14A-C□ [Connector attached cable",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/fiber/manual/cn-14a-c_e.pdf?f_cd=19",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7955"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CN-14A-C□ [带连接器电缆]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/fiber/manual/cn-14a-c_c.pdf?f_cd=21",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8412"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-14A-EP1-C2",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/particular/manual/cn14aep1c2_ins_e.pdf?f_cd=2372",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7968"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CN-14A-EP1-C2",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/particular/manual/cn14aep1c2_ins_c.pdf?f_cd=2373",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8425"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-14、CN-14H、CN-14H-2 [Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/micro/manual/cn-14_e.pdf?f_cd=473",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CN-14、CN-14H、CN-14H-2 [连接器]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/micro/manual/cn-14_c.pdf?f_cd=475",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-54-C□ [Connector attached cable]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cn-54-c_e.pdf?f_cd=235",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CN-54-C□ [带连接器电缆]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cn-54-c_c.pdf?f_cd=237",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-63 [Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/cn-63_e.pdf?f_cd=731",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-63-C□ [Connector attached cable]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/cn-63-c_e.pdf?f_cd=733",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-66 [Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/cn-66_e.pdf?f_cd=759",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-66-C□ [6-core cable with connect",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/cn-66-c_e.pdf?f_cd=761",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-66A [Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/cn-66a_e.pdf?f_cd=743",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7959"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-66A-C□ [Cable with Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/cn-66a-c_e.pdf?f_cd=745",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-701 [Wire-saving connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/fiber/manual/cn-701_e.pdf?f_cd=65",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-7□-C□ [Quick-connection Cable]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/fiber/manual/cn-71-c1_e.pdf?f_cd=1",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7954"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CN-7□-C□ [单触电缆]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/fiber/manual/cn-71-c1_c.pdf?f_cd=3",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8411"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-EP1 [Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cn-ep1_e.pdf?f_cd=163",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CN-EP□ [Connector]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/cn-ep2_3_e.pdf?f_cd=747",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx_e.pdf?f_cd=256",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx_c.pdf?f_cd=258",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8415"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX-20",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx-20_e.pdf?f_cd=1661",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-20",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-20_c.pdf?f_cd=1662",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-30",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-30_c.pdf?f_cd=1664",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX-400 Ver.2 INSTRUCTIONS",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx-400_v2_inst_e.pdf?f_cd=1465",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7971"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX-400 Series User's Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx-400_um_e.pdf?f_cd=191",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-400系列 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-400_um_c.pdf?f_cd=193",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8422"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-41□、CX-42□、CX-46□、CX-48□、CX-49□ ",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-41_42_46_48_49_inst_oto_c.pdf?f_cd=4757",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8440"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-425",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-425_c.pdf?f_cd=1869",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-44□ 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-44_oto_c.pdf?f_cd=4756",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8423"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX-460",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx-460_e.pdf?f_cd=1681",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-460",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-460_c.pdf?f_cd=1606",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX-C400 MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx-c400_e.pdf?f_cd=4987",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-C400说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-c400_c.pdf?f_cd=4988",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX-C400 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx-c400_inst_e.pdf?f_cd=4989",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7969"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-C400施工说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-c400_inst_c.pdf?f_cd=4990",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8426"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CX-F121-□",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cx-f121_e.pdf?f_cd=4668",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CX-F121-□",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cx-f121_c.pdf?f_cd=4669",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CY-100",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cy-100_jec.pdf?f_cd=1391",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CY-100",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cy-100_jec.pdf?f_cd=1392",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8422"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CY-□1",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cy-11_e.pdf?f_cd=259",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CY-□1",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cy-11_c.pdf?f_cd=1866",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CY-□2",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cy-12_e.pdf?f_cd=260",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CY-□2",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cy-12_c.pdf?f_cd=1867",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CY-□7/CY-□9",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cy-17_e.pdf?f_cd=261",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CY-□7/CY-□9",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cy-17_c.pdf?f_cd=1868",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CZ-100",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cz-100_e.pdf?f_cd=1476",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CZ-100",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cz-100_c.pdf?f_cd=1477",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CZ-170",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cz-170_e.pdf?f_cd=2362",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CZ-170",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cz-170_c.pdf?f_cd=2363",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] CZ-460",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/cz-460_e.pdf?f_cd=2364",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] CZ-460",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/cz-460_c.pdf?f_cd=2365",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Configurator KW9M Operational Guide",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/eco/eco/manual/config_kw9m_e.pdf?f_cd=2019",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7955"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] Configurator KW9M 操作手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/eco/eco/manual/config_kw9m_c.pdf?f_cd=2041",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8412"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Configurator LP-ABR Operation Manua",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/lasermarker/lasermarker/manual/lp-abr_config_e.pdf?f_cd=2436",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7973"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] Configurator LP-ABR 操作手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/lasermarker/lasermarker/manual/lp-abr_config_c.pdf?f_cd=2442",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8430"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Control Configurator ET Operation G",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/plc/plc/manual/configet_guide_e.pdf?f_cd=1333",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DL MINI LIMIT SWITCH",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/component/limit_switch/manual/dl_limit_jec.pdf?f_cd=2208",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7969"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DL限位开关",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/component/limit_switch/manual/dl_limit_jec.pdf?f_cd=2209",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8426"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DP-00□(C) 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dp-00c_oto_c.pdf?f_cd=4768",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DP-00□(C)/DP-01□ INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dp-00c_e.pdf?f_cd=2311",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DP-00□(C)/DP-01□ 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dp-00c_c.pdf?f_cd=2312",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8417"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DP-100系列 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dp-100_v2_oto_c.pdf?f_cd=4766",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DP-100Z-K (Oil Prohibited Type)",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dp-100z-k_e.pdf?f_cd=726",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DP3(For use outside Japan)",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dp3_e.pdf?f_cd=780",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7956"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DP3（适合在日本以外的国家使用）",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dp3_c.pdf?f_cd=1710",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8414"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DPC-100 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dpc-100_e.pdf?f_cd=749",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DPC-100 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dpc-100_c.pdf?f_cd=4885",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DPC-L100 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dpc-l100_e.pdf?f_cd=966",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DPC-L100 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dpc-l100_c.pdf?f_cd=4884",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DPH-100 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dph-100_e.pdf?f_cd=751",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DPH-100 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dph-100_c.pdf?f_cd=4886",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DPH-L100 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dph-l100_e.pdf?f_cd=1821",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DPH-L100 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dph-l100_c.pdf?f_cd=4883",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DPS-400 Series",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/pressure/pressure/manual/dps-400_e.pdf?f_cd=755",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] DPS-400 系列",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/pressure/pressure/manual/dps-400_c.pdf?f_cd=1906",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-501 Series Operation Manual (Jap",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv501.pdf?f_cd=4858",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6772"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-503 Series Technical Reference (",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv503.pdf?f_cd=4854",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6775"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-505E Series Operation Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv505eseries_manual_e.pdf?f_cd=4345",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6789"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-507 Series Operation Manual (Jap",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv507.pdf?f_cd=4857",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6772"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-552 Series Operation Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv552series_manual_e.pdf?f_cd=4343",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6786"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-571 Series Operation Manual (Jap",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv571s_manu_199211.pdf?f_cd=4855",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6798"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-651 Series Operation Manual (Jap",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/651.pdf?f_cd=4856",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6768"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV551MH Series Specifications",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv551mhseries_manual_e.pdf?f_cd=4344",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6789"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV-700 Series Operation Manual (Jap",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv700s.pdf?f_cd=4853",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6774"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV700T Series Operation Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv700tseries_manual_e.pdf?f_cd=4340",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6788"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV707H Series Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv707hseries_manual_e.pdf?f_cd=4342",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6778"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] DV707S SERIES Operation Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/inverter/manual/dv707sseries_manual_e.pdf?f_cd=4341",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6788"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Data Logger Light User's manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/eco/sms/manual/dll_users_e.pdf?f_cd=1255",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7953"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] Data Logger Light 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/eco/sms/manual/dll_users_c.pdf?f_cd=2252",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8410"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Communication Unit for DeviceNet SC",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/fiber/manual/sc-gu3-02_com_e.pdf?f_cd=4053",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EC-BAS",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ec-bas_e.pdf?f_cd=913",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EC-BAS",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/ec-bas_c.pdf?f_cd=914",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EC-BD50 / BD76 [Duct Flange]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ec-bd50_76_e.pdf?f_cd=918",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EC-BD50 / BD76 [风管法兰]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/ec-bd50_76_c.pdf?f_cd=920",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8422"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EC-B□",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ec-b-ex_e.pdf?f_cd=4645",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EC-B□",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/ec-b-ex_c.pdf?f_cd=4642",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EC-G01",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ec-g01_e.pdf?f_cd=909",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EC-G01",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/ec-g01_c.pdf?f_cd=908",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EC-G02",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ec-g02_e.pdf?f_cd=1704",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EC-G02",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/ec-g02_c.pdf?f_cd=1705",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EF-S1C",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ef-s1c_e.pdf?f_cd=956",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EF-S1C",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/ef-s1c_c.pdf?f_cd=957",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EF-S1HS",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ef-s1hs_e.pdf?f_cd=960",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EF-S1HS",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/ef-s1hs_c.pdf?f_cd=961",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] When using the EF-S1 series of elec",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/ef-s1_use_e.pdf?f_cd=964",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EP Series Operation Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/MINAS-EPseries_manual_e.pdf?f_cd=4312",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6788"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] Console operation for EP Series",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/MINAS-EPseries-console_manual_e.pdf?f_cd=4314",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6809"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EQ-30",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/eq-30_e.pdf?f_cd=208",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EQ-30",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/eq-30_c.pdf?f_cd=210",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EQ-500",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/eq-500_e.pdf?f_cd=212",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EQ-500",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/eq-500_c.pdf?f_cd=211",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-AF [Mini line filter]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-af10_20_e.pdf?f_cd=936",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-ATH [Conductive tube holder]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-ath_e.pdf?f_cd=938",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-F12/ER-F12S INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-f12_e.pdf?f_cd=926",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-F12/ER-F12S 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-f12_c.pdf?f_cd=928",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-F12A/ER-F12SA INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-f12a_oto_e.pdf?f_cd=4706",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7967"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-F12A/ER-F12SA 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-f12a_oto_c.pdf?f_cd=4707",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-HF/ER-WF",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-hf_wf_e.pdf?f_cd=951",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-Q INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-q_e.pdf?f_cd=922",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7959"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-Q 操作说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-q_c.pdf?f_cd=923",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8416"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-SP",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-sp_e.pdf?f_cd=953",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-VAJK/ER-VAK□",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-vajk_e.pdf?f_cd=940",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-VAJT-64 [Conductive tube Joint n",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-vajt-64_e.pdf?f_cd=942",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-VAJT-64 [导电性管用连接型喷嘴]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-vajt-64_c.pdf?f_cd=1960",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8423"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-VAPS1 [AC Adapter]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-vaps1_e.pdf?f_cd=1053",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-VAS/ER-VAB□ [Shower nozzle / Str",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-vas_e.pdf?f_cd=945",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-VW INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-vw_e.pdf?f_cd=933",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-VW 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-vw_c.pdf?f_cd=934",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8417"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-X INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-x_e.pdf?f_cd=1440",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7960"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-X 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-x_c.pdf?f_cd=1444",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8417"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-XACVR [Discharge Part Protective",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-xacvr_e.pdf?f_cd=1627",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-XACVR [放电部防护盖]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-xacvr_c.pdf?f_cd=1628",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-XAPS [AC Adapter]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-xaps2_e.pdf?f_cd=4472",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-XAPS [AC适配器]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-xaps2_c.pdf?f_cd=4473",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-X□ [Head part] INSTRUCTION MANUA",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-x_head_e.pdf?f_cd=1438",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7965"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-X□ [除电头部] 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-x_head_c.pdf?f_cd=1448",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8422"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] ER-X□HC [Head part] INSTRUCTION MAN",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/staticsys/staticsys/manual/er-xhc_head_e.pdf?f_cd=2492",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7967"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] ER-X□HC [除电头部] 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/staticsys/staticsys/manual/er-xhc_head_c.pdf?f_cd=2493",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex_e.pdf?f_cd=262",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7958"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex_c.pdf?f_cd=264",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8415"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-10 Series User's Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-10_um_e.pdf?f_cd=985",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-10系列 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-10_um_c.pdf?f_cd=986",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-10M",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-10m_e.pdf?f_cd=2366",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-10M",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-10m_c.pdf?f_cd=2367",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-10 Series INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-10_inst_e.pdf?f_cd=2516",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7967"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-10 系列 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-10_inst_c.pdf?f_cd=2517",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-20 User's Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-20_um_e.pdf?f_cd=994",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-20 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-20_um_c.pdf?f_cd=995",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-20 Series INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-20_inst_e.pdf?f_cd=2305",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7967"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-20 系列 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-20_inst_c.pdf?f_cd=2306",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-30 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-30_e.pdf?f_cd=2273",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-30 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-30_c.pdf?f_cd=2274",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-30 Series User's Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-30_um_e.pdf?f_cd=202",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-30系列 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-30_um_c.pdf?f_cd=203",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-40 [produced before May , 2021]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-43t_e.pdf?f_cd=4483",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-40 [produced before May , 2021]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-43t_c.pdf?f_cd=4484",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8420"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] \"EX-40 [produced after June , 2021]",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-40_e.pdf?f_cd=204",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] \"EX-40 [produced after June , 2021]",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-40_c.pdf?f_cd=206",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-C200 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-c200_ins_e.pdf?f_cd=2502",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7968"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-C200 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-c200_ins_c.pdf?f_cd=2503",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8425"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-F1 INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-f1_e.pdf?f_cd=288",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-F1 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-f1_c.pdf?f_cd=290",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-F60",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-f60_e.pdf?f_cd=277",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-F60",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-f60_c.pdf?f_cd=279",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-F70",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-f70_e.pdf?f_cd=281",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-F70",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-f70_c.pdf?f_cd=283",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8419"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-FC1",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-fc1_e.pdf?f_cd=285",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7962"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-L200",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-l200_oto_c.pdf?f_cd=4506",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8425"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-L200",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-l200_e.pdf?f_cd=158",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7963"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-M01/EX-M04",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-m01_m04_c.pdf?f_cd=2368",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8424"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-M160 Series INSTALLATION INSTRUC",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-m_jeck.pdf?f_cd=5176",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-M160系列 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-m_jeck.pdf?f_cd=5177",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-Z INSTRUCTION MANUAL",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-z_e.pdf?f_cd=2327",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-Z 使用说明书",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-z_c.pdf?f_cd=2328",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8418"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX-Z User's Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex-z_um_e.pdf?f_cd=2326",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX-Z 用户手册",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex-z_um_c.pdf?f_cd=2329",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8421"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX4-LD20",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex4-ld20_e.pdf?f_cd=265",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX4-LD20",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex4-ld20_c.pdf?f_cd=1344",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8422"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX4-LD50",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ex4-ld50_e.pdf?f_cd=267",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7964"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[中文] EX4-LD50",
+   "url": "https://device.panasonic.cn/ac/c_download/fasys/sensor/photoelectric/manual/ex4-ld50_c.pdf?f_cd=1345",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=8422"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EX Series Operation Manual",
+   "url": "https://device.panasonic.cn/ac/e_download/motor/fa-motor/ac-servo/manual/MINAS-EXseries_manual_e.pdf?f_cd=4310",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=6788"
+  },
+  {
+   "brand": "松下电器",
+   "title": "[英文] EZ-10",
+   "url": "https://device.panasonic.cn/ac/e_download/fasys/sensor/photoelectric/manual/ez-10_e.pdf?f_cd=291",
+   "reason": "status=200,ct=text/html;charset=UTF-8,size=7961"
   }
  ]
 }
