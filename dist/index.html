@@ -346,6 +346,9 @@ input{font-family:inherit}
 .empty .ei{font-size:44px;margin-bottom:14px;filter:drop-shadow(0 0 20px rgba(34,211,238,.3))}
 .empty h4{font-size:18px;color:var(--ink);margin-bottom:10px}
 .empty p{color:var(--mut);font-size:13px;margin-bottom:22px}
+.empty .alt{margin:-6px 0 20px;font-size:13.5px;color:var(--ink2)}
+.empty .alt button{border:1px solid var(--cyan);background:rgba(34,211,238,.1);color:var(--cyan);border-radius:8px;padding:4px 10px;font-size:13.5px;font-weight:700;cursor:pointer}
+.empty .alt span{color:var(--mut);font-size:12px;margin-left:5px}
 .fallback{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:800px;margin:0 auto}
 .fb-btn{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:13px;font-size:13px;
   font-weight:600;color:var(--ink2);transition:.15s;cursor:pointer}
@@ -864,6 +867,39 @@ function scoreDoc(d,terms){
   if(d.pdf)sc+=2;
   return sc;
 }
+function countDocs(q){
+  const terms=smartTerms(q);
+  if(!terms.length)return 0;
+  let n=0;
+  for(const d of DOCS){if(terms.every(t=>d._sx.includes(t)||brandHit(d,t)))n++;}
+  return n;
+}
+/* P1 搜索纠错：只处理型号里常见的 0/O、1/I/L、5/S、8/B 误输，避免做重型模糊匹配 */
+function correctQuery(q){
+  const raw=String(q||'').trim();
+  if(raw.length<3)return null;
+  const map={o:'0',i:'1',l:'1',s:'5',b:'8',z:'2'};
+  const cands=[];
+  for(let i=0;i<raw.length;i++){
+    const ch=raw[i], alt=map[ch.toLowerCase()];
+    if(!alt)continue;
+    const v=raw.slice(0,i)+(ch===ch.toLowerCase()?alt:alt.toUpperCase())+raw.slice(i+1);
+    if(v!==raw&&!cands.includes(v))cands.push(v);
+  }
+  // 相邻字符反序（ACS501 -> ACS510 这类）
+  for(let i=0;i<raw.length-1;i++){
+    if(raw[i]===raw[i+1])continue;
+    const v=raw.slice(0,i)+raw[i+1]+raw[i]+raw.slice(i+2);
+    if(!cands.includes(v))cands.push(v);
+  }
+  let best=null,bestN=0;
+  for(const v of cands){
+    const n=countDocs(v);
+    if(n&&(!best||n<bestN)){best=v;bestN=n;}
+  }
+  if(!best||bestN>2000)return null;
+  return {q:best,n:bestN};
+}
 function searchDocs(q){
   const raw=(q||'').trim();
   const terms=smartTerms(raw);
@@ -1027,7 +1063,9 @@ function renderDocs(terms){
   if(!res.length){
     var hotBrands=HOT.map(function(b){return {b:b,n:DOCS.filter(function(d){return d.b===b;}).length};}).filter(function(x){return x.n;}).sort(function(a,b){return b.n-a.n;}).slice(0,10);
     var hotDocs=DOCS.filter(function(d){return /^\/pdfs\//.test(d.pdf);}).sort(function(a,b){return (b._dl||0)-(a._dl||0);}).slice(0,4);if(!hotDocs.length)hotDocs=DOCS.filter(function(d){return canPreviewUrl(d.pdf);}).sort(function(a,b){return (b._dl||0)-(a._dl||0);}).slice(0,4);
+    var corr=correctQuery(S.q);
     list.innerHTML='<div class="empty"><div class="ei">🔍</div><h4>本地资料库暂未收录该型号</h4><p>已为你准备全网直达入口，可一键在各厂家资料中心与搜索引擎继续精确查找。</p>'
+      +(corr?'<div class="alt">你是不是想找 <button data-q="'+esc(corr.q)+'" onclick="altPick(this.dataset.q)">'+esc(corr.q)+'</button><span>'+corr.n+' 条</span></div>':'')
       +'<div class="fallback">'+fallbackBtns(S.q)+'</div>'
       +'<div class="empty-hot"><div class="eh"><b>热门品牌</b><span>按资料量排序</span></div><div class="chip-row">'+
         hotBrands.map(function(x){return '<button class="chip" data-b="'+esc(x.b)+'" onclick="pickBrand(this.dataset.b)">'+esc(x.b)+' <span style="color:#8a9aa8">'+x.n+'</span></button>';}).join('')+
@@ -1118,6 +1156,12 @@ function renderHistory(){
   box.style.display='block';
   box.innerHTML='<div class="hh"><span>最近搜索</span><a onclick="clearHistory()" style="font-size:12px;color:var(--mut);cursor:pointer">清空</a></div>'
     +'<div class="htags">'+h.map(function(q){return '<span class="htag" onclick="historyPick(this.textContent)">'+esc(q)+'</span>';}).join('')+'</div>';
+}
+function altPick(q){
+  q=(q||'').trim();
+  S.q=q;
+  ['qtop','qhome'].forEach(function(id){const e=document.getElementById(id);if(e)e.value=q;});
+  doSearch('top');
 }
 function historyPick(q){
   q=(q||'').trim();
