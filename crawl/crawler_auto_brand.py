@@ -8,7 +8,7 @@
 每轮只处理最久未尝试的 N 个品牌，失败也记录时间，避免死磕同一家。
 用法：python3 crawler_auto_brand.py --limit 6 [--budget 420]
 """
-import argparse, json, os, re, time, urllib.parse
+import argparse, json, os, re, sys, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 
@@ -183,7 +183,16 @@ def main():
     ap.add_argument("--force", action="store_true", help="忽略冷却时间")
     a = ap.parse_args()
 
-    cands = load_json(CAND_FILE, [])
+    # 先刷新“低覆盖老品牌”候选池（从 build_docs 品牌表生成）
+    try:
+        import subprocess
+        subprocess.run([sys.executable, "gen_auto_candidates.py"], timeout=30, check=False)
+    except Exception as e:
+        print("刷新扩充候选池失败:", e)
+    # 低覆盖老品牌优先补资料，再轮到全新品牌
+    cands = load_json("auto_brands_extra.json", []) + load_json(CAND_FILE, [])
+    _seen = set()
+    cands = [c for c in cands if not (c["key"] in _seen or _seen.add(c["key"]))]
     state = load_json(STATE_FILE, {})
     now = time.time()
     due = []
