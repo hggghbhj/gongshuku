@@ -76,8 +76,18 @@ body{background:#eef1f5;color:#17212b}
   function bind(){
     var btn=document.getElementById('btnBack');
     if(!btn)return false;
+    var going=false;
     btn.addEventListener('click',function(){
+      if(going)return;going=true;
       btn.textContent='正在返回…';
+      // 800ms 内页面还没离开（后退被拦/无历史），强制回到 ret
+      setTimeout(function(){
+        try{
+          var mm=location.search.match(/[?&]ret=([^&]+)/);
+          if(mm){var rr=decodeURIComponent(mm[1]);if(rr.charAt(0)==='/'){location.href=rr;return;}}
+        }catch(e){}
+        location.href='/';
+      },800);
       // 0. 同站来源：直接后退，命中浏览器缓存时是瞬时的，且能保留列表滚动位置
       try{
         if(history.length>1 && document.referrer){
