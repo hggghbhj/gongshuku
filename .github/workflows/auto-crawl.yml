@@ -6,6 +6,15 @@ on:
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式：full=全量采集，smoke=三个品牌冒烟测试整条部署链路'
+        required: false
+        default: full
+        type: choice
+        options:
+          - full
+          - smoke
 
 permissions:
   contents: write
@@ -18,6 +27,8 @@ jobs:
   crawl-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      GSK_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'smoke' && '1' || '0' }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -87,9 +98,11 @@ jobs:
         run: python crawl/gen_sitemap.py
 
       - name: 坏链轮转巡检（每轮 300 条，优先 PDF）
+        if: env.GSK_SMOKE != '1'
         run: python crawl/audit_links.py --limit 300 --previewable --timeout 12
 
       - name: 官网下载页抽查（80 条，只判 404/410，HTML 下载页不算坏链）
+        if: env.GSK_SMOKE != '1'
         run: python crawl/audit_links.py --limit 80 --timeout 12
         continue-on-error: true
 

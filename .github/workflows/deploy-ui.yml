@@ -3,9 +3,6 @@ name: 工书库快速部署
 # 只做静态站点部署，不采集、不改数据；用于页面/阅读器修复后几分钟内上线。
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["工书库自动采集"]
-    types: [completed]
 
 permissions:
   contents: read

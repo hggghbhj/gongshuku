@@ -47,14 +47,16 @@ jobs:
               f.write("due=%s\n" % due)
           PY
 
-      - name: 检查是否已有采集在跑
+      - name: 检查是否已有采集在跑或排队
         id: running
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow=auto-crawl.yml --status=in_progress --limit 1 --json databaseId --jq 'length')
+          # 只看 in_progress 会漏掉 queued/pending，导致每小时重复 dispatch，
+          # GitHub 并发队列把前一个排队任务顶掉，表现为“刚启动就被取消”。
+          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow=auto-crawl.yml --limit 30 --json status --jq '[.[] | select(.status=="in_progress" or .status=="queued" or .status=="requested" or .status=="waiting" or .status=="pending")] | length')
           echo "running=$n" >> "$GITHUB_OUTPUT"
-          echo "进行中的采集任务数：$n"
+          echo "进行中/排队中的采集任务数：$n"
 
       - name: 触发云端采集
         if: (steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch') && steps.running.outputs.running == '0'

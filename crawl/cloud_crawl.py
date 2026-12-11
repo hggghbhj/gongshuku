@@ -119,16 +119,27 @@ def main():
     except Exception:pass
     t_start=time.time()
     BUDGET=6600  # 全局预算110分钟，保证后面构建/部署/校验一定能跑完
+    steps=STEPS
+    # smoke 只跑三个稳定品牌，专门验证“采集→构建→部署→线上校验”整条链路；
+    # 不跑发现类/巡检类长任务，避免测试一次要等近两小时。
+    if os.environ.get("GSK_SMOKE")=="1":
+        wanted={"顾美","精创","信捷"}
+        steps=[x for x in STEPS if x[0] in wanted]
+        BUDGET=600
+    # 默认步骤最多等 4 分钟；只有已知的大站/Playwright才给 8 分钟。
+    # 之前统一 480 秒，几个挂起的源站会白烧掉 30~60 分钟。
+    SLOW_STEPS={"汇川","施耐德","台达电子","固纬电子","Playwright采集","通用采集"}
     try:
-        for name,cmd in STEPS:
+        for name,cmd in steps:
             if only and name not in only:continue
             if time.time()-t_start>BUDGET:
                 summary[name]="skip(global budget)"
                 print("【%s】跳过：已达全局时间预算"%name)
                 continue
             t0=time.time()
+            step_timeout=480 if name in SLOW_STEPS else 240
             try:
-                r=subprocess.run(cmd,capture_output=True,text=True,timeout=480)
+                r=subprocess.run(cmd,capture_output=True,text=True,timeout=step_timeout)
                 ok=r.returncode==0
                 if ok:
                     fail_counts[name]=0
