@@ -198,13 +198,13 @@
   function pump(){
     while(active<2 && queue.length){
       var i=queue.shift(); if(rendered[i]) continue;
-      active++; renderPage(i).catch(function(){}).then(function(){active--;pump();});
+      active++; renderPage(i).catch(function(e){try{console.warn('gsk-page-fail',i,String(e&&e.message||e));}catch(_){}}).then(function(){active--;pump();});
     }
   }
 
   function renderPage(i){
     var s=sheets[i-1]; if(!s) return Promise.resolve();
-    return pdfDoc.getPage(i).then(function(pg){
+    return pdfDoc.getPage(i).then(function(pg){ try{console.log('gsk-page-start',i);}catch(_){}
       var base=pg.getViewport({scale:1});
       var cssW=Math.min(pagesEl.clientWidth-16,900);
       var dpr=Math.min(window.devicePixelRatio||1,2);
