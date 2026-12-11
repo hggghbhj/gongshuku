@@ -342,19 +342,21 @@
       loadmsg.textContent='连接资料库…';
       // 8MB 以内直接整包：一次请求往往比十几个 Range 请求快得多。
       // 大文件仍走分段，避免首屏必须等完整文件。
-      var isGongkong=/gongkong\.com/i.test(absSrc);
+      // 站内小文件直接整包最快；外链不在首屏前做 HEAD 探测，
+      // 否则慢源站会把 7~16 秒耗在“探测长度”上，用户看到一直转圈。
+      // 外链直接走 Range，首块 256KB 到达即可开始渲染；失败再回退整包。
       var len=0;
-      if(!isGongkong){
+      if(sameOrigin){
         try{
           var hr=await fetch(fullUrl,{method:'HEAD',cache:'no-store'});
           if(hr.ok) len=parseInt(hr.headers.get('content-length')||'0',10)||0;
         }catch(e){}
       }
-      if(len > 40*1024*1024){
+      if(sameOrigin && len > 40*1024*1024){
         var bigErr=new Error('文件较大（'+Math.round(len/1024/1024)+'MB），手机在线阅读会下载很久，建议点“用浏览器打开原文件”。');
         bigErr.code='too-large'; throw bigErr;
       }
-      if(!isGongkong && len>0 && len<=8*1024*1024){
+      if(sameOrigin && len>0 && len<=8*1024*1024){
         loadmsg.textContent='正在加载整份说明书…';
         var fr=await fetch(fullUrl,{cache:'no-store'});
         if(!fr.ok) throw new Error('HTTP '+fr.status);
@@ -362,6 +364,7 @@
                 clearInterval(timer);
         return await pdfjsLib.getDocument({data:new Uint8Array(ab),isEvalSupported:false}).promise;
       }
+      loadmsg.textContent='正在加载首页…';
       var task;
       if(window.GskRange&&window.GskRange.getPdfTask){
         task=await window.GskRange.getPdfTask(pdfjsLib,SRC,{});
