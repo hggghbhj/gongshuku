@@ -120,13 +120,7 @@ body{background:#eef1f5;color:#17212b}
   if(!bind())document.addEventListener('DOMContentLoaded',bind);
 })();
 </script>
-<link rel="preload" href="vendor/pdf.min.js?v=20260923-01" as="script">
-<script src="vendor/pdf.min.js?v=20260923-01"></script>
-<script src="vendor/pdf.worker.min.js?v=20260923-01"></script>
-<script src="vendor/pdf-range.js?v=20261210-1337"></script>
 <script>
-// 该环境下 Worker 线程偶发无法初始化，导致整份 PDF 卡在渲染；改为主线程渲染更稳
-pdfjsLib.GlobalWorkerOptions.workerSrc = '';
 const P=new URLSearchParams(location.search);
 const RAW=P.get('pdf')||'';
 const TITLE=P.get('title')||'说明书';
@@ -386,7 +380,7 @@ async function openWith(url,mode){
 if(!RAW){showError('缺少 PDF 地址。','nourl');}
 else if(!isLocalPdf(RAW)&&!directOk(RAW)){/*外链已在前面提示去官网，不加载*/}
 else{
-  startLoad();
+  nativeFallback();
 }
 function showDownloadPage(){
   loadingEl.style.display='none'; pagesEl.innerHTML='';
