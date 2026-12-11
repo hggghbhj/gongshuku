@@ -3,7 +3,7 @@ export async function onRequestGet({ request }){
   const origin = new URL(request.url).origin;
   let st = {};
   try{
-    const r = await fetch(origin + '/data/stats.json', { cf: { cacheTtl: 60, cacheEverything: true } });
+    const r = await fetch(origin + '/data/stats.json?cb=' + Math.floor(Date.now()/30000), { cf: { cacheTtl: 0, cacheEverything: false } });
     if(r.ok) st = await r.json();
   }catch(e){}
   const body = {
