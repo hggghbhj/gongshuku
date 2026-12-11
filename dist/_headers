@@ -42,6 +42,10 @@
   Cache-Control: no-cache, no-store, must-revalidate
 /mreader.html
   Cache-Control: no-cache, no-store, must-revalidate
+/doc
+  Cache-Control: no-cache, no-store, must-revalidate
+/doc.html
+  Cache-Control: no-cache, no-store, must-revalidate
 /sw.js
   Cache-Control: no-cache
 

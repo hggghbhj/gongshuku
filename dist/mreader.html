@@ -13,7 +13,7 @@
   #bar a,#bar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;text-decoration:none}
   #ttl{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pginfo{flex:none;font-size:12px;color:var(--sub);cursor:pointer;padding:4px 2px}
-  #wrap{padding:52px 0 24px}
+  #wrap{padding:52px 0 76px;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #pages{width:100%;max-width:920px;margin:0 auto;padding:10px 8px}
   .sheet{position:relative;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(15,40,70,.12);margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:240px}
   .sheet canvas{display:block;width:100%;height:auto}
@@ -28,6 +28,18 @@
   #err .btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
   #err a{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--brand);color:#fff;text-decoration:none;font-size:13px}
   #err a.alt{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  #tools{position:fixed;right:10px;bottom:14px;z-index:24;display:flex;align-items:center;gap:2px;padding:4px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(20,45,75,.14)}
+  #tools button{border:0;background:transparent;color:var(--ink);width:34px;height:34px;border-radius:8px;font-size:18px;line-height:1;cursor:pointer}
+  #tools button:active{background:#eef5ff}
+  #zlabel{font-size:11px;color:var(--sub);min-width:38px;text-align:center}
+  #tocPanel{position:fixed;left:0;right:0;bottom:0;z-index:26;max-height:64vh;overflow:auto;background:#fff;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(20,45,75,.18);display:none;padding:8px 12px 18px}
+  #tocPanel.show{display:block}
+  #toast{position:fixed;left:50%;bottom:86px;z-index:40;transform:translateX(-50%);max-width:84vw;background:rgba(23,33,43,.92);color:#fff;padding:9px 14px;border-radius:9px;font-size:12px;line-height:1.4;display:none;text-align:center}
+  #tocHead{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 8px;font-weight:600}
+  #tocHead button{border:0;background:transparent;font-size:22px;line-height:1;color:var(--sub)}
+  .tocItem{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 6px;border-radius:7px;font-size:13px;line-height:1.45}
+  .tocItem:active{background:#eef5ff}
+  .tocItem .pg{color:var(--sub);font-size:11px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -40,6 +52,11 @@
 <div id="loading"><div class="spin"></div><div class="t">正在加载说明书…</div><div class="s" id="loadmsg"></div></div>
 <div id="err"></div>
 <div id="wrap"><div id="pages"></div></div>
+<div id="tools" aria-label="阅读工具">
+  <button id="zo" title="缩小" aria-label="缩小">−</button><span id="zlabel">100%</span><button id="zi" title="放大" aria-label="放大">+</button><button id="fs" title="全屏" aria-label="全屏">⛶</button><button id="toc" title="目录" aria-label="目录">☰</button>
+</div>
+<div id="toast" role="status"></div>
+<div id="tocPanel" aria-label="文档目录"><div id="tocHead"><span>文档目录</span><button id="tocClose" aria-label="关闭">×</button></div><div id="tocList"></div></div>
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
 <script src="vendor/pdf.worker.min.js?v=20260923-01"></script>
 <script>
@@ -69,6 +86,65 @@
     if(n>=1&&n<=total&&sheets[n-1]){curPage=n;sheets[n-1].scrollIntoView({block:'start'});}
   };
   function savePage(n){try{if(RAW)localStorage.setItem('gsk_page:'+RAW,String(n));}catch(e){}}
+
+  var zoom=1, zlabel=document.getElementById('zlabel');
+  function applyZoom(next){
+    zoom=Math.max(0.7,Math.min(2.2,next));
+    var base=Math.min(Math.max(window.innerWidth-16,320),920);
+    var w=Math.round(base*zoom);
+    pagesEl.style.width=w+'px'; pagesEl.style.maxWidth='none';
+    Object.keys(rendered).forEach(function(k){clearSheet(parseInt(k,10));});
+    zlabel.textContent=Math.round(zoom*100)+'%';
+    if(curPage&&sheets[curPage-1]) schedule(curPage);
+  }
+  document.getElementById('zo').onclick=function(){applyZoom(zoom-0.15);};
+  document.getElementById('zi').onclick=function(){applyZoom(zoom+0.15);};
+  document.getElementById('fs').onclick=function(){
+    try{
+      if(document.fullscreenElement){document.exitFullscreen();return;}
+      var el=document.documentElement;
+      var fn=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
+      if(fn) fn.call(el); else toastMsg('当前浏览器不支持全屏，可用双指缩放查看。');
+    }catch(e){}
+  };
+
+  var toast=document.getElementById('toast'), toastTimer=0;
+  function toastMsg(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.style.display='none';},2600);}
+  var tocPanel=document.getElementById('tocPanel'), tocList=document.getElementById('tocList');
+  document.getElementById('tocClose').onclick=function(){tocPanel.classList.remove('show');};
+  function flattenOutline(items,level,out){
+    (items||[]).forEach(function(it){
+      if(!it||!it.title)return;
+      out.push({title:it.title,dest:it.dest,level:level});
+      if(it.items&&it.items.length) flattenOutline(it.items,level+1,out);
+    });
+  }
+  async function destPage(dest){
+    try{
+      if(typeof dest==='string') dest=await pdfDoc.getDestination(dest);
+      if(!Array.isArray(dest)||!dest.length)return 0;
+      var n=await pdfDoc.getPageIndex(dest[0]);
+      return n+1;
+    }catch(e){return 0;}
+  }
+  async function openToc(){
+    if(!pdfDoc)return;
+    var items=[];
+    try{items=await pdfDoc.getOutline();}catch(e){}
+    if(!items||!items.length){toastMsg('这份说明书没有内置目录');return;}
+    var flat=[];flattenOutline(items,0,flat);flat=flat.slice(0,250);
+    tocList.innerHTML='';
+    for(var i=0;i<flat.length;i++){
+      var page=await destPage(flat[i].dest);
+      var b=document.createElement('button');b.className='tocItem';b.style.paddingLeft=(8+flat[i].level*14)+'px';
+      b.textContent=flat[i].title;
+      if(page){var sp=document.createElement('span');sp.className='pg';sp.textContent='第 '+page+' 页';b.appendChild(sp);}
+      (function(p){b.onclick=function(){if(p&&sheets[p-1]){curPage=p;savePage(p);sheets[p-1].scrollIntoView({block:'start'});tocPanel.classList.remove('show');}}})(page);
+      tocList.appendChild(b);
+    }
+    tocPanel.classList.add('show');
+  }
+  document.getElementById('toc').onclick=openToc;
 
   var loading=document.getElementById('loading'), loadmsg=document.getElementById('loadmsg');
   var pagesEl=document.getElementById('pages'), errEl=document.getElementById('err');
