@@ -61,7 +61,7 @@
 <script src="vendor/pdf.worker.min.js?v=20260923-01"></script>
 <script>
 (function(){
-  pdfjsLib.GlobalWorkerOptions.workerSrc='';
+  pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.js?v=20260923-01';
   var P=new URLSearchParams(location.search);
   var RAW=P.get('pdf')||'', TITLE=P.get('title')||'说明书', RET=P.get('ret')||'';
   var isExternal=/^(https?:)?\/\//i.test(RAW);
