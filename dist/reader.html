@@ -124,7 +124,8 @@ body{background:#eef1f5;color:#17212b}
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
 <script src="vendor/pdf-range.js?v=20261210-1337"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js?v=20260923-01';
+// 该环境下 Worker 线程偶发无法初始化，导致整份 PDF 卡在渲染；改为主线程渲染更稳
+pdfjsLib.GlobalWorkerOptions.workerSrc = '';
 const P=new URLSearchParams(location.search);
 const RAW=P.get('pdf')||'';
 const TITLE=P.get('title')||'说明书';
@@ -408,7 +409,7 @@ async function startLoad(){
   const firstUrl=loadUrl(RAW);
   triedModes.push('direct');openWith(firstUrl,'direct');
 }
-setTimeout(function(){try{if(!document.querySelector('#pages canvas')&&(!errEl||errEl.style.display==='none'))nativeFallback()}catch(e){}},4000);
+setTimeout(function(){try{if(!document.querySelector('#pages canvas')&&(!errEl||errEl.style.display==='none'))nativeFallback()}catch(e){}},8000);
 </script>
 <script>
 // 访问驱动的云端健康自检：服务器端按边缘节点节流为每小时一次，不阻塞预览
