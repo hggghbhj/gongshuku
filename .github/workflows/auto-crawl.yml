@@ -56,6 +56,9 @@ jobs:
         run: python crawl/gen_covers.py
         continue-on-error: true
 
+      - name: 回填部署所需站内PDF
+        run: python crawl/fetch_online_pdfs.py
+
       - name: 确保stats.json存在
         run: python crawl/ensure_stats.py
 
