@@ -47,7 +47,8 @@
   pdfjsLib.GlobalWorkerOptions.workerSrc='';
   var P=new URLSearchParams(location.search);
   var RAW=P.get('pdf')||'', TITLE=P.get('title')||'说明书', RET=P.get('ret')||'';
-  var SRC=P.get('local')?P.get('local'):('/api/proxy/pdf?url='+encodeURIComponent(RAW));
+  var isExternal=/^(https?:)?\/\//i.test(RAW);
+  var SRC=P.get('local')?P.get('local'):(isExternal?('/api/proxy/pdf?url='+encodeURIComponent(RAW)):RAW);
   document.title=TITLE+' · 在线预览';
   document.getElementById('ttl').textContent=TITLE;
   document.getElementById('back').onclick=function(){
@@ -55,7 +56,7 @@
     location.href=RET||'/';
   };
   var dl=document.getElementById('dl');
-  dl.href='/api/proxy/pdf?dl=1&url='+encodeURIComponent(RAW);
+  dl.href=isExternal?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(RAW)):RAW;
 
   var loading=document.getElementById('loading'), loadmsg=document.getElementById('loadmsg');
   var pagesEl=document.getElementById('pages'), errEl=document.getElementById('err');
