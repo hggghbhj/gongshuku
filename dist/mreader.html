@@ -252,7 +252,7 @@
     try{ absSrc=new URL(SRC,location.href).href; }catch(e){ absSrc=SRC; }
     var sameOrigin=false;
     try{ sameOrigin=new URL(absSrc).origin===location.origin; }catch(e){}
-    var fullUrl=sameOrigin?SRC:(PROXY+'?url='+encodeURIComponent(absSrc)+'&dl=1');
+    var fullUrl=sameOrigin?SRC:(PROXY+'?url='+encodeURIComponent(absSrc)+'&dl=1&full=1&_='+Date.now());
     try{
       loadmsg.textContent='连接资料库…';
       // 8MB 以内直接整包：一次请求往往比十几个 Range 请求快得多。
@@ -264,7 +264,7 @@
       }catch(e){}
       if(len>0 && len<=8*1024*1024){
         loadmsg.textContent='正在加载整份说明书…';
-        var fr=await fetch(fullUrl,{cache:'force-cache'});
+        var fr=await fetch(fullUrl,{cache:'no-store'});
         if(!fr.ok) throw new Error('HTTP '+fr.status);
         var ab=await fr.arrayBuffer();
         try{console.log('gsk-full',len,fr.status,ab.byteLength,String.fromCharCode.apply(null,new Uint8Array(ab.slice(0,5))));}catch(e){}

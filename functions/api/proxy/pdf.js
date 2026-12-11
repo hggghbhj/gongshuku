@@ -41,7 +41,7 @@ function cacheKeyFor(url, range) {
   // Cache API 只按 URL 建键，必须把 Range 编进查询参数，避免不同分块互相串用
   const u = new URL(url.toString());
   u.searchParams.set('_r', range || 'full');
-  u.searchParams.set('_v', '2');
+  u.searchParams.set('_v', '3');
   return new Request(u.toString(), { method: 'GET' });
 }
 
@@ -68,6 +68,7 @@ async function proxy(context, headOnly) {
   }
 
   const isDownload = url.searchParams.get('dl') === '1';
+  const forceFull = url.searchParams.get('full') === '1';
   let range = capRange(request.headers.get('Range') || '');
   // 预览类请求即使客户端没带 Range，也先向源站取 256KB 首块。
   // 这样 60MB+ 的手册不会在代理层被 MAX_BYTES 直接 413，PDF.js 可继续按需取块。
@@ -75,7 +76,7 @@ async function proxy(context, headOnly) {
   const cache = caches.default;
   const ckey = cacheKeyFor(new URL(target), range);
 
-  if (!headOnly) {
+  if (!headOnly && !forceFull) {
     try {
       let hit = await cache.match(ckey);
       // 分段请求也尝试命中之前缓存的整包，命中后返回 200 全文件；
