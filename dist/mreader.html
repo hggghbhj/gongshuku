@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fb">
+<title>说明书预览 · 工书库</title>
+<style>
+  :root{--bg:#eef2f5;--card:#fff;--ink:#17212b;--sub:#607080;--line:#dde5ec;--brand:#0b63ce}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  #bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+  #bar a,#bar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;text-decoration:none}
+  #ttl{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pginfo{flex:none;font-size:12px;color:var(--sub)}
+  #wrap{padding:52px 0 24px}
+  #pages{width:100%;max-width:920px;margin:0 auto;padding:10px 8px}
+  .sheet{position:relative;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(15,40,70,.12);margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:240px}
+  .sheet canvas{display:block;width:100%;height:auto}
+  .ph{display:flex;flex-direction:column;align-items:center;gap:8px;color:#8a9aa8;font-size:12px}
+  .spin{width:22px;height:22px;border:2px solid #d5e0ea;border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #loading{position:fixed;inset:0;z-index:30;background:rgba(244,247,251,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+  #loading .t{font-size:15px;font-weight:600}
+  #loading .s{font-size:12px;color:var(--sub)}
+  #err{display:none;margin:80px 18px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center}
+  #err .big{font-size:16px;font-weight:700;margin-bottom:8px}
+  #err .btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  #err a{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--brand);color:#fff;text-decoration:none;font-size:13px}
+  #err a.alt{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="javascript:void(0)" id="back" aria-label="返回">‹</a>
+  <div id="ttl">说明书</div>
+  <span id="pginfo"></span>
+  <a id="dl" href="#" aria-label="下载">⬇</a>
+</div>
+<div id="loading"><div class="spin"></div><div class="t">正在加载说明书…</div><div class="s" id="loadmsg"></div></div>
+<div id="err"></div>
+<div id="wrap"><div id="pages"></div></div>
+<script src="vendor/pdf.min.js?v=20260923-01"></script>
+<script src="vendor/pdf.worker.min.js?v=20260923-01"></script>
+<script>
+(function(){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='';
+  var P=new URLSearchParams(location.search);
+  var RAW=P.get('pdf')||'', TITLE=P.get('title')||'说明书', RET=P.get('ret')||'';
+  var SRC=P.get('local')?P.get('local'):('/api/proxy/pdf?url='+encodeURIComponent(RAW));
+  document.title=TITLE+' · 在线预览';
+  document.getElementById('ttl').textContent=TITLE;
+  document.getElementById('back').onclick=function(){
+    try{ if(history.length>1){history.back();return;} }catch(e){}
+    location.href=RET||'/';
+  };
+  var dl=document.getElementById('dl');
+  dl.href='/api/proxy/pdf?dl=1&url='+encodeURIComponent(RAW);
+
+  var loading=document.getElementById('loading'), loadmsg=document.getElementById('loadmsg');
+  var pagesEl=document.getElementById('pages'), errEl=document.getElementById('err');
+  var pdfDoc=null, sheets=[], rendered={}, active=0, queue=[], total=0, curPage=1;
+
+  function fail(msg){
+    loading.style.display='none';
+    errEl.style.display='block';
+    errEl.innerHTML='<div class="big">⚠ 这份说明书暂时无法预览</div><div>'+msg+'</div>'+
+      '<div class="btns"><a href="'+RAW.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">用浏览器打开原文件</a>'+
+      '<a class="alt" href="/?q='+encodeURIComponent(TITLE)+'">找同类说明书</a></div>';
+  }
+
+  function fetchPdf(){
+    return fetch(SRC).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      var total=parseInt(r.headers.get('content-length')||'0',10);
+      if(!r.body||!r.body.getReader) return r.arrayBuffer();
+      var reader=r.body.getReader(), chunks=[], got=0;
+      function pump(){
+        return reader.read().then(function(res){
+          if(res.done){
+            var out=new Uint8Array(got), off=0;
+            chunks.forEach(function(c){out.set(c,off);off+=c.length;});
+            return out.buffer;
+          }
+          chunks.push(res.value); got+=res.value.length;
+          if(total) loadmsg.textContent=Math.min(99,Math.round(got*100/total))+'%';
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  function makeSheets(){
+    sheets=[]; pagesEl.innerHTML='';
+    for(var i=1;i<=total;i++){
+      var s=document.createElement('div'); s.className='sheet'; s.dataset.n=i;
+      s.style.minHeight=Math.round((pagesEl.clientWidth-16)*1.35)+'px';
+      s.innerHTML='<div class="ph"><span class="spin"></span><span>第 '+i+' 页</span></div>';
+      pagesEl.appendChild(s); sheets.push(s);
+    }
+    document.getElementById('pginfo').textContent='共 '+total+' 页';
+  }
+
+  function schedule(i){
+    if(rendered[i]||queue.indexOf(i)>=0) return;
+    queue.push(i); pump();
+  }
+  function pump(){
+    while(active<2 && queue.length){
+      var i=queue.shift(); if(rendered[i]) continue;
+      active++; renderPage(i).catch(function(){}).then(function(){active--;pump();});
+    }
+  }
+
+  function renderPage(i){
+    var s=sheets[i-1]; if(!s) return Promise.resolve();
+    return pdfDoc.getPage(i).then(function(pg){
+      var base=pg.getViewport({scale:1});
+      var cssW=Math.min(pagesEl.clientWidth-16,900);
+      var dpr=Math.min(window.devicePixelRatio||1,2);
+      var vp=pg.getViewport({scale:cssW/base.width});
+      var cv=document.createElement('canvas');
+      cv.width=Math.floor(vp.width*dpr); cv.height=Math.floor(vp.height*dpr);
+      cv.style.width='100%';
+      var ctx=cv.getContext('2d');
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
+        s.innerHTML=''; s.appendChild(cv); s.style.minHeight='auto';
+        rendered[i]=1; var n=Object.keys(rendered).length;
+        document.getElementById('pginfo').textContent=''+n+'/'+total+' 页';
+      });
+    });
+  }
+
+  function clearSheet(n){
+    var s=sheets[n-1]; if(!s) return;
+    s.innerHTML='<div class="ph"><span class="spin"></span><span>第 '+n+' 页</span></div>';
+    s.style.minHeight=Math.round((pagesEl.clientWidth-16)*1.35)+'px';
+    delete rendered[n];
+  }
+
+  function observe(){
+    if(!('IntersectionObserver' in window)){
+      for(var i=1;i<=Math.min(5,total);i++) schedule(i);
+      return;
+    }
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var n=parseInt(e.target.dataset.n,10);
+        if(e.isIntersecting){ curPage=n; schedule(n); }
+        else if(rendered[n] && Math.abs(n-curPage)>6){ clearSheet(n); }
+      });
+    },{rootMargin:'700px 0px'});
+    sheets.forEach(function(s){io.observe(s);});
+  }
+
+  (async function(){
+    try{
+      if(!RAW && !P.get('local')) return fail('缺少 PDF 地址。');
+      loadmsg.textContent='连接资料库…';
+      var buf=await fetchPdf();
+      loadmsg.textContent='解析中…';
+      pdfDoc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;
+      total=pdfDoc.numPages;
+      loading.style.display='none';
+      makeSheets(); observe();
+    }catch(e){
+      fail((e&&e.message||'加载失败').slice(0,120));
+    }
+  })();
+})();
+</script>
+</body>
+</html>
