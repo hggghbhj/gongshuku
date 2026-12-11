@@ -64,6 +64,12 @@
   pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.js?v=20260923-01';
   var P=new URLSearchParams(location.search);
   var RAW=P.get('pdf')||'', TITLE=P.get('title')||'说明书', RET=P.get('ret')||'';
+  // 少数重点/慢源站手册已镜像到站内，阅读器直接走 /pdfs/，不再回源
+  var MIRROR={'42ec1668906f41d2b7125e13ae9f7c0e':'/assets/acs510.pdf'};
+  try{
+    var mk=(RAW.match(/([0-9a-f]{32})\.pdf/i)||[])[1];
+    if(mk&&MIRROR[mk]) RAW=MIRROR[mk];
+  }catch(e){}
   var isExternal=/^(https?:)?\/\//i.test(RAW);
   var PROXY='/api/proxy/pdf';
   var SRC=P.get('local')?P.get('local'):(isExternal?('/api/proxy/pdf?url='+encodeURIComponent(RAW)):RAW);
