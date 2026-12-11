@@ -207,18 +207,19 @@
     return pdfDoc.getPage(i).then(function(pg){ try{console.log('gsk-page-start',i);}catch(_){}
       var base=pg.getViewport({scale:1});
       var cssW=Math.min(pagesEl.clientWidth-16,900);
-      var dpr=Math.min(window.devicePixelRatio||1,2);
+      var dpr=total>40?1:Math.min(window.devicePixelRatio||1,2);
       var vp=pg.getViewport({scale:cssW/base.width});
+      try{console.log('gsk-render-begin',i,Math.round(vp.width),Math.round(vp.height),dpr);}catch(_){}
       var cv=document.createElement('canvas');
       cv.width=Math.floor(vp.width*dpr); cv.height=Math.floor(vp.height*dpr);
       cv.style.width='100%';
       var ctx=cv.getContext('2d');
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
+      return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){ try{console.log('gsk-render-done',i);}catch(_){}
         s.innerHTML=''; s.appendChild(cv); s.style.minHeight='auto';
         rendered[i]=1; var n=Object.keys(rendered).length;
         document.getElementById('pginfo').textContent=''+n+'/'+total+' 页';
-      });
+      }).catch(function(e){try{console.warn('gsk-render-fail',i,String(e&&e.message||e));}catch(_){}; throw e;});
     });
   }
 
