@@ -46,7 +46,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          n=$(gh run list --workflow=auto-crawl.yml --status=in_progress --limit 1 --json databaseId --jq 'length')
+          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow=auto-crawl.yml --status=in_progress --limit 1 --json databaseId --jq 'length')
           echo "running=$n" >> "$GITHUB_OUTPUT"
           echo "进行中的采集任务数：$n"
 
