@@ -321,6 +321,7 @@ async function openWith(url,mode){
     pdfDoc=await task.promise;
   }catch(e){
     const msg=String(e&&e.message||e);
+    if(/TOO_BIG/.test(msg)){nativeFallback();return;}
     // 云端代理被源站拒绝时，先用浏览器直连试一次（部分厂商允许跨域），不行再明确提示
     if(/PROXY_REJECT/.test(msg) && !triedModes.includes('rawdirect')){
       triedModes.push('rawdirect');
