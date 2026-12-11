@@ -42,6 +42,8 @@ body{background:#eef1f5;color:#17212b}
 #pginfo{color:#64748b}
 .loading{color:#64748b}
 .sheet{box-shadow:0 2px 10px rgba(15,40,70,.12)}
+.native-frame{width:100%;height:calc(100vh - 118px);border:0;background:#525659;border-radius:6px}
+.native-tip{font-size:12px;color:#607d8b;margin:0 0 8px}
 .sheet .ph{background:#f8fafc}
 .err .e-btn.alt{background:#f1f5f9;color:#0b6f83}
 .bar{box-shadow:0 -2px 10px rgba(15,40,70,.08)}
@@ -201,6 +203,18 @@ function report(ok,extra){
   try{
     fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(Object.assign({url:RAW,ok,title:TITLE,brand:P.get('brand')||''},extra||{})),keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+function nativeFallback(){
+  if(window.__native){return}
+  window.__native=1;
+  try{
+    loadingEl.style.display='none'; errEl.style.display='none';
+    pagesEl.innerHTML='<div class="native-tip">已切换浏览器原生预览（加载更快、支持缩放与翻页）</div>';
+    var f=document.createElement('iframe');
+    f.src=loadUrl(RAW); f.className='native-frame'; f.setAttribute('title',TITLE);
+    pagesEl.appendChild(f);
+    pginfo.textContent='原生预览';
   }catch(e){}
 }
 function openCompat(){
@@ -394,6 +408,7 @@ async function startLoad(){
   const firstUrl=loadUrl(RAW);
   triedModes.push('direct');openWith(firstUrl,'direct');
 }
+setTimeout(function(){try{if(!document.querySelector('#pages canvas')&&(!errEl||errEl.style.display==='none'))nativeFallback()}catch(e){}},12000);
 </script>
 <script>
 // 访问驱动的云端健康自检：服务器端按边缘节点节流为每小时一次，不阻塞预览
