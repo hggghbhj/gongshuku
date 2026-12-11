@@ -235,6 +235,9 @@ async function proxy(context, headOnly) {
     }
   } }
 
+  if (headOnly && (lastStatus === 404 || lastStatus === 410)) {
+    return new Response(null, { status: lastStatus, headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
+  }
   return new Response('预览暂不可用：' + (lastMsg || ('HTTP ' + lastStatus)), {
     status: 502,
     headers: {
