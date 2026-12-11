@@ -381,7 +381,7 @@ if(!RAW){showError('缺少 PDF 地址。','nourl');}
 else if(!isLocalPdf(RAW)&&!directOk(RAW)){/*外链已在前面提示去官网，不加载*/}
 else{
   // 手机浏览器（vivo/夸克/微信等）多数不支持内嵌 PDF，会直接跳下载；改用 canvas 渲染
-  var _mobile=/Android|iPhone|iPad|iPod|Mobile|Quark|VivoBrowser|MicroMessenger|UCBrowser|MiuiBrowser|HuaweiBrowser/i.test(navigator.userAgent);
+  var _mobile=/Android|iPhone|iPad|iPod|Mobile|Quark|VivoBrowser|MicroMessenger|UCBrowser|MiuiBrowser|HuaweiBrowser/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   if((_mobile||P.get('mobile'))&&!P.get('desktop')){
     location.replace('mreader'+location.search);
   }else{
