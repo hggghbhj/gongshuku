@@ -153,8 +153,22 @@
       el.style.display='block';
     }).catch(function(){});
   }
-  render();
-  renderRelated();
+  function boot(){
+    if(!pdf){render();return;}
+    if(meta.t&&meta.b){render();renderRelated();return;}
+    var shard=0;for(var i=0;i<pdf.length;i++)shard+=pdf.charCodeAt(i);shard=shard%32;
+    var name='data/doc-lookup-'+(shard<10?'0':'')+shard+'.json';
+    fetch(name).then(function(r){return r.ok?r.json():null;}).then(function(map){
+      var a=map&&map[pdf];
+      if(a&&a.length){
+        meta.t=meta.t||a[0]||'';meta.b=meta.b||a[1]||'';meta.ty=meta.ty||a[2]||'';
+        meta.d=meta.d||a[3]||'';meta.size=meta.size||a[4]||'';meta.l=meta.l||a[5]||'';
+        meta.v=meta.v||a[6]||'';meta.src=meta.src||a[7]||'';meta.sum=meta.sum||a[8]||'';
+      }
+      render();renderRelated();
+    }).catch(function(){render();renderRelated();});
+  }
+  boot();
 })();
 </script>
 </body>
