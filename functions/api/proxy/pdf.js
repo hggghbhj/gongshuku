@@ -73,7 +73,7 @@ async function proxy(context, headOnly) {
   // 这样 60MB+ 的手册不会在代理层被 MAX_BYTES 直接 413，PDF.js 可继续按需取块。
   if(!range && !headOnly && !isDownload) range = 'bytes=0-' + (RANGE_CHUNK - 1);
   const cache = caches.default;
-  const ckey = cacheKeyFor(url, range);
+  const ckey = cacheKeyFor(new URL(target), range);
 
   if (!headOnly) {
     try {
@@ -82,7 +82,7 @@ async function proxy(context, headOnly) {
       // 浏览器/PDF.js 允许服务端忽略 Range，第二次打开可立即开始渲染。
       let fullHit = null;
       if (!hit && range) {
-        fullHit = await cache.match(cacheKeyFor(url, ''));
+        fullHit = await cache.match(cacheKeyFor(new URL(target), ''));
         if (fullHit) {
           const fullBody = await fullHit.arrayBuffer();
           const total = fullBody.byteLength;
@@ -174,7 +174,7 @@ async function proxy(context, headOnly) {
           const buf = await resp.arrayBuffer();
           const finalResp = new Response(buf, { status: resp.status, headers: out });
           try {
-            const fullKey = cacheKeyFor(url, '');
+            const fullKey = cacheKeyFor(new URL(target), '');
             const ch = new Headers(out);
             ch.set('X-Gsk-Status', String(resp.status));
             const cr2 = resp.headers.get('content-range') || '';
