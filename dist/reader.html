@@ -206,7 +206,7 @@ function nativeFallback(){
   window.__native=1;
   try{
     loadingEl.style.display='none'; errEl.style.display='none';
-    pagesEl.innerHTML='<div class="native-tip">已切换浏览器原生预览（加载更快、支持缩放与翻页）</div>';
+    pagesEl.innerHTML='<div class="native-tip">浏览器原生预览，加载更快、支持缩放与翻页；若空白请点右上角“新窗口”</div>';
     var f=document.createElement('iframe');
     f.src=loadUrl(RAW); f.className='native-frame'; f.setAttribute('title',TITLE);
     pagesEl.appendChild(f);
