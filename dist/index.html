@@ -917,6 +917,8 @@ function searchDocs(q){
   // 同一份文件被多次入库时只保留一张卡片，避免搜索结果里出现完全重复的条目
   const _seenDoc=new Set();
   res=res.filter(function(r){const k=(r.d.pdf||'')+'|'+(r.d.t||'');if(_seenDoc.has(k))return false;_seenDoc.add(k);return true;});
+  // 明确 404/410 的死链不进入结果列表；403/WAF 仍保留提示
+  if(window.BAD_URLS)res=res.filter(function(r){return !isDeadUrl(r.d.pdf);});
   if(S.sort==='rel')res.sort((a,b)=>b.sc-a.sc||(b.d.pdf?1:0)-(a.d.pdf?1:0)||(b.d.d>a.d.d?1:-1));
   else if(S.sort==='date')res.sort((a,b)=>b.d.d<a.d.d?-1:1);
   else res.sort((a,b)=>(b.d._dl||0)-(a.d._dl||0));
@@ -961,6 +963,14 @@ const ICON={
   hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12s-3-7-10-7-10 7-10 7 3 7 10 7 10-7 10-7z"/><circle cx="12" cy="12" r="3"/></svg>'
 };
 function canPreviewUrl(u){u=String(u||'');if(!(/^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u)))return false;return !(window.BAD_URLS&&window.BAD_URLS[u]);}
+/* 只把明确 404/410/失效的链接从搜索结果里去掉；403/WAF 仍保留，避免误伤可打开的官网资料 */
+function isDeadUrl(u){
+  var v=window.BAD_URLS&&window.BAD_URLS[u];
+  if(!v)return false;
+  v=String(v);
+  if(/WAF|403|401|登录|需登录/i.test(v))return false;
+  return /404|410|失效|无法访问|not found|gone/i.test(v)||v==='health-404';
+}
 function typeColor(ty){return 'type';}
 function docHref(d){
   var p=new URLSearchParams();
@@ -991,7 +1001,10 @@ function docCard(d,terms){
   meta.push('<span>来源：'+esc(d.src)+'</span>');
   const isBad=!!(direct&&window.BAD_URLS&&window.BAD_URLS[d.pdf]);
   let acts='';
-  if(direct){
+  if(direct&&isBad){
+    acts+='<span class="btn btn-page" style="opacity:.65;cursor:default">'+ICON.page+'链接异常，已隐藏</span>';
+    acts+='<a class="btn btn-ghost" href="/?q='+encodeURIComponent(d.t||d.b||'')+'">'+ICON.tr+'找同类</a>';
+  }else if(direct){
     if(isPdf){
       const rdHref='reader?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t)+'&brand='+encodeURIComponent(d.b||'')+'&ret='+encodeURIComponent(location.href);
       acts+='<a class="btn btn-pdf" onclick="try{saveListState();sessionStorage.setItem(\'gsk_return\',location.href)}catch(e){}" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
@@ -1062,7 +1075,7 @@ function renderDocs(terms){
   const res=S.cur;
   if(!res.length){
     var hotBrands=HOT.map(function(b){return {b:b,n:DOCS.filter(function(d){return d.b===b;}).length};}).filter(function(x){return x.n;}).sort(function(a,b){return b.n-a.n;}).slice(0,10);
-    var hotDocs=DOCS.filter(function(d){return /^\/pdfs\//.test(d.pdf);}).sort(function(a,b){return (b._dl||0)-(a._dl||0);}).slice(0,4);if(!hotDocs.length)hotDocs=DOCS.filter(function(d){return canPreviewUrl(d.pdf);}).sort(function(a,b){return (b._dl||0)-(a._dl||0);}).slice(0,4);
+    var hotDocs=DOCS.filter(function(d){return /^\/pdfs\//.test(d.pdf)&&!isDeadUrl(d.pdf);}).sort(function(a,b){return (b._dl||0)-(a._dl||0);}).slice(0,4);if(!hotDocs.length)hotDocs=DOCS.filter(function(d){return canPreviewUrl(d.pdf);}).sort(function(a,b){return (b._dl||0)-(a._dl||0);}).slice(0,4);
     var corr=correctQuery(S.q);
     list.innerHTML='<div class="empty"><div class="ei">🔍</div><h4>本地资料库暂未收录该型号</h4><p>已为你准备全网直达入口，可一键在各厂家资料中心与搜索引擎继续精确查找。</p>'
       +(corr?'<div class="alt">你是不是想找 <button data-q="'+esc(corr.q)+'" onclick="altPick(this.dataset.q)">'+esc(corr.q)+'</button><span>'+corr.n+' 条</span></div>':'')
