@@ -7,7 +7,12 @@ import { ALLOWED_HOSTS } from './hosts.js';
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const UA_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
 const CACHE_MAX_BYTES = 4 * 1024 * 1024;
-const MAX_BYTES = 48 * 1024 * 1024;   // 单份文件上限，防止被当成免费大文件中转
+const CACHE_FULL_MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 48 * 1024 * 1024;
+// 单次回源 7 秒、整体 16 秒：厂家源站挂起时尽快失败并给出官网入口，
+// 避免手机端白等 1~2 分钟。
+const FETCH_TIMEOUT_MS = 7000;
+const TOTAL_BUDGET_MS = 16000;   // 单份文件上限，防止被当成免费大文件中转
 
 function hostAllowed(h){
   if(!h) return false;
@@ -52,7 +57,10 @@ async function proxy(context, headOnly) {
 
   if (!headOnly) {
     try {
-      const hit = await cache.match(ckey);
+      let hit = await cache.match(ckey);
+      // 分段请求也尝试命中之前缓存的整包，命中后返回 200 全文件；
+      // 浏览器/PDF.js 允许服务端忽略 Range，第二次打开可立即开始渲染。
+      if (!hit && range) hit = await cache.match(cacheKeyFor(url, ''));
       if (hit) {
         const h = new Headers(hit.headers);
         const storedStatus = parseInt(h.get('X-Gsk-Status') || '200', 10);
@@ -68,8 +76,7 @@ async function proxy(context, headOnly) {
 
   const attempts = [
     { ua: UA_CHROME, ref: 'https://' + host + '/' },
-    { ua: UA_SAFARI, ref: 'https://' + parent + '/' },
-    { ua: UA_CHROME, ref: null }
+    { ua: UA_SAFARI, ref: 'https://' + parent + '/' }
   ];
 
   // 部分厂商源站用了私有 CA（如火山引擎 ALB 自签证书），边缘 TLS 校验会报 526，
@@ -79,7 +86,12 @@ async function proxy(context, headOnly) {
 
   let lastStatus = 0;
   let lastMsg = '';
-  for (const tgt of targets) for (const a of attempts) {
+  const startedAt = Date.now();
+  let hardStop = false;
+  for (const tgt of targets) { for (const a of attempts) {
+    if (hardStop) break;
+    const remain = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    if (remain < 800) { hardStop = true; break; }
     const tgtHost = new URL(tgt).hostname;
     const headers = {
       'User-Agent': a.ua,
@@ -89,7 +101,8 @@ async function proxy(context, headOnly) {
     if (a.ref) headers['Referer'] = (tgt.startsWith('http://') ? 'http://' : 'https://') + tgtHost + '/';
     if (range) headers['Range'] = range;
     try {
-      const resp = await fetch(tgt, { method: headOnly ? 'HEAD' : 'GET', headers, redirect: 'follow', signal: (typeof AbortSignal!=='undefined' && AbortSignal.timeout) ? AbortSignal.timeout(25000) : undefined });
+      const timeoutMs = Math.max(1200, Math.min(FETCH_TIMEOUT_MS, remain));
+      const resp = await fetch(tgt, { method: headOnly ? 'HEAD' : 'GET', headers, redirect: 'follow', signal: (typeof AbortSignal!=='undefined' && AbortSignal.timeout) ? AbortSignal.timeout(timeoutMs) : undefined });
       if (resp.status === 200 || resp.status === 206 || resp.status === 304) {
         const out = new Headers();
         out.set('Content-Type', resp.headers.get('content-type') || 'application/pdf');
@@ -102,7 +115,7 @@ async function proxy(context, headOnly) {
         // 部分源站支持 Range 但不回 Accept-Ranges，pdf.js 会因此退化成整包下载
         else if (resp.status === 206 || (range && cr)) out.set('Accept-Ranges', 'bytes');
         out.set('X-Content-Type-Options', 'nosniff');
-        out.set('Cache-Control', 'public, max-age=3600');
+        out.set('Cache-Control', 'public, max-age=86400');
         if (url.searchParams.get('dl') === '1') {
           let fn = 'manual.pdf';
           try { fn = decodeURIComponent(new URL(tgt).pathname.split('/').pop() || '') || fn; } catch (e) {}
@@ -114,6 +127,23 @@ async function proxy(context, headOnly) {
 
         const len = cl ? parseInt(cl, 10) : 0;
         if(len > MAX_BYTES){ return new Response('文件过大，请到官网下载', { status: 413, headers: {'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'} }); }
+        // 小文件整包缓存；部分源站忽略 Range 返回 200，也按整包缓存，
+        // 让同一份说明书第二次打开直接命中边缘缓存。
+        if (len > 0 && len <= CACHE_FULL_MAX_BYTES && (resp.status === 200 || (!range && resp.status !== 206))) {
+          const buf = await resp.arrayBuffer();
+          const finalResp = new Response(buf, { status: resp.status, headers: out });
+          try {
+            const fullKey = cacheKeyFor(url, '');
+            const ch = new Headers(out);
+            ch.set('X-Gsk-Status', String(resp.status));
+            const cr2 = resp.headers.get('content-range') || '';
+            if (cr2) ch.set('X-Gsk-Content-Range', cr2);
+            const cacheResp = new Response(buf, { status: 200, headers: ch });
+            if (context.waitUntil) context.waitUntil(cache.put(fullKey, cacheResp).catch(function () {}));
+            else await cache.put(fullKey, cacheResp).catch(function () {});
+          } catch (e) {}
+          return finalResp;
+        }
         if (range && resp.status === 206 && len > 0 && len <= CACHE_MAX_BYTES) {
           // Cloudflare Cache API 不接受 206，这里把分块存成 200 并附带原始状态信息，
           // 命中时再还原成 206，客户端看到的仍是标准分段响应。
@@ -133,10 +163,11 @@ async function proxy(context, headOnly) {
       }
       lastStatus = resp.status;
       lastMsg = 'upstream ' + resp.status;
+      if (resp.status === 404 || resp.status === 410) { hardStop = true; break; }
     } catch (e) {
       lastMsg = e && e.message ? e.message : 'fetch failed';
     }
-  }
+  } }
 
   return new Response('预览暂不可用：' + (lastMsg || ('HTTP ' + lastStatus)), {
     status: 502,
