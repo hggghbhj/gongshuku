@@ -90,10 +90,7 @@
             downloadBlock(tailStart, tailEnd).catch(function(){});
           }
           // 前向并行预取
-          // 小文件一次多预热几块，几十页的手册能明显缩短首屏等待；
-          // 超大文件维持 1 块，避免把慢源站压垮。
-          const prefetchBlocks = total <= 16 * 1024 * 1024 ? 6 : INIT_PREFETCH;
-          aheadEnd = Math.min(RANGE_CHUNK * (1 + prefetchBlocks), tailStart > RANGE_CHUNK ? tailStart : total);
+          aheadEnd = Math.min(RANGE_CHUNK * (1 + INIT_PREFETCH), tailStart > RANGE_CHUNK ? tailStart : total);
           prefetchRange(RANGE_CHUNK, aheadEnd);
 
           // PDF.js 真正请求某块时：确保已下载，然后把数据投递（仅投递它请求的范围）
