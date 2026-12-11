@@ -249,7 +249,7 @@
     var waited=0;
     var timer=setInterval(function(){ waited++; loadmsg.textContent='连接资料库… 已等待 '+waited+' 秒'; },1000);
     var absSrc;
-    try{ absSrc=new URL(SRC,location.href).href; }catch(e){ absSrc=SRC; }
+    try{ absSrc=new URL(RAW,location.href).href; }catch(e){ absSrc=RAW; }
     var sameOrigin=false;
     try{ sameOrigin=new URL(absSrc).origin===location.origin; }catch(e){}
     var fullUrl=sameOrigin?SRC:(PROXY+'?url='+encodeURIComponent(absSrc)+'&dl=1&full=1&_='+Date.now());
