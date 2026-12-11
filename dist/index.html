@@ -158,7 +158,16 @@ input{font-family:inherit}
 .doc.direct{border-left:3px solid var(--green);padding-left:17px}
 .doc.direct::before{background:linear-gradient(180deg,var(--green),#00b87c);opacity:.6}
 .doc.main{background:linear-gradient(180deg,rgba(22,30,46,.95),rgba(26,35,50,.9))}
-.doc-l{min-width:0}
+.doc-l{min-width:0;display:flex;gap:12px;align-items:flex-start}
+.doc-cover{position:relative;flex:0 0 58px;width:58px;height:76px;border-radius:7px;overflow:hidden;
+  background:linear-gradient(155deg,hsl(var(--ch,205) 55% 30%),hsl(var(--ch,205) 45% 16%));
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.doc-cover .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.82);
+  font-size:15px;font-weight:900;letter-spacing:.5px;text-align:center;padding:4px;line-height:1.2}
+.doc-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;background:#fff}
+.doc-cover i{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:8px;font-weight:800;
+  color:#fff;background:rgba(0,0,0,.62);padding:1px 4px;border-radius:4px;letter-spacing:.5px}
+.doc-info{min-width:0;flex:1}
 .doc-title{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.4;margin-bottom:8px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .doc-title em{font-style:normal;background:linear-gradient(transparent 60%,rgba(255,140,66,.3) 60%);color:var(--orange);padding:0 1px}
 .doc-title a{color:inherit;text-decoration:none}
@@ -443,6 +452,8 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   /* 文档卡片 */
   .doc{grid-template-columns:1fr;padding:14px 16px;gap:10px}
   .doc.direct{border-left:3px solid var(--green);padding-left:13px}
+  .doc-l{gap:9px}
+  .doc-cover{flex-basis:48px;width:48px;height:64px}
   .doc-title{font-size:14.5px;margin-bottom:6px}
   .doc-sum{max-width:none;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .doc-meta{gap:8px 14px;margin-top:8px}
@@ -977,6 +988,12 @@ function docHref(d){
   p.set('pdf',d.pdf||'');p.set('t',d.t||'');p.set('b',d.b||'');p.set('ty',d.ty||'');p.set('d',d.d||'');p.set('size',d.size||'');p.set('l',d.l||'');p.set('v',d.v||'');p.set('src',d.src||'');p.set('pages',d.pages||'');p.set('sum',(d.sum||'').slice(0,300));
   return 'doc?'+p.toString();
 }
+function hueOf(s){var h=0;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360;}
+function coverOf(d){
+  if(d.cover)return d.cover;
+  var m=/^\/pdfs\/(.+)\.pdf$/i.exec(String(d.pdf||''));
+  return m?('/covers/'+m[1]+'.jpg'):'';
+}
 function docCard(d,terms){
   const direct=!!d.pdf;
   const fm=(direct&&d.pdf)?((d.pdf.toLowerCase().split('?')[0].match(/\.([a-z0-9]+)$/)||[])[1]||''):'';
@@ -1021,11 +1038,15 @@ function docCard(d,terms){
   }else{
     acts+='<span class="btn btn-page" style="opacity:.55;cursor:default">'+ICON.page+'暂未找到免费直链</span>';
   }
+  var cv=coverOf(d);
+  var cover='<div class="doc-cover" style="--ch:'+hueOf(d.b||d.t)+'"><span class="ph">'+esc((d.b||'资料').slice(0,2))+'</span>'
+    +(cv?'<img loading="lazy" decoding="async" src="'+esc(cv)+'" alt="" onerror="this.remove()">':'')
+    +'<i>'+(isPdf?'PDF':(fm?fm.toUpperCase():'资料'))+'</i></div>';
   return '<div class="doc '+(isPdf?'direct':'')+(isBad?' is-bad':'')+'">'
-    +'<div class="doc-l"><div class="doc-title"><a href="'+esc(docHref(d))+'">'+hl(d.t,terms)+'</a></div>'
+    +'<div class="doc-l">'+cover+'<div class="doc-info"><div class="doc-title"><a href="'+esc(docHref(d))+'">'+hl(d.t,terms)+'</a></div>'
     +'<div class="doc-tags">'+tags.join('')+'</div>'
     +(d.sum?'<div class="doc-sum">'+(function(){var sm=canPreviewUrl(d.pdf)?d.sum:String(d.sum).replace('支持在线预览与下载','可前往官网下载页面获取').replace('支持在线预览','可前往官网获取');return hl(sm,terms||[]);})()+'</div>':'')
-    +'<div class="doc-meta">'+meta.join('')+'</div></div>'
+    +'<div class="doc-meta">'+meta.join('')+'</div></div></div>'
     +'<div class="doc-r">'+acts+'</div>'
     +(isBad?'<div class="badge-direct" style="background:#7f1d1d;color:#fff">⚠ 链接可能失效</div>':direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>')
     +'</div>';
