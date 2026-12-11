@@ -257,12 +257,15 @@
       loadmsg.textContent='连接资料库…';
       // 8MB 以内直接整包：一次请求往往比十几个 Range 请求快得多。
       // 大文件仍走分段，避免首屏必须等完整文件。
+      var isGongkong=/gongkong\.com/i.test(absSrc);
       var len=0;
-      try{
-        var hr=await fetch(fullUrl,{method:'HEAD',cache:'no-store'});
-        if(hr.ok) len=parseInt(hr.headers.get('content-length')||'0',10)||0;
-      }catch(e){}
-      if(len>0 && len<=8*1024*1024){
+      if(!isGongkong){
+        try{
+          var hr=await fetch(fullUrl,{method:'HEAD',cache:'no-store'});
+          if(hr.ok) len=parseInt(hr.headers.get('content-length')||'0',10)||0;
+        }catch(e){}
+      }
+      if(!isGongkong && len>0 && len<=8*1024*1024){
         loadmsg.textContent='正在加载整份说明书…';
         var fr=await fetch(fullUrl,{cache:'no-store'});
         if(!fr.ok) throw new Error('HTTP '+fr.status);

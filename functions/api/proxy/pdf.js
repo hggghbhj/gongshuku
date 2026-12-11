@@ -76,6 +76,24 @@ async function proxy(context, headOnly) {
   const cache = caches.default;
   const ckey = cacheKeyFor(new URL(target), range);
 
+  if (!headOnly && forceFull) {
+    // 整包请求只接受完整的 200 缓存，绝不把旧的分块 206 当整包返回
+    try {
+      const fullKey = cacheKeyFor(new URL(target), '');
+      const hit = await cache.match(fullKey);
+      if (hit) {
+        const status = parseInt(hit.headers.get('X-Gsk-Status') || '200', 10);
+        const cr = hit.headers.get('X-Gsk-Content-Range') || '';
+        const body = await hit.arrayBuffer();
+        if (status === 200 && !cr && body.byteLength > 0) {
+          const h = new Headers(hit.headers);
+          h.delete('X-Gsk-Status'); h.delete('X-Gsk-Content-Range');
+          h.set('X-Gsk-Cache', 'HIT');
+          return new Response(body, { status: 200, headers: h });
+        }
+      }
+    } catch (e) {}
+  }
   if (!headOnly && !forceFull) {
     try {
       let hit = await cache.match(ckey);
