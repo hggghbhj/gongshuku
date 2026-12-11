@@ -52,6 +52,10 @@ jobs:
         run: python crawl/compress_large.py
         continue-on-error: true
 
+      - name: 生成站内PDF封面
+        run: python crawl/gen_covers.py
+        continue-on-error: true
+
       - name: 确保stats.json存在
         run: python crawl/ensure_stats.py
 
@@ -137,7 +141,7 @@ jobs:
           if [ -f dist/data/stats.json ]; then
             git add dist/data/stats.json
           fi
-          git add crawl/*_manifest.json crawl/cloud_crawl_state.json crawl/link_health.json dist/data dist/index.html dist/sitemap.xml dist/sitemap-docs.xml dist/robots.txt 2>/dev/null || true
+          git add crawl/*_manifest.json crawl/cloud_crawl_state.json crawl/link_health.json dist/data dist/covers dist/index.html dist/sitemap.xml dist/sitemap-docs.xml dist/robots.txt 2>/dev/null || true
           git status --porcelain | head -20
           git commit -m "chore(auto): 更新采集清单" || echo "无清单变更"
           git pull --rebase --autostash origin main || true
