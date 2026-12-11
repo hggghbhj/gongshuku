@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#132531">
+<meta name="theme-color" content="#f4f7fb">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
 // 版本自动检测：发现新版本自动刷新
-var PAGE_VERSION='20261210-1501';
+var PAGE_VERSION='20261211-1105';
 try{
   if(localStorage.getItem('gs_ver')!==PAGE_VERSION){
     localStorage.setItem('gs_ver',PAGE_VERSION);
@@ -17,14 +17,13 @@ try{
     localStorage.setItem('gs_ver_inited','1');
   }
 }catch(e){}
-// 强制清除旧Service Worker和缓存，确保加载最新版本
+// 清理历史 Service Worker 与离线缓存：旧外壳会把旧页面缓存下来，导致进来仍是旧主题
 if('serviceWorker' in navigator){
   navigator.serviceWorker.getRegistrations().then(function(regs){
     regs.forEach(function(r){r.unregister();});
   });
-  if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}
-  navigator.serviceWorker.register('sw.js?v=20260928-1640').catch(function(){});
 }
+if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -42,20 +41,18 @@ if('serviceWorker' in navigator){
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
 :root{
-  --bg:#0a0e17; --bg2:#111827; --bg3:#1a2332; --card:rgba(22,30,46,.85); --card-solid:#161e2e;
-  --ink:#e8edf5; --ink2:#a8b5c8; --mut:#8494ab; --line:rgba(100,140,200,.15); --line2:rgba(100,140,200,.25);
-  --navy:#0f172a; --navy2:#1e293b; --orange:#ff8c42; --orange2:#ff6b1a; --green:#00e5a0; --greenbg:rgba(0,229,160,.1);
-  --blue:#38bdf8; --bluebg:rgba(56,189,248,.1); --amber:#fbbf24; --amberbg:rgba(251,191,36,.1); --red:#ff6b6b; --redbg:rgba(255,107,107,.1);
-  --cyan:#22d3ee; --purple:#a78bfa; --pink:#f472b6;
-  --glow-orange:0 0 20px rgba(255,140,66,.4); --glow-cyan:0 0 20px rgba(34,211,238,.3); --glow-green:0 0 20px rgba(0,229,160,.3);
+  --bg:#f6f8fb; --bg2:#ffffff; --bg3:#ffffff; --card:#ffffff; --card-solid:#ffffff;
+  --ink:#17212b; --ink2:#3d4d61; --mut:#6f7f93; --line:rgba(20,50,80,.10); --line2:rgba(20,50,80,.18);
+  --navy:#eef3f8; --navy2:#e3ebf3; --orange:#f0761a; --orange2:#e2620d; --green:#059669; --greenbg:rgba(5,150,105,.10);
+  --blue:#0b6fc0; --bluebg:rgba(11,111,192,.09); --amber:#a85b00; --amberbg:rgba(168,91,0,.10); --red:#c53030; --redbg:rgba(197,48,48,.08);
+  --cyan:#0b6f83; --purple:#5b45c9; --pink:#b0246a;
+  --glow-orange:none; --glow-cyan:none; --glow-green:none;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace; --sans:"Noto Sans SC",-apple-system,"Microsoft YaHei",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%,rgba(56,189,248,.08),transparent),
-    radial-gradient(ellipse 60% 40% at 80% 100%,rgba(255,140,66,.05),transparent);
+  background-image:radial-gradient(ellipse 70% 45% at 50% -10%,rgba(11,111,192,.07),transparent 70%);
   background-attachment:fixed;min-height:100vh}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
@@ -222,9 +219,9 @@ input{font-family:inherit}
 .crawl-status .detail-link{color:var(--cyan);cursor:pointer;text-decoration:none;margin-left:6px;font-weight:600;
   padding:3px 10px;border-radius:6px;background:rgba(34,211,238,.1);transition:.15s}
 .crawl-status .detail-link:hover{background:rgba(34,211,238,.2)}
-.crawl-detail{display:none;margin:-10px 0 20px;background:rgba(15,23,42,.9);border:1px solid var(--line2);
+.crawl-detail{display:none;margin:-10px 0 20px;background:#fff;border:1px solid var(--line2);
   border-radius:12px;padding:16px 18px;font-size:12px;font-family:var(--mono);max-height:360px;overflow-y:auto;
-  backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+  box-shadow:0 6px 20px rgba(15,35,60,.08)}
 .crawl-detail.show{display:block;animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .crawl-detail .cd-summary{margin-bottom:12px;font-weight:700;font-size:13px;color:var(--ink)}
@@ -232,11 +229,11 @@ input{font-family:inherit}
 .crawl-detail .cd-fail{color:var(--red)}
 .crawl-detail .cd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}
 .crawl-detail .cd-item{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;transition:.12s}
-.crawl-detail .cd-item:hover{background:rgba(255,255,255,.04)}
+.crawl-detail .cd-item:hover{background:#f2f7fd}
 .crawl-detail .cd-item .s{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .crawl-detail .cd-item .s.ok{background:var(--green);box-shadow:0 0 8px rgba(0,229,160,.5)}
 .crawl-detail .cd-item .s.fail{background:var(--red);box-shadow:0 0 8px rgba(255,107,107,.5)}
-.crawl-detail .cd-item .reason{color:#ff9999;font-size:11px;margin-left:4px;opacity:.85}
+.crawl-detail .cd-item .reason{color:#c0392b;font-size:11px;margin-left:4px;opacity:.85}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
 .sec-h{display:flex;align-items:center;gap:12px;margin:32px 2px 16px}
 .sec-h .bar{width:4px;height:20px;background:linear-gradient(180deg,var(--cyan),var(--blue));border-radius:2px;box-shadow:0 0 10px rgba(34,211,238,.4)}
@@ -576,7 +573,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
     <div class="sec-h"><div class="bar"></div><h3>按设备类型</h3><span>覆盖工控全品类</span></div>
     <div class="catgrid" id="catGrid"></div>
 
-    <div class="sec-h"><div class="bar"></div><h3>最新入库</h3><span>最新版本优先 · 云端实时更新</span></div>
+    <div class="sec-h"><div class="bar"></div><h3>最新入库</h3><span>按入库时间排序 · 云端实时更新</span></div>
     <div class="live-connect">
       <span class="lc-dot"></span>
       <span class="lc-label">实时更新</span>
@@ -1178,11 +1175,10 @@ function renderHome(){
     if(!d.pdf)return false;
     var fm=(d.pdf.toLowerCase().split('?')[0].match(/\.([a-z0-9]+)$/)||[])[1]||'';
     if(['zip','rar','7z','gz'].indexOf(fm)>=0)return false;
-    if(!canPreviewUrl(d.pdf))return false;
     return true;
-  }).filter(function(d){var k=(d.t||'')+'|'+(d.b||'');if(_seenL[k])return false;_seenL[k]=1;return true;}).sort(function(a,b){
-    var ca=(a.ct||a.d||'').replace(/-/g,'/');
-    var cb=(b.ct||b.d||'').replace(/-/g,'/');
+  }).filter(function(d){var k=d.pdf||((d.t||'')+'|'+(d.b||''));if(_seenL[k])return false;_seenL[k]=1;return true;}).sort(function(a,b){
+    var ca=(a.at||a.ct||a.d||'').replace(/-/g,'/');
+    var cb=(b.at||b.ct||b.d||'').replace(/-/g,'/');
     if(ca<cb)return 1;
     if(ca>cb)return -1;
     if(a.b<b.b)return -1;
@@ -1192,7 +1188,7 @@ function renderHome(){
   document.getElementById('latestDocs').innerHTML=latest.map(function(d,i){
     var card=docCard(d,[]);
     // 24小时内采集的文档都显示NEW标签
-    var ct=(d.ct||d.d||'').replace(/-/g,'/');
+    var ct=(d.at||d.ct||d.d||'').replace(/-/g,'/');
     var ctTime=new Date(ct).getTime();
     if(ctTime && now-ctTime<86400000){
       card=card.replace(/(<div class="doc[^>]*>)/,'$1<div class="new-badge">NEW</div>');

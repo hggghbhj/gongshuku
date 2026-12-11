@@ -573,6 +573,26 @@ def _pack(records, parts=4):
         chunks.append([])
     return chunks
 
+# 入库时间：与上一版分片比对，新出现的 URL 标记 at（首页“最新入库”按它排序）
+try:
+    import glob as _glob, datetime as _dt
+    _prev=set()
+    for _fp in _glob.glob(os.path.join("..","dist","data","docs-3*.js"))+_glob.glob("docs-3*.js"):
+        try:
+            _t=open(_fp,encoding="utf-8").read();_i=_t.find("[");_j=_t.rfind("]")
+            if _i<0: continue
+            for _d in _json.loads(_t[_i:_j+1]):
+                if _d.get("pdf"): _prev.add(_d["pdf"])
+        except Exception: pass
+    _today=_dt.datetime.now().strftime("%Y-%m-%d")
+    _newcnt=0
+    for _r in uniq:
+        if _r.get("pdf") and _r["pdf"] not in _prev:
+            _r["at"]=_today; _newcnt+=1
+    print("标记入库时间: %d 条为 %s" % (_newcnt,_today))
+except Exception as _e:
+    print("标记入库时间失败:",_e)
+
 SUFFIXES = ["a","b","c","d"]
 chunks = _pack(uniq, len(SUFFIXES))
 total_size = 0
@@ -605,8 +625,15 @@ try:
     _sp = "../dist/data/stats.json"
     if os.path.exists(_sp):
         _st = json.load(open(_sp, encoding="utf-8"))
+        _legacy = 0
+        for _lf in ("docs-1.js","docs-2.js"):
+            try:
+                _lt=open(os.path.join("..","dist","data",_lf),encoding="utf-8").read()
+                _li=_lt.find("[");_lj=_lt.rfind("]")
+                if _li>=0: _legacy += len(_json.loads(_lt[_li:_lj+1]))
+            except Exception: pass
         _st["total"] = len(uniq)
-        _st["total_all"] = len(uniq)
+        _st["total_all"] = len(uniq) + _legacy
         json.dump(_st, open(_sp, "w", encoding="utf-8"), ensure_ascii=False)
         print("stats.total 已回写为实际入库数:", len(uniq))
 except Exception as _e:
