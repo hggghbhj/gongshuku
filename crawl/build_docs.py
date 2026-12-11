@@ -573,6 +573,18 @@ def _pack(records, parts=4):
         chunks.append([])
     return chunks
 
+# 补充记录：采集器失败但已确认入库的记录，保证重建不回退
+try:
+    _ex=json.load(open("extra_records.json",encoding="utf-8"))
+    _have=set(_r.get("pdf") for _r in uniq)
+    _add=0
+    for _r in _ex:
+        if _r.get("pdf") and _r["pdf"] not in _have:
+            uniq.append(_r);_have.add(_r["pdf"]);_add+=1
+    print("补充记录: %d 条" % _add)
+except Exception as _e:
+    pass
+
 # 入库时间：与上一版分片比对，新出现的 URL 标记 at（首页“最新入库”按它排序）
 try:
     import glob as _glob, datetime as _dt
