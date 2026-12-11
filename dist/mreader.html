@@ -267,6 +267,7 @@
         var fr=await fetch(fullUrl,{cache:'force-cache'});
         if(!fr.ok) throw new Error('HTTP '+fr.status);
         var ab=await fr.arrayBuffer();
+        try{console.log('gsk-full',len,fr.status,ab.byteLength,String.fromCharCode.apply(null,new Uint8Array(ab.slice(0,5))));}catch(e){}
         clearInterval(timer);
         return await pdfjsLib.getDocument({data:new Uint8Array(ab),isEvalSupported:false}).promise;
       }
