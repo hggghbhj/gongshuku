@@ -32,4 +32,39 @@ for b, n in brands:
                % (BASE, urllib.parse.quote(b), "0.8" if n >= 200 else "0.6"))
 out.append('</urlset>')
 open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(out))
-print("sitemap: %d 个品牌, 共 %d 条文档" % (len(brands), len(docs)))
+
+# 文档级 sitemap：每个 PDF 一个可访问详情页，帮助搜索引擎发现长尾型号。
+# 只输出有标题和 pdf 的唯一文件，避免把同一 PDF 的重复记录重复提交。
+from xml.sax.saxutils import escape as _xml_escape
+bad = set()
+try:
+    _b = json.load(open(os.path.join(DIST, "data", "bad_links.json"), encoding="utf-8"))
+    if isinstance(_b, list):
+        bad = {x.get("url") or x.get("pdf") for x in _b if isinstance(x, dict)}
+    elif isinstance(_b, dict):
+        bad = set(_b.keys())
+except Exception as e:
+    print("读取 bad_links 失败:", e)
+
+doc_urls = []
+seen_pdf = set()
+for d in docs:
+    pdf = str(d.get("pdf") or "").strip()
+    title = str(d.get("t") or "").strip()
+    if not pdf or not title or pdf in seen_pdf or pdf in bad:
+        continue
+    seen_pdf.add(pdf)
+    q = urllib.parse.urlencode({"pdf": pdf, "t": title, "b": d.get("b") or "", "ty": d.get("ty") or ""})
+    loc = BASE + "/doc?" + q
+    lastmod = str(d.get("d") or "").strip()
+    item = " <url><loc>%s</loc>" % _xml_escape(loc)
+    if lastmod:
+        item += "<lastmod>%s</lastmod>" % _xml_escape(lastmod)
+    item += "<changefreq>monthly</changefreq><priority>0.7</priority></url>"
+    doc_urls.append(item)
+
+with open(os.path.join(DIST, "sitemap-docs.xml"), "w", encoding="utf-8") as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    f.write("\n".join(doc_urls))
+    f.write("\n</urlset>\n")
+print("sitemap: %d 个品牌, 共 %d 条文档; 文档 sitemap %d 条" % (len(brands), len(docs), len(doc_urls)))

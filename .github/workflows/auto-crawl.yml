@@ -64,6 +64,9 @@ jobs:
           echo "分片: $(ls dist/data/docs-3*.js | wc -l) 个"
           echo "总条目数: $(grep -ho '"pdf"' dist/data/docs-3*.js | wc -l)"
 
+      - name: 去重合并重复 PDF 记录
+        run: python crawl/dedupe_docs.py --apply
+
       - name: 更新PDF代理白名单（新品牌自动放行）
         run: python crawl/gen_hosts.py
 

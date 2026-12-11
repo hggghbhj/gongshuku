@@ -474,6 +474,26 @@ try:
 except Exception as e:
     print("读取旧数据分片失败:",e)
 
+# 旧分片 docs-1/docs-2 中的 PDF 文件也纳入去重范围，避免重建 docs-3 时又把重复项加回来。
+# 只对「.pdf 文件 URL」生效；/download 这类下载页可能对应多个型号，不能合并。
+legacy_seen=set()
+try:
+    import re as _lre
+    for _lf in ("../dist/data/docs-1.js","../dist/data/docs-2.js"):
+        if not os.path.exists(_lf):
+            continue
+        _lt=open(_lf,encoding="utf-8").read()
+        _li=_lt.find("["); _lj=_lt.rfind("]")
+        if _li<0 or _lj<=_li:
+            continue
+        for _lr in json.loads(_lt[_li:_lj+1]):
+            _lu=_lr.get("pdf") or ""
+            if _lu.startswith("http") and _lre.search(r"\.pdf(?:$|[?#])",_lu,re.I):
+                legacy_seen.add(_lu)
+    print("旧分片PDF去重集合:",len(legacy_seen))
+except Exception as _e:
+    print("读取旧分片PDF集合失败:",_e)
+
 now_str=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime())
 seen=set();uniq=[]
 for r in out:
@@ -485,7 +505,7 @@ for r in out:
     # 过滤无有效外链的记录（空URL会导致无法预览）
     if not k.startswith("http"):
         continue
-    if k in seen:continue
+    if k in seen or k in legacy_seen:continue
     seen.add(k)
     # 采集时间策略：已有文档继承原ct，新增文档用rec函数设置的品牌接入日期
     if k in old_ct:
