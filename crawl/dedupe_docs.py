@@ -134,9 +134,11 @@ def main():
 
     total_before = len(all_recs)
     total_after = sum(len(v) for v in out_by_file.values())
+    auto_after = sum(len(out_by_file[n]) for n in NEW)
+    brands_after = len({str(r.get("b") or "").strip() for r in sum(out_by_file.values(), []) if str(r.get("b") or "").strip()})
     print("分片原始条数:", origin)
     print("重复PDF组: %d，可移除记录: %d" % (dup_groups, removed))
-    print("总数: %d -> %d" % (total_before, total_after))
+    print("总数: %d -> %d（其中自动采集库 -> %d）" % (total_before, total_after, auto_after))
 
     if not args.apply:
         print("dry-run：未写回。加 --apply 执行。")
@@ -169,11 +171,14 @@ def main():
     st_path = os.path.join(DATA, "stats.json")
     if os.path.exists(st_path):
         st = json.load(open(st_path, encoding="utf-8"))
-        st["total"] = total_after
+        # stats.total 是“自动采集库”条数（docs-3a..d），不是全站总数；
+        # stats.total_all 才是全站总数。不要把两者写成同一个值。
+        st["total"] = auto_after
         st["total_all"] = total_after
+        st["brand_count"] = brands_after
         st["dedupe_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
         json.dump(st, open(st_path, "w", encoding="utf-8"), ensure_ascii=False)
-        print("stats.total ->", total_after)
+        print("stats.total（自动采集库）->", auto_after)
 
 if __name__ == "__main__":
     main()
