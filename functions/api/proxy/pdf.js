@@ -80,7 +80,28 @@ async function proxy(context, headOnly) {
       let hit = await cache.match(ckey);
       // 分段请求也尝试命中之前缓存的整包，命中后返回 200 全文件；
       // 浏览器/PDF.js 允许服务端忽略 Range，第二次打开可立即开始渲染。
-      if (!hit && range) hit = await cache.match(cacheKeyFor(url, ''));
+      let fullHit = null;
+      if (!hit && range) {
+        fullHit = await cache.match(cacheKeyFor(url, ''));
+        if (fullHit) {
+          const fullBody = await fullHit.arrayBuffer();
+          const total = fullBody.byteLength;
+          const m = /^bytes=(\d+)-(\d*)$/i.exec(range);
+          if (m) {
+            const start = parseInt(m[1], 10);
+            let end = m[2] ? parseInt(m[2], 10) : total - 1;
+            if (end >= total) end = total - 1;
+            if (start <= end && start < total) {
+              const h = new Headers(fullHit.headers);
+              h.delete('X-Gsk-Status'); h.delete('X-Gsk-Content-Range');
+              h.set('X-Gsk-Cache', 'HIT');
+              h.set('Content-Range', 'bytes ' + start + '-' + end + '/' + total);
+              h.set('Content-Length', String(end - start + 1));
+              return new Response(fullBody.slice(start, end + 1), { status: 206, headers: h });
+            }
+          }
+        }
+      }
       if (hit) {
         const h = new Headers(hit.headers);
         const storedStatus = parseInt(h.get('X-Gsk-Status') || '200', 10);
