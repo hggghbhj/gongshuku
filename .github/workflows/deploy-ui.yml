@@ -1,0 +1,49 @@
+name: 工书库快速部署
+
+# 只做静态站点部署，不采集、不改数据；用于页面/阅读器修复后几分钟内上线。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-manual-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 生成轻量部署目录
+        run: python3 crawl/prepare_deploy.py --out .deploy-dist
+
+      - name: 部署到 Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx -y wrangler@4.136.0 pages deploy .deploy-dist --project-name=gongshuku --branch=main --commit-dirty=true
+
+      - name: 验证线上页面
+        run: |
+          sleep 8
+          for u in \
+            "https://gongshuku.pages.dev/" \
+            "https://gongshuku.pages.dev/data/stats.json" \
+            "https://gongshuku.pages.dev/doc?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
+            "https://gongshuku.pages.dev/mreader?pdf=%2Fpdfs%2F8658f04d94b2.pdf"; do
+            code=$(curl -L -s -o /dev/null -w '%{http_code}' --max-time 30 "$u")
+            echo "$code $u"
+            [ "$code" = "200" ] || exit 1
+          done
+          curl -fsS --max-time 20 "https://gongshuku.pages.dev/" | grep -q "收录说明书" && echo "首页数据正常"
