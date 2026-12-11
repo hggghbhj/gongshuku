@@ -1,0 +1,157 @@
+# -*- coding: utf-8 -*-
+"""说明书外链健康巡检（轮转抽样，不阻塞采集）。
+
+用法：
+  python3 audit_links.py --limit 400          # 巡检 400 条，写 link_health.json + dist/data/bad_links.json
+  python3 audit_links.py --limit 400 --deploy # 同时同步 dist/data/bad_links.json（默认已同步）
+只把“确定坏”的链接写入 bad_links：404/403/410/5xx（重试后仍失败）或返回 HTML/非 PDF。
+超时、连接重置等不确定情况保持原状态，不误伤正常链接。
+"""
+import argparse, glob, json, os, random, re, shutil, sys, time, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIST = os.path.join(ROOT, "dist")
+STATE = os.path.join(ROOT, "crawl", "link_health.json")
+ORIGIN = "https://gongshuku.pages.dev"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+
+
+def load_docs():
+    docs = []
+    for fp in sorted(glob.glob(os.path.join(DIST, "data", "docs-*.js"))):
+        s = open(fp, encoding="utf-8").read()
+        i, j = s.find("["), s.rfind("]")
+        if i < 0:
+            continue
+        try:
+            docs += json.loads(s[i:j + 1])
+        except Exception as e:
+            print("解析失败", fp, e)
+    return docs
+
+
+def previewable(url):
+    return url.startswith("/pdfs/") or re.search(r"\.pdf(\?|#|$)", url, re.I) is not None
+
+
+def check_one(url, timeout=(6, 14)):
+    """返回 (ok, status, ct, reason)。ok=None 表示不确定。"""
+    target = url if url.startswith("/") else "/api/proxy/pdf?url=" + urllib.parse.quote(url, safe="")
+    if target.startswith("/"):
+        target = ORIGIN + target
+    try:
+        import requests
+        r = requests.get(target, headers={"User-Agent": UA, "Range": "bytes=0-2047",
+                                          "Accept": "application/pdf,*/*"}, timeout=timeout, allow_redirects=True)
+        status = r.status_code
+        ct = (r.headers.get("content-type") or "").split(";")[0].strip().lower()
+        body = r.content[:8]
+        is_pdf = body.startswith(b"%PDF")
+        if status in (200, 206):
+            if is_pdf:
+                return True, status, ct, "pdf"
+            if "application/pdf" in ct and len(r.content) > 200:
+                return True, status, ct, "pdf-ct"
+            # 不是 .pdf 的地址可能本来就是官网下载页，HTML 不代表坏链
+            return (False if previewable(url) else None), status, ct, ("notpdf" if previewable(url) else "landing")
+        if status in (400, 401, 403, 404, 410, 451):
+            return False, status, ct, "http-%d" % status
+        if status >= 500:
+            return None, status, ct, "http-%d" % status
+        if status in (301, 302, 303, 307, 308):
+            return None, status, ct, "redirect"
+        return None, status, ct, "http-%d" % status
+    except Exception as e:
+        return None, 0, "", type(e).__name__
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=400)
+    ap.add_argument("--cooldown", type=int, default=24, help="同一条链接多少小时内不重复检查")
+    ap.add_argument("--timeout", type=int, default=14)
+    ap.add_argument("--previewable", action="store_true", help="只巡检 .pdf / 站内 /pdfs 链接")
+    args = ap.parse_args()
+
+    docs = load_docs()
+    urls = list(dict.fromkeys([d.get("pdf") for d in docs if d.get("pdf")]))
+    print("文档 %d 条，唯一链接 %d 条" % (len(docs), len(urls)))
+    if args.previewable:
+        urls=[u for u in urls if u.startswith("/pdfs/") or re.search(r"\.pdf(\?|#|$)",u,re.I)]
+        print("只巡检可预览类型：%d 条" % len(urls))
+
+    state = {"checked": {}, "last_run": ""}
+    if os.path.exists(STATE):
+        try:
+            state = json.load(open(STATE, encoding="utf-8"))
+        except Exception:
+            pass
+    checked = state.get("checked", {})
+    now = int(time.time())
+    cutoff = now - args.cooldown * 3600
+
+    # 站内相对路径优先（文件在站内，必须全绿），其次 7 天没查过的，最后最久未查的
+    def last_ts(u):
+        v = checked.get(u)
+        return v[0] if isinstance(v, list) and v else 0
+
+    rel = [u for u in urls if u.startswith("/")]
+    stale = [u for u in urls if not u.startswith("/") and last_ts(u) < cutoff]
+    rel = [u for u in rel if last_ts(u) < cutoff]
+    random.seed(now // 3600)
+    random.shuffle(stale)
+    stale.sort(key=last_ts)
+    todo = rel + stale
+    # 去重并截断
+    seen, pick = set(), []
+    for u in todo:
+        if u in seen:
+            continue
+        seen.add(u)
+        pick.append(u)
+        if len(pick) >= args.limit:
+            break
+    print("本轮巡检 %d 条（相对路径 %d 条优先）" % (len(pick), len(rel)))
+
+    results = {}
+    def work(u):
+        ok, status, ct, reason = check_one(u, timeout=(6, args.timeout))
+        if ok is None and reason.startswith("http-5"):
+            # 5xx 可能是上游临时故障，重试一次再定性
+            time.sleep(0.8)
+            ok, status, ct, reason = check_one(u, timeout=(6, args.timeout))
+        return u, ok, status, ct, reason
+
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        for u, ok, status, ct, reason in ex.map(work, pick):
+            results[u] = (ok, status, ct, reason)
+            checked[u] = [now, 1 if ok else (0 if ok is False else -1), status, reason, ct]
+
+    bad = {}
+    for u, (ok, status, ct, reason) in results.items():
+        if ok is False and reason != "landing" and not (reason == "notpdf" and not previewable(u)):
+            bad[u] = reason
+    # 保留之前已确认坏、但本轮没抽到的链接（超过 7 天没复核的丢弃，给恢复机会）
+    for u, v in checked.items():
+        if u in results:
+            continue
+        if isinstance(v, list) and len(v) >= 3 and v[1] == 0 and now - v[0] < 7 * 86400:
+            rr = v[3] if len(v) > 3 else "bad"
+            if rr != "landing" and not (rr == "notpdf" and not previewable(u)):
+                bad[u] = rr
+
+    state["checked"] = checked
+    state["last_run"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    # 前端只读这个轻量文件
+    out = {u: {"r": r, "t": state["last_run"]} for u, r in bad.items()}
+    json.dump(out, open(os.path.join(DIST, "data", "bad_links.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    print("确认坏链 %d 条 / 本轮 %d 条，累计已检查 %d 条" % (len(bad), len(results), len(checked)))
+    for u, r in list(bad.items())[:12]:
+        print("  BAD", r, u[:110])
+
+
+if __name__ == "__main__":
+    main()

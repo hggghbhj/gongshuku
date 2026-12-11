@@ -853,6 +853,9 @@ function searchDocs(q){
   if(S.pdfOnly)res=res.filter(r=>canPreviewUrl(r.d.pdf));
   if(S.latestOnly)res=res.filter(r=>r.d.latest);
   if(S.favOnly)res=res.filter(r=>FAVS.has(r.d.pdf));
+  // 同一份文件被多次入库时只保留一张卡片，避免搜索结果里出现完全重复的条目
+  const _seenDoc=new Set();
+  res=res.filter(function(r){const k=(r.d.pdf||'')+'|'+(r.d.t||'');if(_seenDoc.has(k))return false;_seenDoc.add(k);return true;});
   if(S.sort==='rel')res.sort((a,b)=>b.sc-a.sc||(b.d.pdf?1:0)-(a.d.pdf?1:0)||(b.d.d>a.d.d?1:-1));
   else if(S.sort==='date')res.sort((a,b)=>b.d.d<a.d.d?-1:1);
   else res.sort((a,b)=>(b.d._dl||0)-(a.d._dl||0));
@@ -896,7 +899,7 @@ const ICON={
   size:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>',
   hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12s-3-7-10-7-10 7-10 7 3 7 10 7 10-7 10-7z"/><circle cx="12" cy="12" r="3"/></svg>'
 };
-function canPreviewUrl(u){u=String(u||'');return /^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u);}
+function canPreviewUrl(u){u=String(u||'');if(!(/^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u)))return false;return !(window.BAD_URLS&&window.BAD_URLS[u]);}
 function typeColor(ty){return 'type';}
 function docCard(d,terms){
   const direct=!!d.pdf;
@@ -920,24 +923,24 @@ function docCard(d,terms){
   if(d.size)meta.push('<span>'+ICON.size+esc((String(d.size).replace(/\D/g,'').length>=5&&!canPreviewUrl(d.pdf))?'官网页面':d.size)+'</span>');
   if(d._dl)meta.push('<span>'+ICON.hit+d._dl+'</span>');
   meta.push('<span>来源：'+esc(d.src)+'</span>');
+  const isBad=!!(direct&&window.BAD_URLS&&window.BAD_URLS[d.pdf]);
   let acts='';
   if(direct){
     if(isPdf){
       const rdHref='reader?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t)+'&brand='+encodeURIComponent(d.b||'')+'&ret='+encodeURIComponent(location.href);
-      const bad=window.BAD_URLS&&window.BAD_URLS[d.pdf];
       acts+='<a class="btn btn-pdf" onclick="try{saveListState();sessionStorage.setItem(\'gsk_return\',location.href)}catch(e){}" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
-      if(bad)acts+='<div class="badflag" style="flex:1 1 100%;color:#b91c1c;font-size:12px;margin-top:2px">⚠ 自动检测该链接可能异常，已优先排到后面（点开仍会尝试备用通道）</div>';
+      if(isBad)acts+='<div class="badflag" style="flex:1 1 100%;color:#b91c1c;font-size:12px;margin-top:2px">⚠ 自动检测该链接可能异常，已优先排到后面（点开仍会尝试备用通道）</div>';
       const dlHref=/^https?:/i.test(d.pdf)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(d.pdf)):d.pdf;
       acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(dlHref)+'">'+ICON.dl+'下载</a>';
 
     }else{
       const lab=isArc?'下载压缩包':(isDoc?'下载文档':'前往官网下载');
       acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+lab+((isArc||isDoc)&&fm?' · '+fm.toUpperCase():'')+'</a>';
+      if(isBad)acts+='<div class="badflag" style="flex:1 1 100%;color:#b91c1c;font-size:12px;margin-top:2px">⚠ 官网链接可能已失效或需登录，可点“找同类说明书”</div>';
     }
   }else{
     acts+='<span class="btn btn-page" style="opacity:.55;cursor:default">'+ICON.page+'暂未找到免费直链</span>';
   }
-  const isBad=direct&&window.BAD_URLS&&window.BAD_URLS[d.pdf];
   return '<div class="doc '+(isPdf?'direct':'')+(isBad?' is-bad':'')+'">'
     +'<div class="doc-l"><div class="doc-title">'+hl(d.t,terms)+'</div>'
     +'<div class="doc-tags">'+tags.join('')+'</div>'
@@ -2279,17 +2282,36 @@ async function healthSync(){
   if(location.protocol!=='http:'&&location.protocol!=='https:')return;
   const origin=location.origin;
   const fireCheck=()=>{try{fetch(origin+'/api/check?cb='+Date.now(),{cache:'no-store'}).catch(function(){});}catch(e){}};
+  const mergeBad=(map)=>{
+    if(!map||typeof map!=='object')return 0;
+    let n=0;
+    Object.keys(map).forEach(function(u){
+      const v=map[u];
+      const reason=(v&&typeof v==='object')?(v.r||''):String(v||'');
+      if(u&&reason){ if(!window.BAD_URLS[u])n++; window.BAD_URLS[u]=reason; }
+    });
+    return n;
+  };
   const loadMap=async()=>{
     try{
       const r=await fetch(origin+'/api/healthmap?cb='+Date.now(),{cache:'no-store'});
       if(!r.ok)return;const j=await r.json();if(!j||!j.bad)return;
-      window.BAD_URLS=j.bad||{};
-      if(typeof S!=='undefined'&&S.q&&typeof rerender==='function')rerender();
+      const n=mergeBad(j.bad);
+      if(n&&typeof rerender==='function')rerender();
     }catch(e){}
   };
-  fireCheck();loadMap();
+  const loadBad=async()=>{
+    try{
+      const r=await fetch(origin+'/data/bad_links.json?cb='+Date.now(),{cache:'no-store'});
+      if(!r.ok)return;const j=await r.json();
+      const n=mergeBad(j);
+      if(n&&typeof rerender==='function')rerender();
+    }catch(e){}
+  };
+  fireCheck();loadMap();loadBad();
   setInterval(fireCheck,60000);
   setInterval(loadMap,240000);
+  setInterval(loadBad,300000);
 }
 
 /* ---------- 工具函数 ---------- */
