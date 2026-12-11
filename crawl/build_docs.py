@@ -95,8 +95,12 @@ BRANDS={
  "panasonic":{"b":"松下电器","page":"https://device.panasonic.cn/ac/c/dl_center/manual/","ty_default":"用户手册"},
 }
 def clean_title(t,b):
-    t=re.sub(r'\.pdf$','',t or '',flags=re.I).strip()
+    raw=(t or '').strip()
+    t=re.sub(r'\.pdf$','',raw,flags=re.I).strip()
     t=re.sub(r'\s+',' ',t)
+    # 标题被站点吞掉（只剩 - _ . 或纯文件编号）时，用可读的兜底标题，避免出现“-”这类垃圾条目
+    if not t or re.fullmatch(r'[-_.\s]+',t) or re.fullmatch(r'[0-9A-Fa-f\-]{6,}',t):
+        return (b+' 产品资料')
     return t
 def models(t):
     # 提取常见型号 token
@@ -526,7 +530,7 @@ if os.path.exists(_mf):
             if _re.search(r"\.(rar|zip)$", _u, _re.I) and _u in _map:
                 for _m in _map[_u]:
                     _nr = dict(_r)
-                    _nr["pdf"] = _m["out"]
+                    _nr["pdf"] = str(_m["out"]).replace("/data/pdf/","/pdfs/")
                     _nr["t"] = (_m.get("title") or _r.get("t") or "")[:80]
                     _nr["src"] = (_r.get("src") or "").split("（")[0] + "（站内解包）"
                     if _nr["pdf"] in _seen:

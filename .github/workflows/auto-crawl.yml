@@ -64,6 +64,9 @@ jobs:
           echo "分片: $(ls dist/data/docs-3*.js | wc -l) 个"
           echo "总条目数: $(grep -ho '"pdf"' dist/data/docs-3*.js | wc -l)"
 
+      - name: 生成 sitemap（按品牌）
+        run: python crawl/gen_sitemap.py
+
       - name: 刷新数据分片版本号（避免浏览器缓存旧数据）
         run: |
           python - <<'PY'
