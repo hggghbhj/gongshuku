@@ -86,7 +86,7 @@ body{background:#eef1f5;color:#17212b}
       setTimeout(function(){
         try{
           var mm=location.search.match(/[?&]ret=([^&]+)/);
-          if(mm){var rr=decodeURIComponent(mm[1]);if(rr.charAt(0)==='/'){location.href=rr;return;}}
+          if(mm){var rr=decodeURIComponent(mm[1]);if(rr.charAt(0)==='/'&&rr.charAt(1)!=='/'){location.href=rr;return;}}
         }catch(e){}
         location.href='/';
       },800);

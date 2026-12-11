@@ -28,7 +28,8 @@ jobs:
           from datetime import datetime, timezone, timedelta
           url = "https://gongshuku.pages.dev/data/stats.json?ts=" + str(int(datetime.now().timestamp()))
           try:
-              st = json.load(urllib.request.urlopen(url, timeout=20))
+              req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36","Accept":"application/json"})
+              st = json.load(urllib.request.urlopen(req, timeout=20))
               last = datetime.strptime(st["last_run"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(timedelta(hours=8)))
               age = (datetime.now(timezone.utc) - last).total_seconds() / 3600
           except Exception as e:

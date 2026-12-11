@@ -53,7 +53,9 @@
   document.getElementById('ttl').textContent=TITLE;
   document.getElementById('back').onclick=function(){
     try{ if(history.length>1){history.back();return;} }catch(e){}
-    location.href=RET||'/';
+    // 只允许回到同源页面，避免 ret 参数被做成 javascript:/外站跳转
+    try{ var u=new URL(RET||'/',location.origin); location.href=(u.origin===location.origin?u.href:'/'); }
+    catch(e){ location.href='/'; }
   };
   var dl=document.getElementById('dl');
   dl.href=isExternal?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(RAW)):RAW;

@@ -72,6 +72,9 @@ jobs:
 
       - name: 坏链轮转巡检（每轮 300 条，优先 PDF）
         run: python crawl/audit_links.py --limit 300 --previewable --timeout 12
+
+      - name: 官网下载页抽查（80 条，只判 404/410，HTML 下载页不算坏链）
+        run: python crawl/audit_links.py --limit 80 --timeout 12
         continue-on-error: true
 
       - name: 刷新数据分片版本号（避免浏览器缓存旧数据）
@@ -101,7 +104,8 @@ jobs:
           import time
           for i in range(20):
               try:
-                  r=urllib.request.urlopen('https://gongshuku.pages.dev/data/stats.json?cb=%d'%int(time.time()),timeout=20)
+                  req=urllib.request.Request('https://gongshuku.pages.dev/data/stats.json?cb=%d'%int(time.time()),headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36','Accept':'application/json'})
+                  r=urllib.request.urlopen(req,timeout=20)
                   got=json.load(r).get('last_run')
                   print('线上 last_run =',got,'| 本次 =',want)
                   if got==want:

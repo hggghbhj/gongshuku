@@ -55,7 +55,7 @@ def check_one(url, timeout=(6, 14)):
                 return True, status, ct, "pdf-ct"
             # 不是 .pdf 的地址可能本来就是官网下载页，HTML 不代表坏链
             return (False if previewable(url) else None), status, ct, ("notpdf" if previewable(url) else "landing")
-        if status in (400, 401, 403, 404, 410, 451):
+        if status in (400, 404, 410, 451):
             return False, status, ct, "http-%d" % status
         if status >= 500:
             return None, status, ct, "http-%d" % status

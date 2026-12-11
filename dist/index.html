@@ -327,6 +327,11 @@ input{font-family:inherit}
 .live-connect .lc-stream-inner span .b{color:var(--cyan);font-weight:600}
 .live-connect .lc-stream-inner span .t{color:var(--mut)}
 
+/* 本次采集新增提示 */
+.new-strip{margin:10px 0 4px;padding:9px 12px;border:1px solid #d7e6f5;border-radius:10px;background:#f4f9ff;color:#33506b;font-size:12.5px;line-height:1.6}
+.new-strip b{color:#0b5cad}
+.new-strip .dot{color:#9db4ca;margin:0 6px}
+
 /* 最新入库NEW角标 */
 .doc .new-badge{position:absolute;top:12px;left:16px;background:linear-gradient(135deg,var(--orange),var(--red));
   color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:1px;
@@ -582,7 +587,8 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       <div class="doclist" id="recentDocs"></div>
     </div>
 
-    <div class="sec-h"><div class="bar"></div><h3>最新入库</h3><span>按入库时间排序 · 云端实时更新</span></div>
+    <div class="sec-h"><div class="bar"></div><h3>最新入库</h3><span>按文档日期排序 · 云端实时更新</span></div>
+    <div class="new-strip" id="newStrip" style="display:none"></div>
     <div class="live-connect">
       <span class="lc-dot"></span>
       <span class="lc-label">实时更新</span>
@@ -1193,6 +1199,19 @@ function catMatch(d){
 }
 
 /* ===== 首页 ===== */
+function renderNewStrip(d){
+  var el=document.getElementById('newStrip'); if(!el)return;
+  var nb=d&&d.new_by_brand; if(!nb||typeof nb!=='object'){el.style.display='none';return;}
+  var parts=[];
+  Object.keys(nb).sort(function(a,b){return (nb[b]||0)-(nb[a]||0);}).forEach(function(k){
+    var n=+nb[k]||0; if(!n)return;
+    var br=BRANDS.find(function(x){return (x.en&&norm(x.en)===norm(k))||(x.n&&norm(x.n)===norm(k))||(x.py&&norm(x.py)===norm(k));});
+    parts.push((br?br.n:k.toUpperCase())+' '+n);
+  });
+  if(!parts.length){el.style.display='none';return;}
+  el.innerHTML='本次采集新增 <b>'+(d.last_new||0)+'</b> 份：'+parts.join('<span class="dot">·</span>')+'<span style="color:#7891a8">（文档日期可能早于入库时间）</span>';
+  el.style.display='block';
+}
 function renderHome(){
   if(typeof renderHistory==='function')renderHistory();
   document.getElementById('h-doc').textContent=DOCS.length;
@@ -1240,6 +1259,7 @@ function renderHome(){
   // 加载采集统计
   fetch('data/stats.json?v='+Date.now()).then(function(r){return r.json();}).then(function(d){
     var el=document.getElementById('h-new'); if(el)el.textContent=d.last_new||0;
+    try{renderNewStrip(d);}catch(e){console.error('newStrip error',e);}
     var cs=document.getElementById('crawlStatus');
     if(cs){
       var failCount=0,okCount=0,failList=[];
