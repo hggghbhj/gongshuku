@@ -38,6 +38,10 @@
   Cache-Control: no-cache
 /viewer.html
   Cache-Control: no-cache
+/mreader
+  Cache-Control: no-cache, no-store, must-revalidate
+/mreader.html
+  Cache-Control: no-cache, no-store, must-revalidate
 /sw.js
   Cache-Control: no-cache
 
