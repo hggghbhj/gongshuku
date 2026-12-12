@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T06:01:00+00:00",
+  "updated_at": "2026-12-12T06:12:08+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -191,6 +191,20 @@
       "title": "丹佛斯 VLT® Motion Control Tool MCT 10 OG（Operating guide）",
       "brand": "丹佛斯",
       "uploaded_at": "2026-12-12T05:57:48+00:00"
+    },
+    "https://siglent.oss-cn-shenzhen.aliyuncs.com/English_content/Document/Siglent%20time-domain%20products%20catalog%202026-07.pdf": {
+      "key": "38e2c79102222c5f4f6b5ca265e3587d371c0a11500c67a4eb73d9b97057852b.pdf",
+      "bytes": 67178693,
+      "title": "Siglent time-domain products catalog 2026-07",
+      "brand": "鼎阳科技",
+      "uploaded_at": "2026-12-12T06:12:08+00:00"
+    },
+    "https://siglent.oss-cn-shenzhen.aliyuncs.com/document/Siglent%20Time%20domain%20Catalog-CN-2026-11.pdf": {
+      "key": "641536bf3327f6882373cda428e7dbe20d8569840c0a594bd8ddd62efa3dc093.pdf",
+      "bytes": 53246694,
+      "title": "Siglent Time domain Catalog-CN-2026-11",
+      "brand": "鼎阳科技",
+      "uploaded_at": "2026-12-12T06:12:08+00:00"
     }
   },
   "failed": {
@@ -209,10 +223,6 @@
     "https://files.invt.com.cn/upload/download/20221109/44091424-5715-4856-b6b4-4605c3d56151.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221109/44091424-5715-4856-b6b4-4605c3d56151.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
       "at": "2026-12-12T05:45:30+00:00"
-    },
-    "https://siglent.oss-cn-shenzhen.aliyuncs.com/English_content/Document/Siglent%20time-domain%20products%20catalog%202026-07.pdf": {
-      "error": "HTTP 403",
-      "at": "2026-12-12T05:45:40+00:00"
     },
     "https://files.invt.com.cn/upload/download/20260624/GD880系列逆变单元硬件手册_V1.3.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20260624/GD880%E7%B3%BB%E5%88%97%E9%80%86%E5%8F%98%E5%8D%95%E5%85%83%E7%A1%AC%E4%BB%B6%E6%89%8B%E5%86%8C_V1.3.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
@@ -237,10 +247,6 @@
     "https://files.invt.com.cn/upload/download/20221108/9a567d89-aef5-44dd-a900-e74361f42c37.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221108/9a567d89-aef5-44dd-a900-e74361f42c37.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
       "at": "2026-12-12T05:51:24+00:00"
-    },
-    "https://siglent.oss-cn-shenzhen.aliyuncs.com/document/Siglent%20Time%20domain%20Catalog-CN-2026-11.pdf": {
-      "error": "HTTP 403",
-      "at": "2026-12-12T05:55:48+00:00"
     },
     "https://www.hollysys.com/Public/Uploads/uploadfile/files/BrochureHOLLiASMACSDCS2026.05.13.pdf": {
       "error": "HTTP 404",
