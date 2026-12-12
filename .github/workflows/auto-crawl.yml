@@ -117,6 +117,15 @@ jobs:
           print('data version ->',v)
           PY
 
+      - name: 同步主分支最新健康报告与后台安全文件
+        run: |
+          git fetch origin main --depth=1 || true
+          git show origin/main:dist/data/health_report.json > dist/data/health_report.json || true
+          git show origin/main:dist/_headers > dist/_headers || true
+          git show origin/main:dist/admin.html > dist/admin.html || true
+          git show origin/main:functions/_middleware.js > functions/_middleware.js || true
+          echo "已同步主分支健康报告/后台文件"
+
       - name: 部署到Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
