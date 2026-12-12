@@ -30,6 +30,13 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as r:
                   return json.load(r)
 
+
+          try:
+              data = get("/accounts/%s/d1/database" % account)
+              print("D1_DATABASES", json.dumps([{"uuid": d.get("uuid"), "name": d.get("name")} for d in data.get("result", [])], ensure_ascii=False))
+          except Exception as e:
+              print("D1_ERR", repr(e))
+
           try:
               data = get("/accounts/%s/pages/projects" % account)
               print("PROJECTS", [p.get("name") for p in data.get("result", [])])
