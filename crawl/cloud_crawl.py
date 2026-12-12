@@ -3,7 +3,8 @@
 顺序跑各品牌采集器（manifest 驱动增量，只下载新发现的说明书）-> build_docs 生成 docs-3.js。
 运行前后对比 manifest 记录数统计本次新增，写入 dist/data/stats.json 供网站前端展示。
 """
-import subprocess,os,time,sys,json,glob
+import subprocess,os,time,sys,json,glob,signal,threading
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from datetime import datetime,timezone,timedelta
 HERE=os.path.dirname(os.path.abspath(__file__));os.chdir(HERE)
 # 北京时间（UTC+8）
@@ -83,7 +84,8 @@ STEPS=[
  ("无锡科思",["python3","crawler_cocis.py"]),
  ("ABB电机",["python3","crawler_abb_motor.py"]),
  # 自动发现：轮转尝试 auto_brands.json 里的新品牌官网，成功即入库
- ("自动发现品牌",["python3","crawler_auto_brand.py","--limit","6","--budget","360"]),
+ # limit 控制在 4 个/轮，单品牌 55 秒、整步 300 秒内收口，避免再因 480 秒超时被冷却。
+ ("自动发现品牌",["python3","crawler_auto_brand.py","--limit","4","--budget","300","--per-brand","55"]),
  # 开放式发现：Bing filetype:pdf 按品类滚雪球，自动识别新品牌/新文档
  ("搜索发现",["python3","crawler_web_pdf.py","--queries","2","--limit","15"]),
  # 通用采集：自动扫描 BRAND_SITES 中所有品牌官网，发现新说明书
@@ -106,132 +108,270 @@ def count_manifests():
         counts["powtran"]=len(d) if isinstance(d,list) else 0
     except Exception:pass
     return counts
+
+# 发现类步骤放在品牌采集之后单独跑；品牌采集则并行，避免 70 多个源站串行拖到 70 分钟。
+DISCOVERY_NAMES={"自动发现品牌","搜索发现","通用采集","Playwright采集"}
+DEFAULT_TIMEOUT=180
+STEP_TIMEOUTS={
+    "西门子":300,"汇川":300,"施耐德":300,"台达电子":300,
+    "固纬电子":240,"德力西变频器":240,"金升阳":240,"鸣志":240,
+    "海为":240,"汇辰":240,
+    "自动发现品牌":420,"搜索发现":240,"通用采集":300,"Playwright采集":360,
+    "金田链接":180,
+}
+def _run_cmd(cmd, timeout):
+    """跑子进程，超时连整个进程组一起杀掉。
+
+    只 kill 直接子进程时，Playwright/Chromium 或爬虫内部的线程池可能残留，
+    runner 上会继续占网络和 CPU，下一轮看起来像“卡住”。
+    """
+    p = subprocess.Popen(
+        cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, start_new_session=True,
+    )
+    try:
+        out, err = p.communicate(timeout=timeout)
+        return p.returncode, out, err
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+        except Exception:
+            try:
+                p.kill()
+            except Exception:
+                pass
+        out, err = p.communicate()
+        raise subprocess.TimeoutExpired(cmd, timeout, output=out, stderr=err)
+
+
+def _save_json(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def _execute_step(name, cmd, timeout, summary, fail_counts, last_fail, lock):
+    """执行一个采集步骤并记录状态；返回 (name, status, seconds)。"""
+    t0 = time.time()
+    out = err = ""
+    try:
+        rc, out, err = _run_cmd(cmd, timeout)
+        if rc == 0:
+            with lock:
+                fail_counts[name] = 0
+                last_fail.pop(name, None)
+                summary[name] = "ok"
+            status = "ok"
+        else:
+            with lock:
+                fc = fail_counts.get(name, 0) + 1
+                fail_counts[name] = fc
+                last_fail[name] = time.time()
+                status = "retrying(%d/3)" % fc if fc < 3 else "fail(rc=%d)" % rc
+                summary[name] = status
+    except subprocess.TimeoutExpired as e:
+        out, err = e.output or "", e.stderr or ""
+        with lock:
+            fc = fail_counts.get(name, 0) + 1
+            fail_counts[name] = fc
+            last_fail[name] = time.time()
+            status = "retrying(%d/3)" % fc if fc < 3 else "timeout"
+            summary[name] = status
+    except Exception as e:
+        with lock:
+            fc = fail_counts.get(name, 0) + 1
+            fail_counts[name] = fc
+            last_fail[name] = time.time()
+            status = "retrying(%d/3)" % fc if fc < 3 else "error:%s" % e
+            summary[name] = status
+        err = str(e)
+    elapsed = time.time() - t0
+    tail = (out or "").strip().splitlines()[-2:]
+    with lock:
+        print("【%s】%s %.0fs" % (name, "成功" if status == "ok" else "失败", elapsed), flush=True)
+        for line in tail:
+            print("   ", line, flush=True)
+        if status != "ok" and err:
+            print("   stderr:", (err or "")[-300:], flush=True)
+    return name, status, elapsed
+
+
+def _run_brand_steps(steps, workers, deadline, summary, fail_counts, last_fail, lock):
+    """并行跑品牌采集；最多 workers 个同时跑，到预算后不再提交新任务。"""
+    pending = list(steps)
+    running = {}
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        def submit_more():
+            while pending and len(running) < workers and time.time() < deadline:
+                name, cmd = pending.pop(0)
+                timeout = STEP_TIMEOUTS.get(name, DEFAULT_TIMEOUT)
+                fut = ex.submit(_execute_step, name, cmd, timeout,
+                                summary, fail_counts, last_fail, lock)
+                running[fut] = name
+
+        submit_more()
+        while running:
+            done, _ = wait(list(running), return_when=FIRST_COMPLETED)
+            for fut in done:
+                running.pop(fut, None)
+                try:
+                    fut.result()
+                except Exception as e:
+                    print("步骤线程异常:", e, flush=True)
+            submit_more()
+    # 预算耗尽后未提交的步骤明确标记，避免误以为跑过
+    for name, _ in pending:
+        with lock:
+            summary[name] = "skip(global budget)"
+            print("【%s】跳过：已达本轮时间预算" % name, flush=True)
+
+
+def _run_discovery_steps(steps, deadline, summary, fail_counts, last_fail, lock):
+    for name, cmd in steps:
+        if time.time() > deadline:
+            with lock:
+                summary[name] = "skip(global budget)"
+                print("【%s】跳过：已达本轮时间预算" % name, flush=True)
+            continue
+        timeout = STEP_TIMEOUTS.get(name, DEFAULT_TIMEOUT)
+        remaining = max(5, int(deadline - time.time()))
+        _execute_step(name, cmd, min(timeout, remaining),
+                      summary, fail_counts, last_fail, lock)
+
+
 def main():
-    only=sys.argv[1:]
-    before=count_manifests()
-    summary={}
-    # 读取历史失败计数（避免瞬时故障被误判为一直异常）
-    fail_counts={}
-    last_fail={}
+    only = sys.argv[1:]
+    before = count_manifests()
+    summary = {}
+    fail_counts = {}
+    last_fail = {}
     try:
         if os.path.exists("cloud_crawl_state.json"):
-            old=json.load(open("cloud_crawl_state.json",encoding="utf-8"))
-            fail_counts=old.get("fail_counts",{})
-            last_fail=old.get("last_fail",{})
-    except Exception:pass
-    # 连续失败 >=3 次的步骤进入 6 小时冷却，避免每次全量都白等 4 分钟：
+            old = json.load(open("cloud_crawl_state.json", encoding="utf-8"))
+            fail_counts = old.get("fail_counts", {})
+            last_fail = old.get("last_fail", {})
+    except Exception:
+        pass
+
+    # 连续失败 >=3 次的步骤进入 6 小时冷却，避免每次全量都白等超时。
     # 旧状态没有 last_fail 时，视为刚失败过，本轮先跳过，6 小时后再试一次。
-    now=time.time()
-    for n,c in fail_counts.items():
-        if c>=3 and n not in last_fail:
-            last_fail[n]=now
-    t_start=time.time()
-    BUDGET=6600  # 全局预算110分钟，保证后面构建/部署/校验一定能跑完
-    steps=STEPS
-    # smoke 只跑三个稳定品牌，专门验证“采集→构建→部署→线上校验”整条链路；
-    # 不跑发现类/巡检类长任务，避免测试一次要等近两小时。
-    if os.environ.get("GSK_SMOKE")=="1":
-        wanted={"顾美","精创","信捷"}
-        steps=[x for x in STEPS if x[0] in wanted]
-        BUDGET=600
-    # 默认步骤最多等 4 分钟；只有已知的大站/Playwright才给 8 分钟。
-    # 之前统一 480 秒，几个挂起的源站会白烧掉 30~60 分钟。
-    SLOW_STEPS={"西门子","汇川","施耐德","台达电子","固纬电子","Playwright采集","通用采集","德力西变频器","金升阳","鸣志","自动发现品牌"}
-# 西门子分类页有 400+ 候选文档，需逐条探测下载；240 秒会稳定超时，历史上已累计 250 次失败。
+    now = time.time()
+    for n, c in fail_counts.items():
+        if c >= 3 and n not in last_fail:
+            last_fail[n] = now
+
+    t_start = time.time()
+    smoke = os.environ.get("GSK_SMOKE") == "1"
+    if smoke:
+        wanted = {"顾美", "精创", "信捷"}
+        selected = [x for x in STEPS if x[0] in wanted]
+        total_budget = 600
+        brand_budget = 600
+        discovery_budget = 0
+        workers = 3
+    else:
+        selected = [x for x in STEPS if (not only or x[0] in only)]
+        total_budget = int(os.environ.get("GSK_TOTAL_BUDGET", "3300"))
+        brand_budget = int(os.environ.get("GSK_BRAND_BUDGET", "2100"))
+        discovery_budget = max(0, total_budget - brand_budget)
+        try:
+            workers = max(1, int(os.environ.get("GSK_CRAWL_WORKERS", "4")))
+        except Exception:
+            workers = 4
+
+    brand_steps = [x for x in selected if x[0] not in DISCOVERY_NAMES]
+    discovery_steps = [x for x in selected if x[0] in DISCOVERY_NAMES]
+    lock = threading.Lock()
+
+    # 先剔除冷却中的步骤，避免占用并行槽位
+    runnable = []
+    for name, cmd in brand_steps:
+        if not smoke and fail_counts.get(name, 0) >= 3 and now - last_fail.get(name, 0) < 6 * 3600:
+            with lock:
+                summary[name] = "skip(cooldown)"
+            print("【%s】跳过：连续失败 %d 次，冷却中" % (name, fail_counts[name]), flush=True)
+            continue
+        runnable.append((name, cmd))
+
+    print("并行采集 %d 个品牌（workers=%d, 预算 %ds），发现类步骤 %d 个" % (
+        len(runnable), workers, brand_budget, len(discovery_steps)), flush=True)
+    _run_brand_steps(runnable, workers, t_start + brand_budget,
+                     summary, fail_counts, last_fail, lock)
+
+    # 发现类步骤串行，保证 Bing/Playwright 不互相抢资源；预算单独保留。
+    runnable_disc = []
+    for name, cmd in discovery_steps:
+        if not smoke and fail_counts.get(name, 0) >= 3 and now - last_fail.get(name, 0) < 6 * 3600:
+            with lock:
+                summary[name] = "skip(cooldown)"
+            print("【%s】跳过：连续失败 %d 次，冷却中" % (name, fail_counts[name]), flush=True)
+            continue
+        runnable_disc.append((name, cmd))
+    if runnable_disc:
+        _run_discovery_steps(runnable_disc, t_start + brand_budget + discovery_budget,
+                             summary, fail_counts, last_fail, lock)
+
+    print("=" * 50, flush=True)
+    print("生成 docs-3.js ...", flush=True)
     try:
-        for name,cmd in steps:
-            if only and name not in only:continue
-            # 连续失败的步骤冷却 6 小时，避免每轮都耗满超时；smoke 不受影响。
-            if os.environ.get("GSK_SMOKE")!="1" and fail_counts.get(name,0)>=3 and now-last_fail.get(name,0)<6*3600:
-                summary[name]="skip(cooldown)"
-                print("【%s】跳过：连续失败 %d 次，冷却中"%(name,fail_counts[name]))
-                continue
-            if time.time()-t_start>BUDGET:
-                summary[name]="skip(global budget)"
-                print("【%s】跳过：已达全局时间预算"%name)
-                continue
-            t0=time.time()
-            step_timeout=480 if name in SLOW_STEPS else 240
-            try:
-                r=subprocess.run(cmd,capture_output=True,text=True,timeout=step_timeout)
-                ok=r.returncode==0
-                if ok:
-                    fail_counts[name]=0
-                    last_fail.pop(name,None)
-                    summary[name]="ok"
-                else:
-                    fail_counts[name]=fail_counts.get(name,0)+1
-                    last_fail[name]=time.time()
-                    # 连续失败<3次标记为retrying，>=3次才标记为fail
-                    if fail_counts[name]<3:
-                        summary[name]="retrying(%d/3)"%fail_counts[name]
-                    else:
-                        summary[name]="fail(rc=%d)"%r.returncode
-                tail=(r.stdout or "").strip().splitlines()[-2:]
-                print("【%s】%s %.0fs"%(name,"成功" if ok else "失败",time.time()-t0))
-                for l in tail:print("   ",l)
-                if not ok:print("   stderr:",(r.stderr or "")[-300:])
-            except subprocess.TimeoutExpired:
-                fail_counts[name]=fail_counts.get(name,0)+1
-                last_fail[name]=time.time()
-                if fail_counts[name]<3:
-                    summary[name]="retrying(%d/3)"%fail_counts[name]
-                else:
-                    summary[name]="timeout"
-                print("【%s】超时（下次重试）"%name)
-            except Exception as e:
-                fail_counts[name]=fail_counts.get(name,0)+1
-                last_fail[name]=time.time()
-                if fail_counts[name]<3:
-                    summary[name]="retrying(%d/3)"%fail_counts[name]
-                else:
-                    summary[name]="error:%s"%e
-                print("【%s】异常:%s"%(name,e))
+        rc, out, err = _run_cmd(["python3", "build_docs.py"], 240)
+        print((out or "").strip(), flush=True)
+        if rc != 0:
+            print("build_docs警告:", (err or "")[-500:], flush=True)
     except Exception as e:
-        print("采集循环全局异常:",e)
-    print("="*50);print("生成 docs-3.js ...")
-    try:
-        r=subprocess.run(["python3","build_docs.py"],capture_output=True,text=True,timeout=180)
-        print(r.stdout.strip())
-        if r.returncode!=0:
-            print("build_docs警告:",(r.stderr or "")[-500:])
-    except Exception as e:
-        print("build_docs异常:",e)
-    after=count_manifests()
-    # 统计新增
-    new_by_brand={}
-    total_new=0
+        print("build_docs异常:", e, flush=True)
+
+    after = count_manifests()
+    new_by_brand = {}
+    total_new = 0
     for k in after:
-        diff=after[k]-before.get(k,0)
-        if diff>0:
-            new_by_brand[k]=diff
-            total_new+=diff
-    total=sum(after.values())
-    stats={
-        "last_run":bj_now(),
-        "last_new":total_new,
-        "new_by_brand":new_by_brand,
-        "total":total,
-        "brands":after,
-        "brand_count":len(after),
-        "cron":"每3小时自动采集（北京时间 8:17/11:17/14:17/17:17/20:17/23:17/2:17/5:17）",
-        "steps":summary,
+        diff = after[k] - before.get(k, 0)
+        if diff > 0:
+            new_by_brand[k] = diff
+            total_new += diff
+    total = sum(after.values())
+    stats = {
+        "last_run": bj_now(),
+        "last_new": total_new,
+        "new_by_brand": new_by_brand,
+        "total": total,
+        "brands": after,
+        "brand_count": len(after),
+        "cron": "每3小时自动采集（北京时间 8:17/11:17/14:17/17:17/20:17/23:17/2:17/5:17）",
+        "steps": summary,
+        "duration_sec": round(time.time() - t_start),
+        "workers": workers,
     }
-    os.makedirs("../dist/data",exist_ok=True)
-    json.dump(stats,open("../dist/data/stats.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
-    json.dump({"steps":summary,"last_new":total_new,"total":total,"fail_counts":fail_counts,"last_fail":last_fail},open("cloud_crawl_state.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
-    print("本次新增 %d 份，累计 %d 份。新增明细: %s"%(total_new,total,new_by_brand))
-    print("云端采集编排完成:",summary)
-if __name__=="__main__":
+    os.makedirs("../dist/data", exist_ok=True)
+    _save_json("../dist/data/stats.json", stats)
+    _save_json("cloud_crawl_state.json", {
+        "steps": summary,
+        "last_new": total_new,
+        "total": total,
+        "fail_counts": fail_counts,
+        "last_fail": last_fail,
+        "last_run": stats["last_run"],
+        "duration_sec": stats["duration_sec"],
+    })
+    print("本次新增 %d 份，累计 %d 份。新增明细: %s" % (total_new, total, new_by_brand), flush=True)
+    print("云端采集编排完成:", summary, flush=True)
+
+
+if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        print("FATAL:",e)
-        # 致命错误也生成stats
-        import traceback;traceback.print_exc()
+        print("FATAL:", e)
+        import traceback
+        traceback.print_exc()
         try:
-            after=count_manifests()
-            stats={"last_run":bj_now(),"last_new":0,"new_by_brand":{},"total":sum(after.values()),"brands":after,"brand_count":len(after),"cron":"每3小时自动采集","steps":{},"fatal_error":str(e)}
-            os.makedirs("../dist/data",exist_ok=True)
-            json.dump(stats,open("../dist/data/stats.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
-        except:pass
+            after = count_manifests()
+            stats = {"last_run": bj_now(), "last_new": 0, "new_by_brand": {},
+                     "total": sum(after.values()), "brands": after,
+                     "brand_count": len(after), "cron": "每3小时自动采集",
+                     "steps": {}, "fatal_error": str(e)}
+            os.makedirs("../dist/data", exist_ok=True)
+            _save_json("../dist/data/stats.json", stats)
+        except Exception:
+            pass

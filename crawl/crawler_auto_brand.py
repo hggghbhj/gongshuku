@@ -3,12 +3,14 @@
 """品牌自动发现采集器（无人值守轮转）
 读取 auto_brands.json 里的候选品牌官网，自动判断资料入口：
   1. robots.txt / 常见路径里的 sitemap，递归找 PDF；
-  2. 首页与下载/资料/支持栏目做小范围 BFS，抓 PDF 链接；
-  3. HEAD 校验后写入 <key>_manifest.json，并登记 auto_brands_meta.json 供建站使用。
+  2. 首页、下载/资料/支持栏目及常见路径做小范围 BFS，抓 PDF 链接；
+  3. sitemap/HTML 找不到时，用 Bing site: 查询兜底；
+  4. HEAD + Range GET 双重校验后写入 <key>_manifest.json，
+     并登记 auto_brands_meta.json 供建站使用。
 每轮只处理最久未尝试的 N 个品牌，失败也记录时间，避免死磕同一家。
-用法：python3 crawler_auto_brand.py --limit 6 [--budget 420]
+用法：python3 crawler_auto_brand.py --limit 6 --budget 360 --per-brand 55
 """
-import argparse, json, os, re, sys, time, urllib.parse
+import argparse, base64, html as html_lib, json, os, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 
@@ -17,12 +19,15 @@ import crawler_generic as cg
 BASE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(BASE)
 CAND_FILE = "auto_brands.json"
+EXTRA_FILE = "auto_brands_extra.json"
 STATE_FILE = "auto_brand_state.json"
 META_FILE = "auto_brands_meta.json"
 BJ = timezone(timedelta(hours=8))
+UA = cg.UA
 
-INCLUDE = re.compile(r"download|manual|pdf|资料|下载|手册|样本|document|support|service|library|resource", re.I)
+INCLUDE = re.compile(r"download|manual|pdf|资料|下载|手册|样本|document|support|service|library|resource|技术|支持", re.I)
 CERT = re.compile(r"证书|认证|certif|rohs|reach|iso|ul\b|cb\b|专利|patent", re.I)
+PDF_IN_TEXT = re.compile(r'["\']([^"\']+?\.pdf(?:\?[^"\']*)?)["\']', re.I)
 
 
 def now_str():
@@ -36,37 +41,69 @@ def load_json(path, default):
         return default
 
 
+def save_json(path, data):
+    """原子写，避免采集被超时杀掉时留下半个 JSON。"""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
 def host_of(u):
     return urllib.parse.urlparse(u).hostname or ""
 
 
+def _entry_url(x):
+    """兼容不同时期 manifest 的字段：url / u / link。"""
+    if not isinstance(x, dict):
+        return ""
+    return x.get("url") or x.get("u") or x.get("link") or ""
+
+
+def _clean_url(u):
+    u = html_lib.unescape((u or "").strip())
+    u = u.rstrip(").,;\"'")
+    if u.startswith("//"):
+        u = "https:" + u
+    return urllib.parse.urldefrag(u)[0]
+
+
 def sitemap_candidates(home, allow):
     urls = []
-    # robots.txt 里声明的 sitemap 最可靠
+    p = urllib.parse.urlparse(home)
+    root = "%s://%s" % (p.scheme or "https", p.netloc) if p.netloc else home.rstrip("/")
+    # robots.txt 里声明的 sitemap 最可靠（必须取站点根，不能带 /gb/en 这类路径）
     try:
-        st, hdrs, data = cg.fetch(home.rstrip("/") + "/robots.txt", timeout=10, retries=1)
+        st, hdrs, data = cg.fetch(root + "/robots.txt", timeout=5, retries=0)
         if st == 200 and data:
             for line in data.decode("utf-8", "ignore").splitlines():
                 if line.lower().startswith("sitemap:"):
                     urls.append(line.split(":", 1)[1].strip())
     except Exception:
         pass
-    root = home.rstrip("/")
-    for p in ("/sitemap.xml", "/sitemap_index.xml", "/sitemap.xml.gz", "/sitemap-index.xml"):
-        urls.append(root + p)
+    for path in (
+        "/sitemap.xml", "/sitemap_index.xml", "/sitemap.xml.gz",
+        "/sitemap-index.xml", "/sitemap_index.xml.gz",
+        "/wp-sitemap.xml", "/sitemap.php",
+    ):
+        urls.append(root + path)
     seen, out = set(), []
     for u in urls:
-        if u not in seen:
+        u = _clean_url(u)
+        if u and u not in seen:
             seen.add(u)
             out.append(u)
-    return out[:8]
+    return out[:5]
 
 
-def discover_sitemap(home, allow, cap=220):
+def discover_sitemap(home, allow, cap=260, deadline=None):
     found = []
     for sm in sitemap_candidates(home, allow):
+        if deadline and time.time() > deadline:
+            break
         try:
-            cg.parse_sitemap(sm, allow, found, limit=cap)
+            cg.parse_sitemap(sm, allow, found, limit=cap, timeout=6, retries=0,
+                             deadline=deadline)
         except Exception as e:
             print("  sitemap失败 %s: %s" % (sm, e))
         if len(found) >= cap:
@@ -74,17 +111,43 @@ def discover_sitemap(home, allow, cap=220):
     return found
 
 
-def discover_html(start_urls, allow, max_pages=22, max_pdfs=120):
+def _start_urls(home, cfg):
+    """首页 + 常见下载/支持栏目。很多厂商没有 sitemap，但一定有下载中心。"""
+    p = urllib.parse.urlparse(home)
+    root = "%s://%s" % (p.scheme or "https", p.netloc) if p.netloc else home.rstrip("/")
+    seeds = []
+    for u in (cfg.get("start") or []):
+        seeds.append(_clean_url(u))
+    seeds.append(_clean_url(home))
+    for pth in (
+        "/download", "/downloads", "/download.html", "/downloads.html",
+        "/download-center", "/downloadcenter", "/support", "/support/download",
+        "/service", "/service/download", "/service/down.html",
+        "/resources", "/technical-support", "/xiazai", "/资料下载",
+    ):
+        seeds.append(root + pth)
+    seen, out = set(), []
+    for u in seeds:
+        if u and u not in seen and cg.host_ok(u, [host_of(home)]):
+            seen.add(u)
+            out.append(u)
+    return out
+
+
+def discover_html(start_urls, allow, max_pages=18, max_pdfs=110, deadline=None):
     found, seen, queue = [], set(), [(u, 0) for u in start_urls]
     pages = 0
     while queue and pages < max_pages and len(found) < max_pdfs:
+        if deadline and time.time() > deadline:
+            break
         url, depth = queue.pop(0)
+        url = _clean_url(url)
         if url in seen or not cg.host_ok(url, allow):
             continue
         seen.add(url)
         pages += 1
         try:
-            st, hdrs, data = cg.fetch(url, timeout=12, retries=1)
+            st, hdrs, data = cg.fetch(url, timeout=7, retries=0)
         except Exception:
             continue
         if st != 200 or not data:
@@ -94,38 +157,108 @@ def discover_html(start_urls, allow, max_pages=22, max_pdfs=120):
             found.append((url, ""))
             continue
         try:
-            html = data.decode("utf-8", "ignore")
+            text = data[:4 * 1024 * 1024].decode("utf-8", "ignore")
         except Exception:
             continue
-        for m in re.finditer(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.I | re.S):
-            href, text = m.group(1), re.sub(r"<[^>]+>", " ", m.group(2))
-            full = urllib.parse.urljoin(url, href)
+
+        # 1) 普通 <a href>，同时看链接文本，避免 /support 这种不带 download 的入口漏掉
+        for m in re.finditer(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', text, re.I | re.S):
+            href, label = m.group(1), re.sub(r"<[^>]+>", " ", m.group(2))
+            full = _clean_url(urllib.parse.urljoin(url, href))
             if not cg.host_ok(full, allow):
                 continue
             if cg.is_pdf_url(full):
-                found.append((full, text.strip()[:90]))
-            elif depth < 2 and INCLUDE.search(full):
-                if full not in seen and len(queue) < 120:
+                found.append((full, re.sub(r"\s+", " ", label).strip()[:90]))
+            elif depth < 2 and (INCLUDE.search(full) or INCLUDE.search(label)):
+                if full not in seen and len(queue) < 160:
                     queue.append((full, depth + 1))
-        time.sleep(0.35)
+
+        # 2) iframe / embed / object，很多下载中心把 PDF 放在预览器里
+        for m in re.finditer(r'<(?:iframe|embed|object)\b[^>]*(?:src|data)=["\']([^"\']+)["\']', text, re.I):
+            full = _clean_url(urllib.parse.urljoin(url, m.group(1)))
+            if cg.host_ok(full, allow) and cg.is_pdf_url(full):
+                found.append((full, ""))
+
+        # 3) JS 字符串/JSON 里的 PDF 地址（不需要执行 JS）
+        for m in PDF_IN_TEXT.finditer(text):
+            full = _clean_url(urllib.parse.urljoin(url, m.group(1)))
+            if cg.host_ok(full, allow) and cg.is_pdf_url(full):
+                found.append((full, ""))
+
+        # 4) 下一页/分页链接
+        if depth < 2:
+            for m in re.finditer(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>\s*(?:下一页|下页|Next|›|»|>)\s*</a>', text, re.I):
+                full = _clean_url(urllib.parse.urljoin(url, m.group(1)))
+                if cg.host_ok(full, allow) and full not in seen and len(queue) < 160:
+                    queue.append((full, depth + 1))
+        time.sleep(0.25)
+
     print("  HTML浏览 %d 页，命中 %d 个PDF链接" % (pages, len(found)))
     return found
 
 
-def validate(found, brand, src, typ, cap=50):
+def bing_pdf_urls(home, brand, allow, cap=35, deadline=None):
+    """Bing site: 兜底。只保留品牌官网域名下的 PDF。"""
+    host = host_of(home)
+    queries = ['site:%s filetype:pdf' % host]
+    if brand:
+        queries.append('"%s" 说明书 filetype:pdf' % brand)
+    found = []
+    for q in queries:
+        if deadline and time.time() > deadline:
+            break
+        try:
+            url = "https://www.bing.com/search?q=%s&count=30" % urllib.parse.quote(q)
+            req = urllib.request.Request(url, headers={
+                "User-Agent": UA,
+                "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+            })
+            with urllib.request.urlopen(req, timeout=12) as r:
+                page = r.read().decode("utf-8", "ignore")
+        except Exception as e:
+            print("  Bing兜底失败 %s: %s" % (q, e))
+            continue
+        for m in re.finditer(r'https?://[^"\'\s<>]+?\.pdf(?:\?[^"\'\s<>]*)?', page, re.I):
+            u = _clean_url(m.group(0))
+            if cg.host_ok(u, allow) and u not in found:
+                found.append((u, ""))
+            if len(found) >= cap:
+                break
+        # Bing 有时把真实地址包在 ?u=a1<base64> 里，和 crawler_web_pdf 同样解码。
+        for enc in re.findall(r"[?&]u=a1([A-Za-z0-9_\-]+)", page):
+            try:
+                raw = base64.urlsafe_b64decode(enc + "=" * (-len(enc) % 4)).decode("utf-8", "ignore")
+            except Exception:
+                continue
+            if ".pdf" not in raw.lower():
+                continue
+            u = _clean_url(raw)
+            if cg.host_ok(u, allow) and u not in found:
+                found.append((u, ""))
+            if len(found) >= cap:
+                break
+        time.sleep(1.0)
+    print("  Bing兜底命中 %d 个PDF链接" % len(found))
+    return found
+
+
+def validate(found, brand, src, typ, home, cap=50, deadline=None):
     picked, seen = [], set()
     todo = []
     for url, anchor in found:
+        url = _clean_url(url)
         if url in seen:
             continue
         seen.add(url)
         if CERT.search(url + " " + (anchor or "")) or cg.looks_cert(url, anchor):
             continue
         todo.append((url, anchor))
-        if len(todo) >= cap * 2:
+        if len(todo) >= min(60, cap * 2):
             break
+    if deadline and time.time() > deadline:
+        return []
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(cg.head_pdf, u): (u, a) for u, a in todo}
+        futs = {ex.submit(cg.head_pdf, u, home, 7): (u, a) for u, a in todo}
         for fu in as_completed(futs):
             u, a = futs[fu]
             try:
@@ -144,34 +277,58 @@ def validate(found, brand, src, typ, cap=50):
     return picked
 
 
-def crawl_one(cfg, budget=75):
+def crawl_one(cfg, budget=55):
     key, brand, home = cfg["key"], cfg["brand"], cfg["home"]
-    allow = cfg.get("allow") or [host_of(home)]
+    allow = list(cfg.get("allow") or [])
+    h = host_of(home)
+    for x in (h, h[4:] if h.startswith("www.") else ""):
+        if x and x not in allow:
+            allow.append(x)
     typ = cfg.get("type", "产品手册")
     t0 = time.time()
     print("【%s】%s" % (brand, home))
-    found = discover_sitemap(home, allow)
-    if len(found) < 5 and time.time() - t0 < budget:
-        start = cfg.get("start") or [home]
-        found += discover_html(start, allow)
+
+    deadline = t0 + budget
+    # sitemap 只给一半预算，剩下留给下载中心 HTML 和 PDF 校验；
+    # 否则一个没有 PDF 的巨大 sitemap 会吃掉整轮。
+    sitemap_deadline = min(deadline, t0 + budget * 0.5)
+    found = discover_sitemap(home, allow, deadline=sitemap_deadline)
+    # HTML 浏览最多占 75% 预算，至少给 Bing 兜底和 PDF 校验留 25%。
+    html_deadline = min(deadline, t0 + budget * 0.75)
+    if len(found) < 5 and time.time() < html_deadline:
+        found += discover_html(_start_urls(home, cfg), allow, deadline=html_deadline)
+    # sitemap 和 HTML 都没有结果时再走搜索引擎，避免每轮都打 Bing。
+    if len(found) < 5 and time.time() < deadline:
+        found += bing_pdf_urls(home, brand, allow, deadline=deadline)
+
     # URL 去重
     uniq, seen = [], set()
     for u, a in found:
-        if u not in seen:
+        u = _clean_url(u)
+        if u and u not in seen:
             seen.add(u)
             uniq.append((u, a))
-    left = max(10, int(budget - (time.time() - t0)))
-    picked = validate(uniq[:120], brand, cfg.get("src") or host_of(home), typ,
-                      cap=min(50, max(5, left // 2)))
+
+    left = max(0, int(deadline - time.time()))
+    if left <= 0:
+        picked = []
+    else:
+        picked = validate(uniq[:140], brand, cfg.get("src") or host_of(home), typ, home,
+                          cap=min(40, max(3, left // 2)), deadline=deadline)
     manifest_path = key + "_manifest.json"
     old = load_json(manifest_path, [])
-    old_urls = {x.get("url") for x in old if isinstance(x, dict)}
-    new = [x for x in picked if x["url"] not in old_urls]
+    if not isinstance(old, list):
+        old = []
+    old_urls = {_clean_url(_entry_url(x)) for x in old if isinstance(x, dict)}
+    new = [x for x in picked if _clean_url(x["url"]) not in old_urls]
     if new:
-        json.dump(old + new, open(manifest_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        save_json(manifest_path, old + new)
+    # 即使这次没有新增，只要校验通过或已有清单，就保证品牌元数据存在，
+    # 否则 build_docs 不会把这个品牌并入站点。
+    if new or picked or old:
         meta = load_json(META_FILE, {})
         meta[key] = {"b": brand, "page": home, "ty_default": typ}
-        json.dump(meta, open(META_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        save_json(META_FILE, meta)
     print("  校验通过 %d，新增 %d，累计 %d" % (len(picked), len(new), len(old) + len(new)))
     return len(picked), len(new), len(found)
 
@@ -179,7 +336,8 @@ def crawl_one(cfg, budget=75):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=6)
-    ap.add_argument("--budget", type=int, default=420, help="本轮总预算秒")
+    ap.add_argument("--budget", type=int, default=360, help="本轮总预算秒")
+    ap.add_argument("--per-brand", type=int, default=55, help="单个品牌预算秒")
     ap.add_argument("--force", action="store_true", help="忽略冷却时间")
     a = ap.parse_args()
 
@@ -189,17 +347,30 @@ def main():
         subprocess.run([sys.executable, "gen_auto_candidates.py"], timeout=30, check=False)
     except Exception as e:
         print("刷新扩充候选池失败:", e)
-    # 低覆盖老品牌优先补资料，再轮到全新品牌
-    cands = load_json("auto_brands_extra.json", []) + load_json(CAND_FILE, [])
+
+    # 低覆盖老品牌与新品牌交替轮转：
+    # 既补已有品牌缺口，也持续发现冰箱/制冷等新品牌官网。
+    base = load_json(CAND_FILE, [])
+    extra = load_json(EXTRA_FILE, [])
+    # 新品牌优先：auto_brands.json 是待发现的新品牌官网（含制冷/空调类），
+    # 先把它们轮完，再补 auto_brands_extra 里的低覆盖老品牌。
+    cands = list(base) + list(extra)
     _seen = set()
-    cands = [c for c in cands if not (c["key"] in _seen or _seen.add(c["key"]))]
+    cands = [c for c in cands if c.get("key") and not (c["key"] in _seen or _seen.add(c["key"]))]
+
     state = load_json(STATE_FILE, {})
     now = time.time()
     due = []
     for c in cands:
-        last = state.get(c["key"], {}).get("ts", 0)
-        # 3 天冷却；失败的品牌 7 天后再试
-        cool = 7 * 86400 if state.get(c["key"], {}).get("status") == "empty" else 3 * 86400
+        st = state.get(c["key"], {})
+        last = st.get("ts", 0)
+        # 正常 3 天冷却；连续空结果 7 天后再试；异常 1 天后再试。
+        if st.get("status") == "empty":
+            cool = 7 * 86400
+        elif st.get("status") == "error":
+            cool = 1 * 86400
+        else:
+            cool = 3 * 86400
         if a.force or now - last > cool:
             due.append((last, c))
     due.sort(key=lambda x: x[0])
@@ -209,24 +380,28 @@ def main():
     total_new = total_found = 0
     t_all = time.time()
     for c in todo:
-        if time.time() - t_all > a.budget:
+        remaining = a.budget - (time.time() - t_all)
+        if remaining < 15:
             print("本轮预算用尽，剩余品牌下轮继续")
             break
         st = {"ts": now, "status": "empty", "found": 0, "added": 0, "time": now_str()}
         try:
-            found, added, raw = crawl_one(c)
+            # 单个品牌绝不能吃掉整轮预算：按剩余时间收紧。
+            found, added, raw = crawl_one(c, budget=min(a.per_brand, remaining))
             total_found += found
             total_new += added
             st.update({"found": found, "added": added,
                        "status": "ok" if added else ("partial" if found else "empty")})
         except Exception as e:
+            st["status"] = "error"
             st["error"] = str(e)[:200]
             print("  异常：%s" % e)
         state[c["key"]] = st
-        json.dump(state, open(STATE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        save_json(STATE_FILE, state)
 
     print("=" * 50)
-    print("自动发现完成：新增可访问 %d 份，发现候选 %d 个" % (total_new, total_found))
+    print("自动发现完成：新增可访问 %d 份，发现候选 %d 个，耗时 %.0fs" % (
+        total_new, total_found, time.time() - t_all))
     print("AUTO_NEW=%d" % total_new)
 
 

@@ -61,11 +61,15 @@ def looks_cert(u, name):
     s = (u + " " + name).lower()
     return any(w in s for w in SKIP_WORDS) or "xxxx" in s
 
-def parse_sitemap(url, allow, out, depth=0, seen=None, limit=10000):
+def parse_sitemap(url, allow, out, depth=0, seen=None, limit=10000,
+                  timeout=25, retries=2, deadline=None):
     seen = seen or set()
-    if url in seen or len(out) >= limit or depth > 2: return
+    if url in seen or len(out) >= limit or depth > 2:
+        return
+    if deadline and time.time() > deadline:
+        return
     seen.add(url)
-    st, hdrs, data = fetch(url)
+    st, hdrs, data = fetch(url, timeout=timeout, retries=retries)
     if st != 200 or not data: return
     try: root = ET.fromstring(data)
     except Exception: return
@@ -73,11 +77,16 @@ def parse_sitemap(url, allow, out, depth=0, seen=None, limit=10000):
     locs = [e.text.strip() for e in root.iter() if e.tag.split("}")[-1] == "loc" and e.text]
     if tag == "sitemapindex":
         for loc in locs:
+            if deadline and time.time() > deadline:
+                return
             # 兼容 ?page=N / sitemap.php 这类不以下缀 .xml 结尾的子地图
             if ("sitemap" in loc.lower() or loc.lower().endswith((".xml", ".xml.gz"))) and host_ok(loc, allow):
-                parse_sitemap(loc, allow, out, depth + 1, seen, limit)
+                parse_sitemap(loc, allow, out, depth + 1, seen, limit,
+                              timeout=timeout, retries=retries, deadline=deadline)
         return
     for loc in locs:
+        if deadline and time.time() > deadline:
+            return
         if is_pdf_url(loc) and host_ok(loc, allow):
             out.append((loc, ""))
             if len(out) >= limit: return
@@ -117,13 +126,51 @@ def crawl_html(site, out, limit):
                 queue.append((full, depth + 1))
         time.sleep(site.get("delay", 0.6))
 
-def head_pdf(url):
+def head_pdf(url, referer=None, timeout=20):
+    """校验 PDF 可访问。
+
+    很多厂商站（尤其国内 CDN/WAF）会拒绝 HEAD，或者 HEAD 不返回
+    Content-Length。原来的实现只要 HEAD 失败就判死，自动发现因此漏掉大量
+    明明可以下载的说明书。这里先 HEAD，失败后用 Range GET 读文件头，
+    以 ``%PDF-`` 作为最终判据；不会把 HTML 下载页误收成 PDF。
+    """
+    headers = dict(HDRS)
+    if referer:
+        headers["Referer"] = referer
+    # 1) HEAD：便宜，先试。
     try:
-        req = urllib.request.Request(url, headers=HDRS, method="HEAD")
-        with urllib.request.urlopen(req, timeout=20) as r:
+        req = urllib.request.Request(url, headers=headers, method="HEAD")
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             ct = (r.headers.get("Content-Type") or "").lower()
             cl = int(r.headers.get("Content-Length") or 0)
-            return ("pdf" in ct or url.lower().endswith(".pdf")) and cl != 0, cl
+            if r.status == 200 and "pdf" in ct:
+                return True, cl
+    except Exception:
+        pass
+    # 2) GET 前 1KB：兼容 405/403/无 Content-Length 的源站。
+    try:
+        headers["Range"] = "bytes=0-1023"
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            if r.status not in (200, 206):
+                return False, 0
+            ct = (r.headers.get("Content-Type") or "").lower()
+            chunk = r.read(1024)
+            if not chunk.startswith(b"%PDF-") and "pdf" not in ct:
+                return False, 0
+            cr = r.headers.get("Content-Range") or ""
+            size = 0
+            if "/" in cr:
+                try:
+                    size = int(cr.rsplit("/", 1)[1])
+                except Exception:
+                    size = 0
+            if not size:
+                try:
+                    size = int(r.headers.get("Content-Length") or 0)
+                except Exception:
+                    size = 0
+            return True, size
     except Exception:
         return False, 0
 

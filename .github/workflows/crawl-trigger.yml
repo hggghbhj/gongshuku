@@ -58,13 +58,14 @@ jobs:
           echo "running=$n" >> "$GITHUB_OUTPUT"
           echo "进行中/排队中的采集任务数：$n"
 
-      - name: 检查最近一小时是否已尝试采集
+      - name: 检查最近 2.5 小时是否已尝试采集
         id: recent
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # 取消/失败也会留下 run，避免调度器因 last_run 未更新而反复补发，
-          # 形成“取消一个又排一个”的队列风暴。
+          # 形成“取消一个又排一个”的队列风暴。全量采集正常要跑 40~70 分钟，
+          # 1 小时窗口太短，会把刚被取消的运行当成“没跑过”立刻补发。
           python3 - <<'PY'
           import json, os, subprocess
           from datetime import datetime, timezone, timedelta
@@ -80,9 +81,9 @@ jobs:
                   t = datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
               except Exception:
                   continue
-              if now - t < timedelta(hours=1):
+              if now - t < timedelta(hours=2.5):
                   recent += 1
-          print("最近一小时采集运行数：%d" % recent)
+          print("最近 2.5 小时采集运行数：%d" % recent)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("recent=%d\n" % recent)
           PY
