@@ -44,9 +44,11 @@ jobs:
             "https://gongshuku.pages.dev/" \
             "https://gongshuku.pages.dev/data/stats.json" \
             "https://gongshuku.pages.dev/doc?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
-            "https://gongshuku.pages.dev/mreader?pdf=%2Fpdfs%2F8658f04d94b2.pdf"; do
+            "https://gongshuku.pages.dev/mreader?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
+            "https://gongshuku.pages.dev/api/request?config=1"; do
             code=$(curl -L -s -o /dev/null -w '%{http_code}' --max-time 30 "$u")
             echo "$code $u"
             [ "$code" = "200" ] || exit 1
           done
+          curl -fsS --max-time 20 "https://gongshuku.pages.dev/api/request?config=1" | grep -q '"enabled"' && echo "求书接口已上线"
           curl -fsS --max-time 20 "https://gongshuku.pages.dev/" | grep -q "收录说明书" && echo "首页数据正常"

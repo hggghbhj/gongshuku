@@ -100,6 +100,11 @@ def main():
         link_or_copy(src, dst)
         linked += 1
 
+    # Pages Functions 必须和部署目录一起上传，否则 /api/* 会 404。
+    functions_src = os.path.join(ROOT, "functions")
+    if os.path.isdir(functions_src):
+        shutil.copytree(functions_src, os.path.join(out, "functions"), dirs_exist_ok=True)
+
     total_files = sum(len(fs) for _, _, fs in os.walk(out))
     print("部署目录:", out)
     print("文档:", len(docs), "引用PDF:", len(refs), "已链接:", linked,
