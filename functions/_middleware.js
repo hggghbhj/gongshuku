@@ -1,7 +1,7 @@
 // 站点边缘中间件：
 // 1) 手机浏览器不内嵌 PDF，统一把阅读器切到 Canvas 版；
 // 2) 求书后台 /admin 在服务端做 HTTP Basic 登录，未配置口令时默认关闭，不再只靠前端令牌框。
-const ADMIN_PATHS = new Set(['/admin', '/admin.html']);
+const ADMIN_PATHS = new Set(['/admin', '/admin/', '/admin.html', '/admin/index.html']);
 
 function decodeBasic(request) {
   const header = request.headers.get('Authorization') || '';
