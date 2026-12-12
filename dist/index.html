@@ -1169,7 +1169,9 @@ function renderDocs(terms){
       +'<div class="empty-hot"><div class="eh"><b>热门手册</b><span>可直接在线看</span></div><div class="hotdocs">'+
         hotDocs.map(function(d){return '<a class="hotdoc" href="reader?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t)+'&brand='+encodeURIComponent(d.b||'')+'"><span class="hd-t">'+esc(d.t)+'</span><span class="hd-m">'+esc(d.b||'')+' · '+esc(d.ty||'')+(d.size?' · '+esc(d.size):'')+'</span></a>';}).join('')+
       '</div></div></div>';
-    document.getElementById('pager').innerHTML='';return;
+    document.getElementById('pager').innerHTML='';
+    if(window.showReqEntry) window.showReqEntry();
+    return;
   }
   const start=(S.page-1)*S.perPage;
   const page=res.slice(start,start+S.perPage);
@@ -2622,6 +2624,7 @@ window.addEventListener('load',function(){
   function showEntry(){
     document.querySelectorAll('.req-entry').forEach(function(el){el.style.display=READY?(el.tagName==='BUTTON'?'inline-block':'inline'):'none';});
   }
+  window.showReqEntry=showEntry;
   window.initReq=function(){
     fetch('/api/request?config=1',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
       READY=!!(j&&j.enabled); showEntry();
