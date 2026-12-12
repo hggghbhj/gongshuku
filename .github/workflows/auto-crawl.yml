@@ -1,10 +1,8 @@
 name: 工书库自动采集
 
-# 每3小时云端自动跑一次（cron为UTC，北京时间每3小时的17分）
-# 支持手动触发
+# 只负责执行；何时跑由 crawl-trigger.yml 统一判断（避免 3 小时定时和
+# 每小时兜底重复触发，造成同一份数据反复全量采集）。
 on:
-  schedule:
-    - cron: '17 */3 * * *'
   workflow_dispatch:
     inputs:
       mode:
