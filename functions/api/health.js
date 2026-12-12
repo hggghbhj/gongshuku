@@ -8,7 +8,7 @@ const SAMPLES = [
   {host:'www.invt.com',brand:'英威腾',url:'https://www.invt.com/uploads/file1/20260907/IMS21B-A%20Manual_Frame%20Sizes%20200-263_EN_V1.0.pdf'},
   {host:'oss.amsamotion.com',brand:'艾莫迅',url:'https://oss.amsamotion.com/uploads/USB-LORA产品手册-VER1.3-260912.pdf'},
   {host:'jngbdz.com',brand:'工贝电子',url:'https://jngbdz.com/file/PLC_1200/【工贝电子】工贝1200信号板和扩展模块用户手册.pdf'},
-  {host:'gongshuku.pages.dev',brand:'雷赛智能',url:'https://gongshuku.pages.dev/pdfs/leisai/ls_00104a60.pdf'},
+  {host:'gongshuku.pages.dev',brand:'无锡科思',url:'https://gongshuku.pages.dev/pdfs/3f210e58fad1.pdf'},
   {host:'zxdq.oss-cn-shenzhen.aliyuncs.com',brand:'正弦电气',url:'https://zxdq.oss-cn-shenzhen.aliyuncs.com/Upload/pdf/202508/31010310-ES760_SC.pdf'},
   {host:'jtdrive.com',brand:'金田科技(WAF)',url:'http://jtdrive.com/wp-content/uploads/2025/12/930E%E8%AF%B4%E6%98%8E%E4%B9%A6-V1.0.pdf'},
   {host:'www.coolmay.com',brand:'顾美科技',url:'http://www.coolmay.com/uploads/files/20241210/729ad44dbd4feca7da24d36979703fbe.pdf'}
