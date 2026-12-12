@@ -377,6 +377,18 @@ async function openWith(url,mode){
   renderVisible();
   setTimeout(renderVisible,300);
 }
+async function isMirrored(u){
+  try{
+    if(!window.__gskMirrorKeys){
+      const r=await fetch('/data/release_keys.json',{cache:'no-store'});
+      window.__gskMirrorKeys=await r.json();
+    }
+    const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u));
+    const h=Array.from(new Uint8Array(d),function(b){return b.toString(16).padStart(2,'0')}).join('');
+    return Array.isArray(window.__gskMirrorKeys)&&window.__gskMirrorKeys.indexOf(h)>=0;
+  }catch(e){return false;}
+}
+(async function(){
 if(!RAW){showError('缺少 PDF 地址。','nourl');}
 else if(!isLocalPdf(RAW)&&!directOk(RAW)){/*外链已在前面提示去官网，不加载*/}
 else{
@@ -384,10 +396,14 @@ else{
   var _mobile=/Android|iPhone|iPad|iPod|Mobile|Quark|VivoBrowser|MicroMessenger|UCBrowser|MiuiBrowser|HuaweiBrowser/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   if((_mobile||P.get('mobile'))&&!P.get('desktop')){
     location.replace('mreader'+location.search);
+  }else if(await isMirrored(RAW)){
+    // 大文件在 GitHub Release 镜像里，桌面也用分块 PDF.js 阅读器，首屏不必等整包下载
+    location.replace('mreader'+location.search+'&desktop=1');
   }else{
     nativeFallback();
   }
 }
+})();
 function showDownloadPage(){
   loadingEl.style.display='none'; pagesEl.innerHTML='';
   errEl.style.display='block';
