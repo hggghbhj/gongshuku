@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T07:35:39+00:00",
+  "updated_at": "2026-12-12T07:47:02+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -519,12 +519,12 @@
       "at": "2026-12-12T07:31:54+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9de8c0b0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T07:33:08+00:00"
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x7bb1bdc43a70>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:47:02+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9de737a0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T07:33:08+00:00"
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x7bb1bdc42570>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:47:02+00:00"
     }
   }
 }
