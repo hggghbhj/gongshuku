@@ -4,6 +4,7 @@
 // v2：多轮重试（换 UA / 换 Referer / 去 Referer），提升 520/522/526/403 的命中率。
 import { ALLOWED_HOSTS } from './hosts.js';
 import { serveFromR2 } from './r2.js';
+import { serveFromRelease } from './release.js';
 
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const UA_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
@@ -93,6 +94,14 @@ async function proxy(context, headOnly) {
   } catch (e) {
     // 绑定未配置或对象读取失败时静默回退，不能影响普通 PDF 代理。
     console.warn('r2 mirror unavailable:', e && e.message ? e.message : e);
+  }
+
+  // R2 未开通时的免费回退：GitHub Releases 镜像，命中后由本函数中转。
+  try {
+    const releaseResponse = await serveFromRelease(context, target, headOnly);
+    if (releaseResponse) return releaseResponse;
+  } catch (e) {
+    console.warn('release mirror unavailable:', e && e.message ? e.message : e);
   }
 
   const isDownload = url.searchParams.get('dl') === '1';
