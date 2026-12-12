@@ -28,7 +28,7 @@ UA = cg.UA
 INCLUDE = re.compile(r"download|manual|pdf|资料|下载|手册|样本|document|support|service|library|resource|技术|支持", re.I)
 CERT = re.compile(r"证书|认证|certif|rohs|reach|iso|ul\b|cb\b|专利|patent", re.I)
 # 品牌官网的“案例/新闻/财报”不是说明书，自动发现时直接丢弃，避免污染资料库。
-JUNK = re.compile(r"case\s*study|success\s*story|impact\s*report|annual\s*report|sustainability|investor|press\s*release|news\s*release|blog|career|privacy|terms\s*of\s*use|案例|成功案例|新闻|招聘|隐私|年报|社会责任", re.I)
+JUNK = re.compile(r"case[\s_-]*study|success[\s_-]*story|impact[\s_-]*report|annual[\s_-]*report|sustainability|investor|press[\s_-]*release|news[\s_-]*release|blog|career|privacy|terms[\s_-]*of[\s_-]*use|案例|成功案例|新闻|招聘|隐私|年报|社会责任", re.I)
 PRIORITY = re.compile(r"download|manual|资料|下载|手册|样本|document|support|service|library|resource", re.I)
 PDF_IN_TEXT = re.compile(r'["\']([^"\']+?\.pdf(?:\?[^"\']*)?)["\']', re.I)
 GENERIC_NAME = re.compile(r"^(画册样本|产品样本|样本|产品资料|资料下载|下载|说明书|产品手册|用户手册)$")
@@ -312,7 +312,7 @@ def validate(found, brand, src, typ, home, cap=50, deadline=None):
         seen.add(url)
         if CERT.search(url + " " + (anchor or "")) or cg.looks_cert(url, anchor):
             continue
-        if JUNK.search(url + " " + (anchor or "")):
+        if JUNK.search(urllib.parse.unquote(url) + " " + (anchor or "")):
             continue
         todo.append((url, anchor))
         if len(todo) >= min(60, cap * 2):
