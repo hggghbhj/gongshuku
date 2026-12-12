@@ -544,6 +544,42 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
 .hd-m{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px){.empty-hot .hotdocs{grid-template-columns:1fr}.empty-hot{margin-top:18px}}
 </style>
+<style>
+/* 求书工单 */
+.req-entry{display:none}
+.req-open{margin:16px auto 0;padding:9px 18px;border:1px solid var(--cyan);border-radius:9px;background:rgba(11,111,131,.08);color:var(--cyan);font-size:13.5px;font-weight:700}
+.req-open:hover{background:rgba(11,111,131,.14)}
+.req-modal{position:fixed;inset:0;z-index:10000;background:rgba(8,20,32,.56);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
+.req-modal.open{display:flex}
+.req-card{width:min(540px,100%);max-height:90vh;overflow:auto;background:var(--card-solid);border:1px solid var(--line2);border-radius:20px;padding:24px;box-shadow:0 24px 70px rgba(6,24,44,.28);position:relative}
+.req-card h3{font-size:19px;color:var(--ink);margin-bottom:6px}
+.req-card .req-sub{font-size:12.5px;color:var(--mut);line-height:1.6;margin-bottom:18px}
+.req-close{position:absolute;right:14px;top:12px;width:32px;height:32px;border-radius:8px;font-size:20px;color:var(--mut);display:grid;place-items:center}
+.req-close:hover{background:var(--navy);color:var(--ink)}
+.req-field{display:block;margin-bottom:12px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.req-field span{display:block;margin-bottom:5px}
+.req-field input,.req-field textarea{width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--bg2);color:var(--ink);font-size:14px;outline:none}
+.req-field input:focus,.req-field textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(11,111,131,.1)}
+.req-field textarea{min-height:84px;resize:vertical}
+.req-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}
+.req-submit{width:100%;padding:11px 16px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),#0b5fa5);color:#fff;font-size:14px;font-weight:800;margin-top:4px}
+.req-submit:disabled{opacity:.55;cursor:wait}
+.req-note{font-size:11px;color:var(--mut);margin-top:9px;line-height:1.6}
+.req-msg{display:none;margin:12px 0;padding:10px 12px;border-radius:9px;font-size:13px;line-height:1.6}
+.req-msg.err{display:block;background:var(--redbg);color:var(--red);border:1px solid rgba(197,48,48,.2)}
+.req-success{display:none;text-align:left;padding:14px;border:1px solid rgba(5,150,105,.22);border-radius:12px;background:var(--greenbg);margin:12px 0}
+.req-success b{color:var(--green);font-size:14px}
+.req-ticket{display:flex;gap:8px;align-items:center;margin:8px 0 10px;flex-wrap:wrap}
+.req-ticket code{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+.req-ticket button{font-size:12px;color:var(--cyan);font-weight:700}
+.req-track{border-top:1px dashed var(--line2);margin-top:16px;padding-top:14px}
+.req-track h4{font-size:13px;color:var(--ink);margin-bottom:8px}
+.req-track-row{display:flex;gap:8px}
+.req-track-row input{flex:1;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);color:var(--ink);font-size:13px;outline:none}
+.req-track-row button{padding:0 13px;border-radius:8px;background:var(--navy);color:var(--ink2);font-size:13px;font-weight:700}
+.req-track-result{font-size:12.5px;color:var(--ink2);line-height:1.7;margin-top:9px;white-space:pre-wrap}
+@media(max-width:560px){.req-card{padding:20px 16px;border-radius:16px}.req-card h3{font-size:17px}}
+</style>
 </head>
 <body>
 <!-- ===== 顶栏 ===== -->
@@ -684,12 +720,37 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   </div>
 </div>
 
+<div class="req-modal" id="reqModal" onclick="if(event.target===this)closeReq()">
+  <div class="req-card" role="dialog" aria-modal="true" aria-labelledby="reqTitle">
+    <button class="req-close" onclick="closeReq()" aria-label="关闭">×</button>
+    <h3 id="reqTitle">登记求书</h3>
+    <p class="req-sub">本地资料库没有收录时，把品牌和型号留在这里。上线后会按工单号更新状态。</p>
+    <form id="reqForm" onsubmit="submitReq(event)">
+      <label class="req-field"><span>品牌</span><input name="brand" maxlength="80" placeholder="如：ABB / 西门子 / 丹佛斯"></label>
+      <label class="req-field"><span>型号或关键词</span><input name="model" maxlength="120" placeholder="如：ACS510-01-09A4-4"></label>
+      <label class="req-field"><span>补充说明（选填）</span><textarea name="note" maxlength="1000" placeholder="版本、语言、页数、设备类型等"></textarea></label>
+      <label class="req-field"><span>联系方式（选填）</span><input name="contact" maxlength="120" placeholder="邮箱/微信，仅用于找到资料后联系"></label>
+      <input class="req-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="req-msg err" id="reqMsg"></div>
+      <div class="req-success" id="reqSuccess"></div>
+      <button class="req-submit" id="reqSubmit" type="submit">提交工单</button>
+      <div class="req-note">不会公开展示联系方式；同一 IP 每小时最多提交 5 次。</div>
+    </form>
+    <div class="req-track">
+      <h4>查询求书进度</h4>
+      <div class="req-track-row"><input id="reqTrackInput" maxlength="40" placeholder="GSK-20261212-XXXX"><button onclick="trackReq()">查询</button></div>
+      <div class="req-track-result" id="reqTrackResult"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 <div class="toast" id="toast"></div>
 
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/api/health?full=1" style="font-size:11px;opacity:.6">云端自检</a> · 每3小时自动采集更新
+  <a href="/api/health?full=1" style="font-size:11px;opacity:.6">云端自检</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · 每3小时自动采集更新
 </footer>
 
 <script>
@@ -1102,6 +1163,7 @@ function renderDocs(terms){
     list.innerHTML='<div class="empty"><div class="ei">🔍</div><h4>本地资料库暂未收录该型号</h4><p>已为你准备全网直达入口，可一键在各厂家资料中心与搜索引擎继续精确查找。</p>'
       +(corr?'<div class="alt">你是不是想找 <button data-q="'+esc(corr.q)+'" onclick="altPick(this.dataset.q)">'+esc(corr.q)+'</button><span>'+corr.n+' 条</span></div>':'')
       +'<div class="fallback">'+fallbackBtns(S.q)+'</div>'
+      +'<button class="req-open req-entry" onclick="openReq()">没找到？登记求书</button>'
       +'<div class="empty-hot"><div class="eh"><b>热门品牌</b><span>按资料量排序</span></div><div class="chip-row">'+
         hotBrands.map(function(x){return '<button class="chip" data-b="'+esc(x.b)+'" onclick="pickBrand(this.dataset.b)">'+esc(x.b)+' <span style="color:#8a9aa8">'+x.n+'</span></button>';}).join('')+
       '</div></div>'
@@ -2552,6 +2614,88 @@ window.addEventListener('load',function(){
 
 </script>
 <!-- GSK-APP-END -->
+
+<script>
+/* ===== 求书工单（D1 后端；未绑定时自动隐藏入口） ===== */
+(function(){
+  var READY=false;
+  function $(id){return document.getElementById(id);}
+  function showEntry(){
+    document.querySelectorAll('.req-entry').forEach(function(el){el.style.display=READY?'':'none';});
+  }
+  window.initReq=function(){
+    fetch('/api/request?config=1',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      READY=!!(j&&j.enabled); showEntry();
+    }).catch(function(){READY=false;showEntry();});
+  };
+  window.openReq=function(){
+    if(!READY) return;
+    var m=$('reqModal'); if(!m)return;
+    m.classList.add('open'); document.body.style.overflow='hidden';
+    var input=m.querySelector('input[name=brand]'); if(input) setTimeout(function(){input.focus();},80);
+  };
+  window.closeReq=function(){
+    var m=$('reqModal'); if(!m)return;
+    m.classList.remove('open'); document.body.style.overflow='';
+  };
+  function msg(text){
+    var el=$('reqMsg'); if(!el)return;
+    if(!text){el.className='req-msg err';el.textContent='';return;}
+    el.className='req-msg err'; el.textContent=text;
+  }
+  window.submitReq=function(e){
+    e.preventDefault();
+    var f=e.target, btn=$('reqSubmit');
+    var data={
+      brand:(f.brand.value||'').trim(),
+      model:(f.model.value||'').trim(),
+      note:(f.note.value||'').trim(),
+      contact:(f.contact.value||'').trim(),
+      website:(f.website.value||'').trim()
+    };
+    if(!data.brand && !data.model){msg('至少填写品牌或型号');return;}
+    msg(''); btn.disabled=true; btn.textContent='提交中…';
+    fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(x){
+        if(x.ok && x.j && x.j.ok){
+          var s=$('reqSuccess');
+          s.style.display='block';
+          s.innerHTML='<b>已登记，工单号</b><div class="req-ticket"><code></code><button type="button">复制</button></div><div style="font-size:12.5px;color:var(--ink2)">资料找到后会更新为“已上线”，可凭工单号查询。</div>';
+          s.querySelector('code').textContent=x.j.ticket;
+          s.querySelector('button').onclick=function(){try{navigator.clipboard.writeText(x.j.ticket);}catch(e){}};
+          var ti=$('reqTrackInput'); if(ti) ti.value=x.j.ticket;
+          f.style.display='none';
+        }else{
+          var err=(x.j&&x.j.error)||'submit_failed';
+          var map={rate_limited:'提交太频繁，请一小时后再试',backend_not_configured:'求书通道暂未开放',missing_keyword:'至少填写品牌或型号',bad_request:'提交内容不合法'};
+          msg(map[err]||'提交失败，请稍后再试');
+        }
+      }).catch(function(){msg('网络异常，请稍后再试');})
+      .finally(function(){btn.disabled=false;btn.textContent='提交工单';});
+  };
+  var STATUS={pending:'待处理',searching:'查找中',online:'已上线',not_found:'暂未找到'};
+  window.trackReq=function(){
+    var t=($('reqTrackInput').value||'').trim().toUpperCase();
+    var box=$('reqTrackResult');
+    if(!t){box.textContent='请输入工单号';return;}
+    box.textContent='查询中…';
+    fetch('/api/request?ticket='+encodeURIComponent(t),{cache:'no-store'})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(x){
+        if(!x.ok||!x.j||!x.j.ok){box.textContent=x.j&&x.j.error==='not_found'?'没有找到这个工单':'查询失败，请稍后再试';return;}
+        var q=x.j.request||{};
+        var lines=['工单：'+q.ticket,'状态：'+(STATUS[q.status]||q.status),'型号：'+(q.brand||'')+' '+(q.model||'')];
+        if(q.source_url) lines.push('资料：'+q.source_url);
+        lines.push('更新时间：'+(q.updated_at?new Date(q.updated_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'}):''));
+        box.textContent=lines.join('\n');
+      }).catch(function(){box.textContent='网络异常，请稍后再试';});
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeReq();});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initReq);else initReq();
+})();
+</script>
+
 <script>
 // 访问驱动的云端健康自检：访客打开首页时异步触发，服务器端按边缘节点节流为每小时一次，不阻塞页面、不影响预览
 (function(){
