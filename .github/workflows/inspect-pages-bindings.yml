@@ -1,0 +1,48 @@
+name: 检查 Pages 绑定
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 查询 Pages 项目与部署配置
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+
+          def get(path):
+              req = urllib.request.Request(
+                  "https://api.cloudflare.com/client/v4" + path,
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+              )
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+
+          try:
+              data = get("/accounts/%s/pages/projects" % account)
+              print("PROJECTS", [p.get("name") for p in data.get("result", [])])
+          except Exception as e:
+              print("PROJECTS_ERR", repr(e))
+
+          for name in ("gongshuku", "gongshuku-sync"):
+              try:
+                  data = get("/accounts/%s/pages/projects/%s" % (account, name))
+                  result = data.get("result", {})
+                  print("PROJECT", name, "success=", data.get("success"))
+                  print("DEPLOYMENT_CONFIGS", json.dumps(result.get("deployment_configs", {}), ensure_ascii=False))
+                  print("LATEST_DEPLOYMENT", json.dumps(result.get("latest_deployment", {}), ensure_ascii=False)[:2000])
+              except Exception as e:
+                  print("PROJECT_ERR", name, repr(e))
+PY
