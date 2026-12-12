@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T06:12:08+00:00",
+  "updated_at": "2026-12-12T06:40:08+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -205,20 +205,26 @@
       "title": "Siglent Time domain Catalog-CN-2026-11",
       "brand": "鼎阳科技",
       "uploaded_at": "2026-12-12T06:12:08+00:00"
+    },
+    "https://files.invt.com.cn/upload/download/20250401/英威腾物联网产品样本202503V2.1.pdf": {
+      "key": "d1ff2181bc166e90b49820543cd2261951f685e8f035f267b9e1d1a39d85f9a2",
+      "bytes": 73018610,
+      "title": "英威腾物联网产品手册",
+      "brand": "英威腾",
+      "uploaded_at": "2026-12-12T06:30:43+00:00"
+    },
+    "https://files.invt.com.cn/upload/download/20221109/23d5c904-02eb-4245-9e4a-58afc577c5b5.pdf": {
+      "key": "40738e5d8323a406b9c30f87d1cdb065aad857eb21bc39f712c3991017e699fd",
+      "bytes": 69927747,
+      "title": "CHV100A系列中压变频器_V1.3",
+      "brand": "英威腾",
+      "uploaded_at": "2026-12-12T06:40:08+00:00"
     }
   },
   "failed": {
     "https://www.delixidrive.com/index.php?s=api&c=file&m=down&id=efe937780e95574250dabe07151bdc23": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
       "at": "2026-12-12T06:01:00+00:00"
-    },
-    "https://files.invt.com.cn/upload/download/20250401/英威腾物联网产品样本202503V2.1.pdf": {
-      "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20250401/%E8%8B%B1%E5%A8%81%E8%85%BE%E7%89%A9%E8%81%94%E7%BD%91%E4%BA%A7%E5%93%81%E6%A0%B7%E6%9C%AC202503V2.1.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
-      "at": "2026-12-12T05:45:10+00:00"
-    },
-    "https://files.invt.com.cn/upload/download/20221109/23d5c904-02eb-4245-9e4a-58afc577c5b5.pdf": {
-      "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221109/23d5c904-02eb-4245-9e4a-58afc577c5b5.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
-      "at": "2026-12-12T05:45:21+00:00"
     },
     "https://files.invt.com.cn/upload/download/20221109/44091424-5715-4856-b6b4-4605c3d56151.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221109/44091424-5715-4856-b6b4-4605c3d56151.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
