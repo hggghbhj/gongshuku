@@ -112,11 +112,19 @@ def main():
     summary={}
     # 读取历史失败计数（避免瞬时故障被误判为一直异常）
     fail_counts={}
+    last_fail={}
     try:
         if os.path.exists("cloud_crawl_state.json"):
             old=json.load(open("cloud_crawl_state.json",encoding="utf-8"))
             fail_counts=old.get("fail_counts",{})
+            last_fail=old.get("last_fail",{})
     except Exception:pass
+    # 连续失败 >=3 次的步骤进入 6 小时冷却，避免每次全量都白等 4 分钟：
+    # 旧状态没有 last_fail 时，视为刚失败过，本轮先跳过，6 小时后再试一次。
+    now=time.time()
+    for n,c in fail_counts.items():
+        if c>=3 and n not in last_fail:
+            last_fail[n]=now
     t_start=time.time()
     BUDGET=6600  # 全局预算110分钟，保证后面构建/部署/校验一定能跑完
     steps=STEPS
@@ -132,6 +140,11 @@ def main():
     try:
         for name,cmd in steps:
             if only and name not in only:continue
+            # 连续失败的步骤冷却 6 小时，避免每轮都耗满超时；smoke 不受影响。
+            if os.environ.get("GSK_SMOKE")!="1" and fail_counts.get(name,0)>=3 and now-last_fail.get(name,0)<6*3600:
+                summary[name]="skip(cooldown)"
+                print("【%s】跳过：连续失败 %d 次，冷却中"%(name,fail_counts[name]))
+                continue
             if time.time()-t_start>BUDGET:
                 summary[name]="skip(global budget)"
                 print("【%s】跳过：已达全局时间预算"%name)
@@ -143,9 +156,11 @@ def main():
                 ok=r.returncode==0
                 if ok:
                     fail_counts[name]=0
+                    last_fail.pop(name,None)
                     summary[name]="ok"
                 else:
                     fail_counts[name]=fail_counts.get(name,0)+1
+                    last_fail[name]=time.time()
                     # 连续失败<3次标记为retrying，>=3次才标记为fail
                     if fail_counts[name]<3:
                         summary[name]="retrying(%d/3)"%fail_counts[name]
@@ -157,6 +172,7 @@ def main():
                 if not ok:print("   stderr:",(r.stderr or "")[-300:])
             except subprocess.TimeoutExpired:
                 fail_counts[name]=fail_counts.get(name,0)+1
+                last_fail[name]=time.time()
                 if fail_counts[name]<3:
                     summary[name]="retrying(%d/3)"%fail_counts[name]
                 else:
@@ -164,6 +180,7 @@ def main():
                 print("【%s】超时（下次重试）"%name)
             except Exception as e:
                 fail_counts[name]=fail_counts.get(name,0)+1
+                last_fail[name]=time.time()
                 if fail_counts[name]<3:
                     summary[name]="retrying(%d/3)"%fail_counts[name]
                 else:
@@ -201,7 +218,7 @@ def main():
     }
     os.makedirs("../dist/data",exist_ok=True)
     json.dump(stats,open("../dist/data/stats.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
-    json.dump({"steps":summary,"last_new":total_new,"total":total,"fail_counts":fail_counts},open("cloud_crawl_state.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    json.dump({"steps":summary,"last_new":total_new,"total":total,"fail_counts":fail_counts,"last_fail":last_fail},open("cloud_crawl_state.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
     print("本次新增 %d 份，累计 %d 份。新增明细: %s"%(total_new,total,new_by_brand))
     print("云端采集编排完成:",summary)
 if __name__=="__main__":
