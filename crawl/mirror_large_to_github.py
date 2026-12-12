@@ -115,39 +115,50 @@ def download(url, dest, timeout=180):
             "siglent.oss-cn-shenzhen.aliyuncs.com": "https://www.siglent.com/",
             "files.invt.com.cn": "https://www.invt.com/",
         }.get(host, "https://" + host + "/")
-        for attempt in range(4):
-            try:
-                with requests.get(
-                    url,
-                    headers={"User-Agent": UA, "Accept": "application/pdf,application/octet-stream,*/*;q=0.8", "Referer": referer},
-                    stream=True,
-                    timeout=(15, timeout),
-                    allow_redirects=True,
-                    verify=attempt < 2,
-                ) as r:
-                    if r.status_code not in (200, 206):
-                        raise RuntimeError("HTTP %s" % r.status_code)
-                    cl = r.headers.get("content-length")
-                    if cl and int(cl) > MAX_BYTES:
-                        raise RuntimeError("文件超过 %dMB，暂不镜像" % (MAX_BYTES // 1024 // 1024))
-                    total = 0
-                    with open(dest, "wb") as f:
-                        for chunk in r.iter_content(1024 * 256):
-                            if not chunk:
-                                continue
-                            total += len(chunk)
-                            if total > MAX_BYTES:
-                                raise RuntimeError("文件超过 %dMB，暂不镜像" % (MAX_BYTES // 1024 // 1024))
-                            f.write(chunk)
-                    if total == 0:
-                        raise RuntimeError("空文件")
-                    break
-            except Exception as e:
-                last = e
-                if os.path.exists(dest):
-                    os.remove(dest)
-                if attempt < 3:
-                    time.sleep(2 + attempt * 3)
+        # 少数厂商的 HTTPS 入口证书链损坏或只允许 HTTP（如 files.invt.com.cn），
+        # HTTPS 重试失败后自动改走 HTTP；只用于公开 PDF 下载。
+        candidates = [url]
+        if url.startswith("https://"):
+            candidates.append("http://" + url[len("https://"):])
+        for candidate in candidates:
+            if last and os.path.exists(dest):
+                os.remove(dest)
+            for attempt in range(4):
+                try:
+                    with requests.get(
+                        candidate,
+                        headers={"User-Agent": UA, "Accept": "application/pdf,application/octet-stream,*/*;q=0.8", "Referer": referer},
+                        stream=True,
+                        timeout=(15, timeout),
+                        allow_redirects=True,
+                        verify=attempt < 2,
+                    ) as r:
+                        if r.status_code not in (200, 206):
+                            raise RuntimeError("HTTP %s" % r.status_code)
+                        cl = r.headers.get("content-length")
+                        if cl and int(cl) > MAX_BYTES:
+                            raise RuntimeError("文件超过 %dMB，暂不镜像" % (MAX_BYTES // 1024 // 1024))
+                        total = 0
+                        with open(dest, "wb") as f:
+                            for chunk in r.iter_content(1024 * 256):
+                                if not chunk:
+                                    continue
+                                total += len(chunk)
+                                if total > MAX_BYTES:
+                                    raise RuntimeError("文件超过 %dMB，暂不镜像" % (MAX_BYTES // 1024 // 1024))
+                                f.write(chunk)
+                        if total == 0:
+                            raise RuntimeError("空文件")
+                        break
+                except Exception as e:
+                    last = e
+                    if os.path.exists(dest):
+                        os.remove(dest)
+                    if attempt < 3:
+                        time.sleep(2 + attempt * 3)
+            else:
+                continue
+            break
         else:
             raise RuntimeError(str(last) if last else "下载失败")
 
