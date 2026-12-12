@@ -11,6 +11,10 @@ on:
         description: '本次最多处理多少份（0=全部）'
         required: false
         default: '0'
+      host:
+        description: '只处理指定源站主机（留空=全部）'
+        required: false
+        default: ''
   schedule:
     # 每周一北京时间 03:00，补采新增的大文件
     - cron: '0 19 * * 0'
@@ -53,7 +57,8 @@ jobs:
         run: |
           python3 crawl/mirror_large_to_github.py \
             --threshold-mb "${{ github.event.inputs.threshold_mb || '45' }}" \
-            --limit "${{ github.event.inputs.limit || '0' }}"
+            --limit "${{ github.event.inputs.limit || '0' }}" \
+            --host "${{ github.event.inputs.host || '' }}"
       - name: 保存迁移状态
         if: always()
         env:

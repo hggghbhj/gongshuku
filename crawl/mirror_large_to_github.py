@@ -173,6 +173,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--host", default="", help="只处理指定源站主机")
     args = ap.parse_args()
 
     docs = load_docs()
@@ -181,6 +182,8 @@ def main():
         url = str(d.get("pdf") or "").strip()
         mb = parse_mb(d.get("size"))
         if not url or mb is None or mb < args.threshold_mb:
+            continue
+        if args.host and url.split("/")[2].lower() != args.host.lower():
             continue
         candidates.setdefault(url, {"url": url, "mb": mb, "title": d.get("t") or "", "brand": d.get("b") or ""})
     items = sorted(candidates.values(), key=lambda x: x["mb"], reverse=True)
