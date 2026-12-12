@@ -1,0 +1,84 @@
+name: 工单状态维护（D1 应急）
+
+on:
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: '工单号，例如 GSK-20261212-343X'
+        required: true
+        type: string
+      status:
+        description: 'pending / searching / online / not_found'
+        required: true
+        default: online
+        type: choice
+        options:
+          - pending
+          - searching
+          - online
+          - not_found
+      source_url:
+        description: '资料直链（可留空）'
+        required: false
+        default: ''
+        type: string
+      admin_note:
+        description: '管理员备注（可留空）'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 更新 D1 工单状态
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TICKET: ${{ inputs.ticket }}
+          STATUS: ${{ inputs.status }}
+          SOURCE_URL: ${{ inputs.source_url }}
+          ADMIN_NOTE: ${{ inputs.admin_note }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, datetime
+          ticket = os.environ['TICKET'].strip()
+          status = os.environ['STATUS'].strip()
+          source = os.environ['SOURCE_URL'].strip()
+          note = os.environ['ADMIN_NOTE'].strip()
+          if not re.fullmatch(r'GSK-[0-9]{8}-[A-Z0-9]{4}', ticket):
+              raise SystemExit('工单号格式不正确')
+          if status not in {'pending','searching','online','not_found'}:
+              raise SystemExit('状态不正确')
+          if source and not re.match(r'^https://', source):
+              raise SystemExit('资料直链必须是 https://')
+          def q(v):
+              return "'" + v.replace("'", "''") + "'"
+          now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+          sql = (
+              "UPDATE requests SET status=" + q(status) +
+              ", source_url=" + q(source) +
+              ", admin_note=" + q(note) +
+              ", updated_at=" + q(now) +
+              " WHERE id=" + q(ticket) + ";\n"
+          )
+          open('/tmp/update-ticket.sql','w',encoding='utf-8').write(sql)
+          open('/tmp/select-ticket.sql','w',encoding='utf-8').write(
+              "SELECT id,status,source_url,admin_note,updated_at FROM requests WHERE id=" + q(ticket) + ";\n"
+          )
+          print('SQL prepared for', ticket, status)
+          PY
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file=/tmp/update-ticket.sql
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file=/tmp/select-ticket.sql | tee /tmp/ticket-result.txt
+          echo "### 工单更新结果" >> "$GITHUB_STEP_SUMMARY"
+          sed -n '1,80p' /tmp/ticket-result.txt >> "$GITHUB_STEP_SUMMARY"
