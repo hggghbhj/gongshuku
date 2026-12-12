@@ -5,8 +5,12 @@
 - 异常链接写入 bad_links.json
 - 对异常品牌自动重跑对应采集器修复
 """
-import os,json,subprocess,time,sys,urllib.request,urllib.error,re,glob
+import os,json,subprocess,time,sys,urllib.request,urllib.error,re,glob,datetime
 HERE=os.path.dirname(os.path.abspath(__file__));os.chdir(HERE)
+
+def bj_now():
+    """GitHub runner 是 UTC；报告统一写北京时间（UTC+8）。"""
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
 
 def load_docs():
     """从 docs-3a..d 分片解析所有文档（兼容旧的 docs-3.js）"""
@@ -120,7 +124,7 @@ def sync_stats_total():
     except Exception:
         st={}
     st["total_all"]=len(docs)
-    st["last_health"]=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime())
+    st["last_health"]=bj_now()
     with open(sp,"w",encoding="utf-8") as f:
         json.dump(st,f,ensure_ascii=False,indent=1)
     print(f"统计已同步：total_all={len(docs)}")
@@ -176,7 +180,7 @@ def main():
     print(f"\n检查完成：共 {checked} 份，确认死链 {len(bad)} 份，警告 {len(warn)} 份")
     # 写入异常报告：bad_* 只放确认死链；warn_* 放反爬/超时，不参与前端隐藏
     report={
-        "check_time":time.strftime("%Y-%m-%d %H:%M:%S",time.localtime()),
+        "check_time":bj_now(),
         "total":checked,
         "bad_count":len(bad),
         "bad_by_brand":{k:len(v) for k,v in bad_by_brand.items()},
