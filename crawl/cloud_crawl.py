@@ -136,7 +136,7 @@ def main():
         BUDGET=600
     # 默认步骤最多等 4 分钟；只有已知的大站/Playwright才给 8 分钟。
     # 之前统一 480 秒，几个挂起的源站会白烧掉 30~60 分钟。
-    SLOW_STEPS={"汇川","施耐德","台达电子","固纬电子","Playwright采集","通用采集"}
+    SLOW_STEPS={"汇川","施耐德","台达电子","固纬电子","Playwright采集","通用采集","德力西变频器","金升阳","鸣志","自动发现品牌"}
     try:
         for name,cmd in steps:
             if only and name not in only:continue

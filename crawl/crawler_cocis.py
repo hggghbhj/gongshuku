@@ -42,7 +42,7 @@ def get_file_list():
         browser = p.chromium.launch(executable_path=chromium_path(),
             args=["--no-sandbox", "--disable-dev-shm-usage", "--ignore-certificate-errors"])
         page = browser.new_page()
-        page.goto("https://www.chinacocis.com/download", timeout=30000)
+        page.goto("https://www.chinacocis.com/download", timeout=60000)
         page.wait_for_timeout(3000)
         
         # 找所有下载链接
