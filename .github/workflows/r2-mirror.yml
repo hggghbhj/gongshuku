@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if git diff --quiet -- crawl/r2_mirror_state.json; then
+          if [ -z "$(git status --porcelain -- crawl/r2_mirror_state.json)" ]; then
             echo '状态无变化'
           else
             git add crawl/r2_mirror_state.json
@@ -77,4 +77,4 @@ jobs:
           s=json.load(open('crawl/r2_mirror_state.json',encoding='utf-8'))
           print('已镜像',len(s.get('objects',{})),'份；失败',len(s.get('failed',{})),'份')
           PY
-          exit ${{ steps.mirror.outcome == 'success' && 0 || 1 }}
+          if [ "${{ steps.mirror.outcome }}" = 'success' ]; then exit 0; else exit 1; fi

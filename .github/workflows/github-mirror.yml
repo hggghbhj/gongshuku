@@ -55,6 +55,8 @@ jobs:
             --limit "${{ github.event.inputs.limit || '0' }}"
       - name: 保存迁移状态
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -78,4 +80,4 @@ jobs:
           s=json.load(open('crawl/release_mirror_state.json',encoding='utf-8'))
           print('已镜像',len(s.get('objects',{})),'份；失败',len(s.get('failed',{})),'份')
           PY
-          exit ${{ steps.mirror.outcome == 'success' && 0 || 1 }}
+          if [ "${{ steps.mirror.outcome }}" = 'success' ]; then exit 0; else exit 1; fi
