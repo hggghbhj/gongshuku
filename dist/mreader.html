@@ -52,6 +52,19 @@
   .tocItem{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 6px;border-radius:7px;font-size:13px;line-height:1.45}
   .tocItem:active{background:#eef5ff}
   .tocItem .pg{color:var(--sub);font-size:11px;margin-left:6px}
+  #thumbPanel{position:fixed;left:0;right:0;bottom:0;z-index:27;height:72vh;background:#fff;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(20,45,75,.18);display:none;flex-direction:column;padding:8px 10px calc(12px + env(safe-area-inset-bottom))}
+  #thumbPanel.show{display:flex}
+  #thumbHead{display:flex;align-items:center;gap:6px;padding:4px 2px 8px;font-weight:600;font-size:13px}
+  #thumbHead span{flex:1}
+  #thumbHead button{border:0;background:transparent;font-size:22px;line-height:1;color:var(--sub);padding:0 4px}
+  #thumbPage{width:68px;height:30px;border:1px solid var(--line);border-radius:7px;padding:0 7px;font:inherit;font-size:12px;color:var(--ink);background:#f8fafc;outline:none}
+  #thumbHead #thumbGo{height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--brand);font:inherit;font-size:12px;font-weight:600;padding:0 9px}
+  #thumbGrid{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 2px 14px;align-content:start}
+  .thumb-card{position:relative;border:1px solid var(--line);border-radius:7px;background:#f8fafc;padding:3px;min-height:96px;overflow:hidden;color:var(--sub);font:inherit;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .thumb-card canvas{display:block;width:100%;height:auto;border-radius:4px;background:#fff}
+  .thumb-card .tn{position:absolute;right:3px;bottom:2px;background:rgba(255,255,255,.9);border-radius:3px;padding:0 3px;font-size:9px;color:#607080}
+  .thumb-card.cur{outline:2px solid #0b63ce;outline-offset:1px;border-color:#0b63ce}
+  .thumb-card .spin{width:15px;height:15px;border-width:2px}
 </style>
 </head>
 <body>
@@ -65,7 +78,7 @@
 <div id="err"></div>
 <div id="wrap"><div id="pages"></div></div>
 <div id="tools" aria-label="阅读工具">
-  <button id="zo" title="缩小" aria-label="缩小">−</button><span id="zlabel">100%</span><button id="zi" title="放大" aria-label="放大">+</button><button id="find" title="查找文字" aria-label="查找文字">⌕</button><button id="fs" title="全屏" aria-label="全屏">⛶</button><button id="toc" title="目录" aria-label="目录">☰</button>
+  <button id="zo" title="缩小" aria-label="缩小">−</button><span id="zlabel">100%</span><button id="zi" title="放大" aria-label="放大">+</button><button id="find" title="查找文字" aria-label="查找文字">⌕</button><button id="fs" title="全屏" aria-label="全屏">⛶</button><button id="thumbs" title="页面缩略图" aria-label="页面缩略图">▦</button><button id="toc" title="目录" aria-label="目录">☰</button>
 </div>
 <div id="findPanel" aria-label="查找文字">
   <div id="findHead"><span>查找文字</span><button id="findClose" aria-label="关闭">×</button></div>
@@ -74,6 +87,7 @@
 </div>
 <div id="toast" role="status"></div>
 <div id="tocPanel" aria-label="文档目录"><div id="tocHead"><span>文档目录</span><button id="tocClose" aria-label="关闭">×</button></div><div id="tocList"></div></div>
+<div id="thumbPanel" aria-label="页面缩略图"><div id="thumbHead"><span>页面缩略图</span><input id="thumbPage" type="number" min="1" inputmode="numeric" placeholder="页码"><button id="thumbGo">跳转</button><button id="thumbClose" aria-label="关闭">×</button></div><div id="thumbGrid"></div></div>
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
 <script src="vendor/pdf-range.js?v=20261211-10"></script>
 <script>
@@ -169,6 +183,70 @@
   }
   document.getElementById('toc').onclick=openToc;
 
+
+  // ===== 页面缩略图 =====
+  var thumbPanel=document.getElementById('thumbPanel'), thumbGrid=document.getElementById('thumbGrid');
+  var thumbPage=document.getElementById('thumbPage'), thumbLoaded={}, thumbQueued={}, thumbBusy=0, thumbQueue=[];
+  document.getElementById('thumbClose').onclick=function(){thumbPanel.classList.remove('show');};
+  document.getElementById('thumbGo').onclick=function(){
+    var n=parseInt(thumbPage.value,10);
+    if(n>=1&&n<=total){goToPage(n,false);thumbPanel.classList.remove('show');}
+    else toastMsg('请输入 1-'+total+' 之间的页码');
+  };
+  thumbPage.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('thumbGo').click();}});
+  function markThumb(n){
+    if(!thumbGrid)return;
+    var old=thumbGrid.querySelector('.thumb-card.cur');if(old)old.classList.remove('cur');
+    var c=thumbGrid.querySelector('[data-n="'+n+'"]');if(c)c.classList.add('cur');
+  }
+  function queueThumb(n){
+    if(!n||thumbLoaded[n]||thumbQueued[n])return;
+    thumbQueued[n]=1;thumbQueue.push(n);pumpThumbs();
+  }
+  function pumpThumbs(){
+    while(thumbBusy<2&&thumbQueue.length){
+      var n=thumbQueue.shift();thumbBusy++;
+      renderThumb(n).catch(function(){}).then(function(){thumbBusy--;pumpThumbs();});
+    }
+  }
+  function renderThumb(n){
+    var card=thumbGrid.querySelector('[data-n="'+n+'"]');if(!card||!pdfDoc)return Promise.resolve();
+    return pdfDoc.getPage(n).then(function(pg){
+      var vp=pg.getViewport({scale:0.18});
+      var cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.floor(vp.width));cv.height=Math.max(1,Math.floor(vp.height));
+      return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise.then(function(){
+        card.innerHTML='';card.appendChild(cv);
+        var sp=document.createElement('span');sp.className='tn';sp.textContent=n;card.appendChild(sp);
+        thumbLoaded[n]=1;
+      });
+    });
+  }
+  function buildThumbs(){
+    if(thumbGrid.children.length||!total)return;
+    for(var n=1;n<=total;n++){
+      var b=document.createElement('button');b.type='button';b.className='thumb-card';b.dataset.n=String(n);
+      b.innerHTML='<span class="spin"></span><span class="tn">'+n+'</span>';
+      (function(p){b.onclick=function(){goToPage(p,false);thumbPanel.classList.remove('show');};})(n);
+      thumbGrid.appendChild(b);
+    }
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){
+        es.forEach(function(e){if(e.isIntersecting)queueThumb(parseInt(e.target.dataset.n,10));});
+      },{root:thumbGrid,rootMargin:'220px'});
+      Array.prototype.forEach.call(thumbGrid.children,function(c){io.observe(c);});
+    }else{
+      for(var i=1;i<=Math.min(total,18);i++)queueThumb(i);
+    }
+    markThumb(curPage);
+  }
+  function openThumbs(){
+    if(!pdfDoc){toastMsg('说明书还在加载，请稍候');return;}
+    thumbPanel.classList.add('show');buildThumbs();thumbPage.value=String(curPage);
+    setTimeout(function(){queueThumb(curPage);},80);
+  }
+  document.getElementById('thumbs').onclick=openThumbs;
+
   var findPanel=document.getElementById('findPanel'), findInput=document.getElementById('findInput'), findStatus=document.getElementById('findStatus');
   var findToken=0, findPages=[], findPos=-1, findQuery='';
   function normFind(s){
@@ -182,7 +260,7 @@
   }
   function goToPage(n,mark){
     if(!n||n<1||n>total||!sheets[n-1])return;
-    curPage=n;savePage(n);
+    curPage=n;savePage(n);markThumb(n);
     sheets[n-1].scrollIntoView({block:'start'});
     schedule(n);
     if(mark){
@@ -331,7 +409,7 @@
     var io=new IntersectionObserver(function(es){
       es.forEach(function(e){
         var n=parseInt(e.target.dataset.n,10);
-        if(e.isIntersecting){ if(n!==curPage){curPage=n;savePage(n);} schedule(n); }
+        if(e.isIntersecting){ if(n!==curPage){curPage=n;savePage(n);markThumb(n);} schedule(n); }
         else if(rendered[n] && Math.abs(n-curPage)>6){ clearSheet(n); }
       });
     },{rootMargin:'700px 0px'});

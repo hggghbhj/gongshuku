@@ -67,7 +67,22 @@
   .rel-card:hover{border-color:#9dc3ef;background:#f8fbff}
   .rel-card .rt{font-size:13px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
   .rel-card .rm{font-size:11px;color:var(--mut);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media(max-width:560px){.rel-grid{grid-template-columns:1fr}}
+  .rel-h .sub{font-size:11px;color:var(--mut);font-weight:400}
+  .model-group{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin-top:9px}
+  .model-group-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .model-group-h b{font-size:13px;color:var(--ink);line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .model-group-h span{font-size:11px;color:var(--mut);flex:none}
+  .model-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .model-card{display:block;background:#f8fbff;border:1px solid #e3edf8;border-radius:9px;padding:9px 10px;min-width:0;text-decoration:none}
+  .model-card:hover{border-color:#9dc3ef;background:#f2f8ff}
+  .model-card .mt{font-size:12.5px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .model-card .mm{font-size:11px;color:var(--mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbadges{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+  .mb{font-size:10px;line-height:1.5;padding:0 5px;border-radius:4px;background:#e8f1ff;color:#0b4ea2;border:1px solid #d3e5ff}
+  .mb.latest{background:#e9f8ef;color:#0f6b3b;border-color:#c9ecd8}
+  .mb.v{background:#fff4e8;color:#9a4a0c;border-color:#f7ddbd}
+  .model-more{font-size:12px;color:var(--brand);margin-top:8px;display:inline-block;text-decoration:none}
+  @media(max-width:560px){.rel-grid{grid-template-columns:1fr}.model-list{grid-template-columns:1fr}}
   @media(max-width:560px){
     .wrap{padding:12px 10px 42px}
     .hero{padding:15px 14px;border-radius:12px}
@@ -83,6 +98,7 @@
   <div class="crumb" id="crumb"><a href="/">首页</a> / <span id="cb">说明书</span></div>
   <div id="main"><div class="card">正在读取说明书信息…</div></div>
   <div id="rel" class="rel" style="display:none"></div>
+  <div id="model" class="rel" style="display:none"></div>
   <div class="foot">资料均来自厂商官网或公开渠道，版权归原厂商所有；如链接失效或内容有误，可在本页下方报错纠错。<br><a href="/brands/">全部品牌聚合页</a></div>
 </div>
 <script>
@@ -198,6 +214,90 @@
       el.style.display='block';
     }).catch(function(){});
   }
+
+  // ===== 同型号 / 同系列 =====
+  var TOKEN_RE=/[A-Za-z]{1,6}-?[A-Za-z0-9]{1,3}[-\dA-Za-z]{0,12}/g;
+  var BAD_TOKENS={PDF:1,HTML:1,HTTP:1,HTTPS:1,USER:1,GUIDE:1,MANUAL:1,FILE:1,CN:1,EN:1,V1:1,V2:1,V3:1,V4:1,V5:1,REV:1,VER:1,RS232:1,RS422:1,RS485:1,MODBUS:1,PROFINET:1,PROFIBUS:1,ETHERNET:1,USB:1,CANOPEN:1,TCPIP:1};
+  function normTok(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+  function modelTokens(t){
+    t=String(t||'').replace(/([A-Za-z])\s+(?=\d)/g,'$1');
+    TOKEN_RE.lastIndex=0;
+    var out=[],m;
+    while((m=TOKEN_RE.exec(t))){
+      var n=normTok(m[0]);
+      if(n.length<4||n.length>24)continue;
+      if(!/[A-Z]/.test(n)||(n.match(/\d/g)||[]).length<2)continue;
+      if(/^(19|20)\d{2}$/.test(n)||BAD_TOKENS[n]||/^V\d{1,3}$/.test(n)||/^(CN|EN)\d+[A-Z]?$/.test(n))continue;
+      out.push(n);
+    }
+    out=out.filter(function(x,i){return out.indexOf(x)===i;});
+    out.sort(function(a,b){return b.length-a.length||(a<b?-1:a>b?1:0);});
+    return out.slice(0,2);
+  }
+  function tokShard(t){var n=0;for(var i=0;i<t.length;i++)n+=t.charCodeAt(i);return n%32;}
+  function pad2(n){return (n<10?'0':'')+n;}
+  function docHref(x){
+    var q=new URLSearchParams({pdf:x[0],t:x[1]||'说明书',b:x[2]||'',ty:x[3]||'',d:x[6]||'',pages:String(x[7]||'')});
+    if(x[4])q.set('v',x[4]);if(x[5])q.set('l',x[5]);
+    return 'doc?'+q.toString();
+  }
+  function dateVal(s){var n=Date.parse(String(s||'').replace(/\./g,'-'));return isNaN(n)?0:n;}
+  function renderModelRelated(){
+    if(!meta.t)return;
+    var toks=modelTokens(meta.t);
+    if(!toks.length)return;
+    var shards={};toks.forEach(function(t){shards[tokShard(t)]=1;});
+    var ids=Object.keys(shards);
+    Promise.all(ids.map(function(id){
+      return fetch('data/related-'+pad2(+id)+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
+    })).then(function(maps){
+      var map={};ids.forEach(function(id,i){var m=maps[i]||{};for(var k in m)map[k]=m[k];});
+      var rows=[],seen={};
+      toks.forEach(function(tok){
+        (map[tok]||[]).forEach(function(r){
+          if(!r||!r[0]||r[0]===pdf||seen[r[0]])return;
+          seen[r[0]]=1;rows.push(r);
+        });
+      });
+      if(!rows.length)return;
+      var groups={};
+      rows.forEach(function(r){
+        var k=r[8]||normTok(r[1]);
+        if(!groups[k])groups[k]=[];
+        groups[k].push(r);
+      });
+      var list=Object.keys(groups).map(function(k){
+        var rs=groups[k];
+        rs.sort(function(a,b){return dateVal(b[6])-dateVal(a[6])||String(b[4]).localeCompare(String(a[4]));});
+        return {k:k,rows:rs};
+      });
+      list.sort(function(a,b){return b.rows.length-a.rows.length||dateVal(b.rows[0][6])-dateVal(a.rows[0][6]);});
+      var shown=0,total=rows.length,html='';
+      html+='<div class="rel-h"><b>同型号 / 同系列</b><span class="sub">'+total+' 份相关</span><a href="/?q='+encodeURIComponent(toks[0])+'">搜索同型号 ›</a></div>';
+      list.forEach(function(g){
+        if(shown>=12)return;
+        var rs=g.rows.slice(0,Math.min(6,12-shown));
+        if(!rs.length)return;
+        var head=rs[0];
+        html+='<div class="model-group"><div class="model-group-h"><b>'+esc(head[1]||'同型号资料')+'</b><span>'+g.rows.length+' 个版本</span></div><div class="model-list">';
+        rs.forEach(function(r,i){
+          var badges='';
+          if(i===0&&g.rows.length>1)badges+='<span class="mb latest">最新收录</span>';
+          if(r[4])badges+='<span class="mb v">'+esc(r[4])+'</span>';
+          if(r[5])badges+='<span class="mb">'+esc(r[5])+'</span>';
+          if(r[7])badges+='<span class="mb">'+esc(r[7])+' 页</span>';
+          html+='<a class="model-card" href="'+docHref(r)+'"><div class="mt">'+esc(r[1]||'说明书')+'</div><div class="mm">'+esc(r[2]||'')+(r[3]?' · '+esc(r[3]):'')+(r[6]?' · '+esc(r[6]):'')+'</div><div class="mbadges">'+badges+'</div></a>';
+          shown++;
+        });
+        html+='</div></div>';
+      });
+      if(shown<total)html+='<a class="model-more" href="/?q='+encodeURIComponent(toks[0])+'">还有 '+(total-shown)+' 份同型号资料，去搜索查看 ›</a>';
+      var el=document.getElementById('model');
+      if(!el)return;
+      el.innerHTML=html;el.style.display='block';
+    }).catch(function(){});
+  }
+
   var linkChecked=false;
   function checkLink(){
     if(linkChecked||meta.bad)return;
@@ -210,7 +310,7 @@
   }
   function boot(){
     if(!pdf){render();return;}
-    if(meta.t&&meta.b){render();renderRelated();checkLink();return;}
+    if(meta.t&&meta.b){render();renderRelated();renderModelRelated();checkLink();return;}
     var shard=0;for(var i=0;i<pdf.length;i++)shard+=pdf.charCodeAt(i);shard=shard%32;
     var name='data/doc-lookup-'+(shard<10?'0':'')+shard+'.json';
     fetch(name).then(function(r){return r.ok?r.json():null;}).then(function(map){
@@ -220,8 +320,8 @@
         meta.d=meta.d||a[3]||'';meta.size=meta.size||a[4]||'';meta.l=meta.l||a[5]||'';
         meta.v=meta.v||a[6]||'';meta.src=meta.src||a[7]||'';meta.sum=meta.sum||a[8]||'';meta.pages=meta.pages||a[9]||'';
       }
-      render();renderRelated();checkLink();
-    }).catch(function(){render();renderRelated();checkLink();});
+      render();renderRelated();renderModelRelated();checkLink();
+    }).catch(function(){render();renderRelated();renderModelRelated();checkLink();});
   }
   boot();
 })();

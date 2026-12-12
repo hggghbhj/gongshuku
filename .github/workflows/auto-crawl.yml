@@ -91,6 +91,9 @@ jobs:
       - name: 生成详情页同品牌索引
         run: python crawl/gen_brand_top.py
 
+      - name: 生成详情页同型号/同系列索引
+        run: python crawl/gen_related.py
+
       - name: 更新PDF代理白名单（新品牌自动放行）
         run: python crawl/gen_hosts.py
 
