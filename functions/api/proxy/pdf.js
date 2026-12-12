@@ -45,6 +45,24 @@ function cacheKeyFor(url, range) {
   return new Request(u.toString(), { method: 'GET' });
 }
 
+// 手动跟随 302：西门子等源站会跳到 OSS 签名地址，Cloudflare 的自动跟随会丢掉 Range，
+// 结果把 18MB 整包拉下来直到 7 秒超时；这里保留 Range 头逐跳解析 Location。
+async function fetchFollowing(tgt, opts, maxHops = 4) {
+  let current = tgt;
+  for (let i = 0; i < maxHops; i++) {
+    const resp = await fetch(current, { ...opts, redirect: 'manual' });
+    if (![301, 302, 303, 307, 308].includes(resp.status)) return resp;
+    const loc = resp.headers.get('location');
+    if (!loc) return resp;
+    let next;
+    try { next = new URL(loc, current); } catch (e) { return resp; }
+    if (next.protocol !== 'http:' && next.protocol !== 'https:') return resp;
+    if (/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0)/i.test(next.hostname)) return resp;
+    current = next.toString();
+  }
+  return new Response('too many redirects', { status: 502 });
+}
+
 async function proxy(context, headOnly) {
   const { request } = context;
   const url = new URL(request.url);
@@ -170,7 +188,7 @@ async function proxy(context, headOnly) {
     if (range) headers['Range'] = range;
     try {
       const timeoutMs = Math.max(1200, Math.min(FETCH_TIMEOUT_MS, remain));
-      const resp = await fetch(tgt, { method: headOnly ? 'HEAD' : 'GET', headers, redirect: 'follow', signal: (typeof AbortSignal!=='undefined' && AbortSignal.timeout) ? AbortSignal.timeout(timeoutMs) : undefined });
+      const resp = await fetchFollowing(tgt, { method: headOnly ? 'HEAD' : 'GET', headers, signal: (typeof AbortSignal!=='undefined' && AbortSignal.timeout) ? AbortSignal.timeout(timeoutMs) : undefined });
       if (resp.status === 200 || resp.status === 206 || resp.status === 304) {
         const out = new Headers();
         out.set('Content-Type', resp.headers.get('content-type') || 'application/pdf');
