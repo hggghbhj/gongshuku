@@ -749,7 +749,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/api/health?full=1" style="font-size:11px;opacity:.6">云端自检</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · 每3小时自动采集更新
+  <a href="/api/health?full=1" style="font-size:11px;opacity:.6">云端自检</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="/admin.html" style="font-size:11px;opacity:.6">求书管理</a> · 每3小时自动采集更新
 </footer>
 
 <script>
@@ -1162,7 +1162,7 @@ function renderDocs(terms){
     list.innerHTML='<div class="empty"><div class="ei">🔍</div><h4>本地资料库暂未收录该型号</h4><p>已为你准备全网直达入口，可一键在各厂家资料中心与搜索引擎继续精确查找。</p>'
       +(corr?'<div class="alt">你是不是想找 <button data-q="'+esc(corr.q)+'" onclick="altPick(this.dataset.q)">'+esc(corr.q)+'</button><span>'+corr.n+' 条</span></div>':'')
       +'<div class="fallback">'+fallbackBtns(S.q)+'</div>'
-      +'<button class="req-open req-entry" onclick="openReq()">没找到？登记求书</button>'
+      +'<button class="req-open req-entry" data-q="'+esc(S.q)+'" onclick="openReq(this.dataset.q)">没找到？登记求书</button>'
       +'<div class="empty-hot"><div class="eh"><b>热门品牌</b><span>按资料量排序</span></div><div class="chip-row">'+
         hotBrands.map(function(x){return '<button class="chip" data-b="'+esc(x.b)+'" onclick="pickBrand(this.dataset.b)">'+esc(x.b)+' <span style="color:#8a9aa8">'+x.n+'</span></button>';}).join('')+
       '</div></div>'
@@ -2627,11 +2627,16 @@ window.addEventListener('load',function(){
       READY=!!(j&&j.enabled); showEntry();
     }).catch(function(){READY=false;showEntry();});
   };
-  window.openReq=function(){
+  window.openReq=function(keyword){
     if(!READY) return;
     var m=$('reqModal'); if(!m)return;
+    var kw=(keyword||'').trim();
+    var brand=m.querySelector('input[name=brand]');
+    var model=m.querySelector('input[name=model]');
+    if(kw && model && !model.value) model.value=kw;
     m.classList.add('open'); document.body.style.overflow='hidden';
-    var input=m.querySelector('input[name=brand]'); if(input) setTimeout(function(){input.focus();},80);
+    var focusEl=kw&&model?model:brand;
+    if(focusEl) setTimeout(function(){focusEl.focus();},80);
   };
   window.closeReq=function(){
     var m=$('reqModal'); if(!m)return;

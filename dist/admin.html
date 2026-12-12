@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>工书库 · 求书管理</title>
+<style>
+  :root{
+    --bg:#f4f7fb;--card:#fff;--ink:#17212b;--ink2:#3d4d61;--mut:#6f7f93;
+    --line:rgba(20,50,80,.12);--line2:rgba(20,50,80,.2);
+    --cyan:#0e7490;--blue:#155e9e;--green:#15803d;--amber:#b45309;--red:#b91c1c;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0}
+  .brand{font-size:18px;font-weight:800;letter-spacing:.2px}
+  .brand small{display:block;font-size:11px;font-weight:500;color:var(--mut);letter-spacing:0}
+  .head a{color:var(--blue);text-decoration:none;font-size:13px}
+  main{padding:22px 0 60px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 6px 24px rgba(20,50,80,.04)}
+  .panel h2{margin:0 0 4px;font-size:15px}
+  .hint{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+  .token-row{display:flex;gap:10px;flex-wrap:wrap}
+  input,select,textarea,button{font:inherit}
+  input,select,textarea{border:1px solid var(--line2);border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(14,116,144,.1)}
+  button{border:1px solid var(--line2);border-radius:9px;background:#fff;color:var(--ink);padding:9px 14px;cursor:pointer;white-space:nowrap}
+  button:hover{border-color:var(--cyan)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.danger{color:var(--red)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1;min-width:220px}
+  .status{font-size:12.5px;color:var(--mut)}
+  .status.ok{color:var(--green)} .status.err{color:var(--red)}
+  .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+  .filter{display:flex;gap:8px;align-items:center}
+  .filter select{width:auto;min-width:120px;padding:8px 10px}
+  .count{font-size:12.5px;color:var(--mut)}
+  .ticket-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:#fff}
+  .ticket-top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+  .ticket-id{font-family:var(--mono);font-weight:700;font-size:13px}
+  .badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;background:#eef2f7;color:var(--ink2)}
+  .badge.pending{background:#fff7e6;color:var(--amber)}
+  .badge.searching{background:#e8f2ff;color:var(--blue)}
+  .badge.online{background:#e8f7ee;color:var(--green)}
+  .badge.not_found{background:#fdecec;color:var(--red)}
+  .meta{font-size:12.5px;color:var(--mut);margin-top:6px}
+  .ticket-body{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .ticket-body .full{grid-column:1/-1}
+  label.field span{display:block;font-size:12px;color:var(--mut);margin:0 0 4px}
+  .ticket-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .ticket-actions .save{background:var(--blue);border-color:var(--blue);color:#fff}
+  .msg{font-size:12.5px;margin-left:4px}
+  .empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:12px}
+  code{font-family:var(--mono);background:#f2f5f9;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  @media(max-width:680px){.ticket-body{grid-template-columns:1fr}.head{align-items:flex-start}.head a{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="brand">工书库 · 求书管理<small>仅管理员使用，不对外公开</small></div>
+    <a href="/">← 返回站点</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <h2>连接后台</h2>
+    <p class="hint">令牌只在当前浏览器会话中保存，不会写入服务器。先在 Cloudflare Pages 的 <code>gongshuku</code> 项目环境变量中配置 <code>REQUEST_ADMIN_TOKEN</code>，再在此输入同一个值。</p>
+    <div class="token-row">
+      <input id="token" class="grow" type="password" autocomplete="current-password" placeholder="输入 REQUEST_ADMIN_TOKEN">
+      <button class="primary" id="connect">连接</button>
+      <button id="forget">清除令牌</button>
+    </div>
+    <div class="status" id="connState" style="margin-top:9px"></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2 style="margin:0">求书工单</h2>
+      <div class="filter">
+        <select id="statusFilter">
+          <option value="">全部状态</option>
+          <option value="pending">待处理</option>
+          <option value="searching">查找中</option>
+          <option value="online">已上线</option>
+          <option value="not_found">暂未找到</option>
+        </select>
+        <button id="refresh">刷新</button>
+      </div>
+    </div>
+    <div class="count" id="count">未连接</div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var TOKEN_KEY='gsk_admin_token';
+  var rows=[], currentToken='';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fmt(iso){try{return new Date(iso).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})}catch(e){return iso||''}}
+  function state(text,ok){var el=$('connState');el.textContent=text||'';el.className='status'+(ok===true?' ok':ok===false?' err':'')}
+  function setToken(t){currentToken=t||'';try{if(currentToken)sessionStorage.setItem(TOKEN_KEY,currentToken);else sessionStorage.removeItem(TOKEN_KEY)}catch(e){}}
+  function headers(){var h={'Content-Type':'application/json'};if(currentToken)h['X-Admin-Token']=currentToken;return h}
+  function api(url,opt){opt=opt||{};opt.headers=headers();opt.cache='no-store';return fetch(url,opt).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:false,status:r.status,j:{}}})})}
+  function load(){
+    if(!currentToken){state('请先输入管理员令牌',false);$('count').textContent='未连接';$('list').innerHTML='';return}
+    state('正在读取…');
+    var st=$('statusFilter').value;
+    var url='/api/request?admin=1'+(st?'&status='+encodeURIComponent(st):'');
+    api(url).then(function(x){
+      if(!x.ok||!x.j||!x.j.ok){
+        var msg=x.status===403?'令牌不正确，或 Pages 尚未配置 REQUEST_ADMIN_TOKEN':'读取失败（HTTP '+x.status+'）';
+        state(msg,false);$('count').textContent='读取失败';$('list').innerHTML='<div class="empty">'+esc(msg)+'</div>';return;
+      }
+      rows=x.j.requests||[];state('已连接，当前返回 '+rows.length+' 条',true);$('count').textContent='共 '+rows.length+' 条';render();
+    }).catch(function(){state('网络异常，无法连接后台',false);$('count').textContent='网络异常';});
+  }
+  var LABEL={pending:'待处理',searching:'查找中',online:'已上线',not_found:'暂未找到'};
+  function render(){
+    var list=$('list');
+    if(!rows.length){list.innerHTML='<div class="empty">当前筛选下没有工单</div>';return}
+    list.innerHTML=rows.map(function(r){
+      var status=esc(r.status), badge=LABEL[r.status]||r.status;
+      return '<article class="ticket-card" data-ticket="'+esc(r.id)+'">'+
+        '<div class="ticket-top"><div><div class="ticket-id">'+esc(r.id)+'</div>'+
+        '<div class="meta">'+esc(r.brand||'未填品牌')+' · '+esc(r.model||'未填型号')+' · '+fmt(r.created_at)+'</div></div>'+
+        '<span class="badge '+status+'">'+esc(badge)+'</span></div>'+
+        '<div class="meta">标题：'+esc(r.title||'')+'</div>'+
+        '<div class="ticket-body">'+
+          '<label class="field"><span>状态</span><select data-f="status">'+['pending','searching','online','not_found'].map(function(k){return '<option value="'+k+'"'+(r.status===k?' selected':'')+'>'+LABEL[k]+'</option>'}).join('')+'</select></label>'+
+          '<label class="field"><span>资料直链（上线时填写）</span><input data-f="source_url" value="'+esc(r.source_url||'')+'" placeholder="https://…"></label>'+
+          '<label class="field full"><span>管理员备注</span><input data-f="admin_note" value="'+esc(r.admin_note||'')+'" placeholder="如：已找到 2024 版，等待核验"></label>'+
+          '<label class="field full"><span>用户补充 / 联系方式</span><textarea data-f="readonly" rows="2" readonly>'+esc((r.note||'')+(r.contact?'\n联系方式：'+r.contact:''))+'</textarea></label>'+
+        '</div>'+
+        '<div class="ticket-actions"><button class="save" data-act="save">保存</button><span class="msg" data-msg></span></div>'+
+      '</article>';
+    }).join('');
+  }
+  function save(card){
+    var ticket=card.getAttribute('data-ticket');
+    var get=function(f){var el=card.querySelector('[data-f="'+f+'"]');return el?el.value.trim():''};
+    var body={admin:true,ticket:ticket,status:get('status'),source_url:get('source_url'),admin_note:get('admin_note')};
+    var btn=card.querySelector('[data-act=save]'), msg=card.querySelector('[data-msg]');
+    btn.disabled=true;msg.textContent='保存中…';msg.style.color='var(--mut)';
+    api('/api/request',{method:'POST',body:JSON.stringify(body)}).then(function(x){
+      if(x.ok&&x.j&&x.j.ok){msg.textContent='已保存';msg.style.color='var(--green)';var r=rows.filter(function(z){return z.id===ticket})[0];if(r){r.status=body.status;r.source_url=body.source_url;r.admin_note=body.admin_note}setTimeout(load,400)}
+      else{msg.textContent=x.status===403?'无权限：检查后台令牌':'保存失败';msg.style.color='var(--red)'}
+    }).catch(function(){msg.textContent='网络异常';msg.style.color='var(--red)'}).finally(function(){btn.disabled=false});
+  }
+  $('connect').onclick=function(){setToken($('token').value.trim());load()};
+  $('token').addEventListener('keydown',function(e){if(e.key==='Enter')$('connect').click()});
+  $('forget').onclick=function(){setToken('');$('token').value='';state('已清除当前会话令牌');$('count').textContent='未连接';$('list').innerHTML=''};
+  $('refresh').onclick=load;
+  $('statusFilter').onchange=load;
+  $('list').addEventListener('click',function(e){var b=e.target.closest('[data-act=save]');if(b)save(b.closest('.ticket-card'))});
+  try{var t=sessionStorage.getItem(TOKEN_KEY);if(t){$('token').value=t;setToken(t);load()}}catch(e){}
+})();
+</script>
+</body>
+</html>

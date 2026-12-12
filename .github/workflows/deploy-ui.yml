@@ -45,11 +45,15 @@ jobs:
             "https://gongshuku.pages.dev/data/stats.json" \
             "https://gongshuku.pages.dev/doc?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
             "https://gongshuku.pages.dev/mreader?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
+            "https://gongshuku.pages.dev/admin.html" \
             "https://gongshuku.pages.dev/api/request?config=1"; do
             code=$(curl -L -s -o /dev/null -w '%{http_code}' --max-time 30 "$u")
             echo "$code $u"
             [ "$code" = "200" ] || exit 1
           done
+          admin_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'X-Admin-Token: invalid-check' "https://gongshuku.pages.dev/api/request?admin=1")
+          echo "$admin_code 未授权管理接口"
+          [ "$admin_code" = "403" ] || { echo "求书管理接口鉴权异常"; exit 1; }
           req=$(curl -fsS --max-time 20 "https://gongshuku.pages.dev/api/request?config=1")
           echo "$req"
           echo "$req" | grep -q '"enabled":true' || { echo "D1 求书接口未启用"; exit 1; }
