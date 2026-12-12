@@ -5,26 +5,14 @@ const JSON_HEADERS = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff'
 };
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS requests (
-  id TEXT PRIMARY KEY,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  brand TEXT NOT NULL DEFAULT '',
-  model TEXT NOT NULL DEFAULT '',
-  title TEXT NOT NULL DEFAULT '',
-  note TEXT NOT NULL DEFAULT '',
-  contact TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','searching','online','not_found')),
-  source_url TEXT NOT NULL DEFAULT '',
-  admin_note TEXT NOT NULL DEFAULT '',
-  ip_hash TEXT NOT NULL DEFAULT ''
-);
-CREATE INDEX IF NOT EXISTS idx_requests_status_created ON requests(status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_requests_created ON requests(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_requests_brand_model ON requests(brand, model);
-CREATE INDEX IF NOT EXISTS idx_requests_ip_created ON requests(ip_hash, created_at DESC);
-`;
+const SCHEMA_STATEMENTS = [
+  "CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, brand TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','searching','online','not_found')), source_url TEXT NOT NULL DEFAULT '', admin_note TEXT NOT NULL DEFAULT '', ip_hash TEXT NOT NULL DEFAULT '')",
+  "CREATE INDEX IF NOT EXISTS idx_requests_status_created ON requests(status, created_at DESC)",
+  "CREATE INDEX IF NOT EXISTS idx_requests_created ON requests(created_at DESC)",
+  "CREATE INDEX IF NOT EXISTS idx_requests_brand_model ON requests(brand, model)",
+  "CREATE INDEX IF NOT EXISTS idx_requests_ip_created ON requests(ip_hash, created_at DESC)",
+];
+
 let schemaReady = false;
 
 function out(obj, status = 200) {
@@ -39,7 +27,9 @@ function clean(v, max) {
 }
 async function ensureSchema(db) {
   if (schemaReady) return;
-  await db.exec(SCHEMA);
+  for (const sql of SCHEMA_STATEMENTS) {
+    await db.prepare(sql).run();
+  }
   schemaReady = true;
 }
 async function hashIp(ip) {
@@ -102,7 +92,7 @@ export async function onRequestGet({ request, env }) {
     }
     return out({ ok: false, error: 'missing_ticket' }, 400);
   } catch (e) {
-    return out({ ok: false, error: 'db_error', detail: String(e && (e.message || e)).slice(0, 300) }, 503);
+    return out({ ok: false, error: 'db_error' }, 503);
   }
 }
 
