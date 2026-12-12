@@ -4,6 +4,10 @@ on:
   schedule:
     # 每 30 分钟检查一次；GitHub Actions 使用 UTC，每半小时含义不变
     - cron: '*/30 * * * *'
+  # 自动采集完成后立即再匹配一次，避免新资料入库后工单还要等下一个半点
+  workflow_run:
+    workflows: ["工书库自动采集"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       ticket:
