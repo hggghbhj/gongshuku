@@ -1,8 +1,11 @@
 name: 工书库自动采集
 
-# 只负责执行；何时跑由 crawl-trigger.yml 统一判断（避免 3 小时定时和
-# 每小时兜底重复触发，造成同一份数据反复全量采集）。
+# 直接每 3 小时定时采集；crawl-trigger.yml 仍作为兜底。
+# 定时入口带前置检查，数据仍新鲜或已有采集在跑时不会重复执行。
 on:
+  schedule:
+    # GitHub Actions 使用 UTC；北京时间 8:17/11:17/14:17/17:17/20:17/23:17/2:17/5:17
+    - cron: '17 */3 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -16,13 +19,85 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: auto-crawl
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - name: 检查数据新鲜度与正在运行的采集
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          CURRENT_RUN: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.request
+          from datetime import datetime, timezone, timedelta
+
+          event = os.environ.get("EVENT_NAME", "")
+          current = os.environ.get("CURRENT_RUN", "")
+          repo = os.environ.get("REPO", "")
+
+          # 手动触发（含 smoke）始终执行。
+          if event == "workflow_dispatch":
+              print("workflow_dispatch -> 执行")
+              run = True
+          else:
+              run = True
+              # 同一工作流已有运行/排队时，定时入口不再叠加。
+              try:
+                  raw = subprocess.check_output([
+                      "gh", "run", "list", "--repo", repo,
+                      "--workflow=auto-crawl.yml", "--limit", "20",
+                      "--json", "databaseId,status",
+                  ], text=True)
+                  runs = json.loads(raw)
+                  active = [
+                      r for r in runs
+                      if str(r.get("databaseId")) != str(current)
+                      and r.get("status") in {"in_progress", "queued", "requested", "waiting", "pending"}
+                  ]
+                  if active:
+                      print("已有采集运行/排队：%s，跳过" % [r.get("databaseId") for r in active])
+                      run = False
+              except Exception as e:
+                  print("检查运行状态失败，按可执行处理：", e)
+
+              if run:
+                  try:
+                      req = urllib.request.Request(
+                          "https://gongshuku.pages.dev/data/stats.json?ts=%d" % int(datetime.now().timestamp()),
+                          headers={
+                              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                              "Accept": "application/json",
+                          },
+                      )
+                      st = json.load(urllib.request.urlopen(req, timeout=20))
+                      last = datetime.strptime(st["last_run"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(timedelta(hours=8)))
+                      age = (datetime.now(timezone.utc) - last).total_seconds() / 3600
+                      print("last_run 距今 %.2f 小时" % age)
+                      if age < 2.5:
+                          print("数据仍新鲜，跳过本次定时采集")
+                          run = False
+                  except Exception as e:
+                      print("读取 stats 失败，按可执行处理：", e)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("run=%s\n" % ("true" if run else "false"))
+          PY
+
   crawl-deploy:
+    needs: preflight
+    if: ${{ needs.preflight.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
