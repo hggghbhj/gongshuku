@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T07:31:10+00:00",
+  "updated_at": "2026-12-12T07:35:39+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -420,7 +420,7 @@
   "failed": {
     "https://www.delixidrive.com/index.php?s=api&c=file&m=down&id=efe937780e95574250dabe07151bdc23": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T06:48:48+00:00"
+      "at": "2026-12-12T07:34:36+00:00"
     },
     "https://files.invt.com.cn/upload/download/20221109/fbd98ae2-8992-4804-8ffa-56f7ed709cb5.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221109/fbd98ae2-8992-4804-8ffa-56f7ed709cb5.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
@@ -435,8 +435,8 @@
       "at": "2026-12-12T05:51:24+00:00"
     },
     "https://www.hollysys.com/Public/Uploads/uploadfile/files/BrochureHOLLiASMACSDCS2026.05.13.pdf": {
-      "error": "HTTP 404",
-      "at": "2026-12-12T05:55:58+00:00"
+      "error": "HTTPConnectionPool(host='www.hollysys.com', port=80): Max retries exceeded with url: /Public/Uploads/uploadfile/files/BrochureHOLLiASMACSDCS2026.05.13.pdf (Caused by ConnectTimeoutError(<HTTPConnection(host='www.hollysys.com', port=80) at 0x795b9de8f920>, 'Connection to www.hollysys.com timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:33:26+00:00"
     },
     "https://files.invt.com.cn/upload/download/20221108/436e661c-1a9a-455b-ae39-52840c7ced9a.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221108/436e661c-1a9a-455b-ae39-52840c7ced9a.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
@@ -448,15 +448,15 @@
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_53100&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T06:48:47+00:00"
+      "at": "2026-12-12T07:34:32+00:00"
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_17765&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T06:48:48+00:00"
+      "at": "2026-12-12T07:34:31+00:00"
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_169785&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T06:48:54+00:00"
+      "at": "2026-12-12T07:34:28+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=18031&loginID=&srno=&sendtime=&ftype=cn": {
       "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=18031&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6875fa0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
@@ -467,44 +467,64 @@
       "at": "2026-12-12T06:50:53+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=6593&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=6593&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6888800>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T06:51:24+00:00"
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=6593&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9ccf4e30>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:35:39+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=13587&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=13587&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6889d00>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T06:53:23+00:00"
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=13587&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9ded5e20>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:34:42+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=6084&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=6084&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef68b06e0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T06:54:08+00:00"
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=6084&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9debd430>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:34:27+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=10184&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=10184&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6877530>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T07:05:04+00:00"
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=10184&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9debf980>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:34:24+00:00"
     },
     "https://www.ad.siemens.com.cn/download/html/Download?downloadId=17369&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=17369&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef688bd70>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T07:07:34+00:00"
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=17369&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9de8c800>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:33:11+00:00"
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170881&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T07:10:33+00:00"
+      "at": "2026-12-12T07:31:55+00:00"
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170003&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T07:10:42+00:00"
+      "at": "2026-12-12T07:31:55+00:00"
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_18113&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T07:12:13+00:00"
+      "at": "2026-12-12T07:31:54+00:00"
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_162285&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T07:12:14+00:00"
+      "at": "2026-12-12T07:31:54+00:00"
     },
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170854&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T07:12:15+00:00"
+      "at": "2026-12-12T07:31:54+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_169784&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:31:53+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_167042&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:31:53+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170866&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:31:54+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9de8c0b0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:33:08+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x795b9de737a0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:33:08+00:00"
     }
   }
 }
