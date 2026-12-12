@@ -27,7 +27,9 @@ UA = cg.UA
 
 INCLUDE = re.compile(r"download|manual|pdf|资料|下载|手册|样本|document|support|service|library|resource|技术|支持", re.I)
 CERT = re.compile(r"证书|认证|certif|rohs|reach|iso|ul\b|cb\b|专利|patent", re.I)
+PRIORITY = re.compile(r"download|manual|资料|下载|手册|样本|document|support|service|library|resource", re.I)
 PDF_IN_TEXT = re.compile(r'["\']([^"\']+?\.pdf(?:\?[^"\']*)?)["\']', re.I)
+GENERIC_NAME = re.compile(r"^(画册样本|产品样本|样本|产品资料|资料下载|下载|说明书|产品手册|用户手册)$")
 
 
 def now_str():
@@ -120,10 +122,8 @@ def _start_urls(home, cfg):
         seeds.append(_clean_url(u))
     seeds.append(_clean_url(home))
     for pth in (
-        "/download", "/downloads", "/download.html", "/downloads.html",
-        "/download-center", "/downloadcenter", "/support", "/support/download",
-        "/service", "/service/download", "/service/down.html",
-        "/resources", "/technical-support", "/xiazai", "/资料下载",
+        "/download", "/downloads", "/download.html",
+        "/support", "/service", "/resources", "/资料下载",
     ):
         seeds.append(root + pth)
     seen, out = set(), []
@@ -171,7 +171,12 @@ def discover_html(start_urls, allow, max_pages=18, max_pdfs=110, deadline=None):
                 found.append((full, re.sub(r"\s+", " ", label).strip()[:90]))
             elif depth < 2 and (INCLUDE.search(full) or INCLUDE.search(label)):
                 if full not in seen and len(queue) < 160:
-                    queue.append((full, depth + 1))
+                    # 下载中心/资料页优先于普通产品页；很多官网的下载入口
+                    # 在首页导航里，但 BFS 会被几十个产品页挤到 18 页之外。
+                    if PRIORITY.search(full + " " + label):
+                        queue.insert(0, (full, depth + 1))
+                    else:
+                        queue.append((full, depth + 1))
 
         # 2) iframe / embed / object，很多下载中心把 PDF 放在预览器里
         for m in re.finditer(r'<(?:iframe|embed|object)\b[^>]*(?:src|data)=["\']([^"\']+)["\']', text, re.I):
@@ -242,6 +247,59 @@ def bing_pdf_urls(home, brand, allow, cap=35, deadline=None):
     return found
 
 
+def playwright_pdf_urls(start_urls, allow, deadline=None, max_pages=2):
+    """JS 渲染兜底：下载中心用 AJAX 拉列表时，静态 HTML 看不到 PDF。
+
+    只在静态发现不到 5 个链接时调用，最多渲染 2 个入口页，避免拖慢整轮。
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+        from pw_util import chromium_path
+    except Exception:
+        return []
+    found = []
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, executable_path=chromium_path(),
+                                        args=["--no-sandbox"])
+            page = browser.new_page(user_agent=UA)
+            page.set_default_timeout(9000)
+            for url in start_urls[:max_pages]:
+                if deadline and time.time() > deadline:
+                    break
+                try:
+                    page.goto(url, wait_until="domcontentloaded", timeout=9000)
+                    page.wait_for_timeout(1800)
+                    text = page.content()
+                except Exception as e:
+                    print("  Playwright失败 %s: %s" % (url, str(e)[:120]))
+                    continue
+                for m in re.finditer(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', text, re.I | re.S):
+                    label = re.sub(r"<[^>]+>", " ", m.group(2))
+                    full = _clean_url(urllib.parse.urljoin(url, m.group(1)))
+                    if cg.host_ok(full, allow) and cg.is_pdf_url(full):
+                        found.append((full, re.sub(r"\s+", " ", label).strip()[:90]))
+                for m in re.finditer(r'<(?:iframe|embed|object)\b[^>]*(?:src|data)=["\']([^"\']+)["\']', text, re.I):
+                    full = _clean_url(urllib.parse.urljoin(url, m.group(1)))
+                    if cg.host_ok(full, allow) and cg.is_pdf_url(full):
+                        found.append((full, ""))
+                for m in PDF_IN_TEXT.finditer(text):
+                    full = _clean_url(urllib.parse.urljoin(url, m.group(1)))
+                    if cg.host_ok(full, allow) and cg.is_pdf_url(full):
+                        found.append((full, ""))
+            browser.close()
+    except Exception as e:
+        print("  Playwright兜底失败: %s" % str(e)[:160])
+    # 去重
+    out, seen = [], set()
+    for u, a in found:
+        if u not in seen:
+            seen.add(u)
+            out.append((u, a))
+    print("  Playwright兜底命中 %d 个PDF链接" % len(out))
+    return out
+
+
 def validate(found, brand, src, typ, home, cap=50, deadline=None):
     picked, seen = [], set()
     todo = []
@@ -268,6 +326,13 @@ def validate(found, brand, src, typ, home, cap=50, deadline=None):
             if not ok:
                 continue
             name = cg.clean_name(u, a)
+            # 下载中心常用“画册样本/产品资料”当锚文本，改用文件名里的型号/主题。
+            if GENERIC_NAME.match(name or ""):
+                fn = urllib.parse.unquote(urllib.parse.urlparse(u).path.split("/")[-1])
+                fn = re.sub(r"\.pdf$", "", fn, flags=re.I)
+                fn = re.sub(r"[-_]+", " ", fn).strip()
+                if len(fn) >= 4:
+                    name = fn[:90]
             if len(name) <= 32 and not re.search(r"[\u4e00-\u9fa5]", name):
                 name = "%s %s 产品资料" % (brand, name)
             picked.append({"name": name, "url": u, "pages": 0, "type": typ,
@@ -297,7 +362,9 @@ def crawl_one(cfg, budget=55):
     html_deadline = min(deadline, t0 + budget * 0.75)
     if len(found) < 5 and time.time() < html_deadline:
         found += discover_html(_start_urls(home, cfg), allow, deadline=html_deadline)
-    # sitemap 和 HTML 都没有结果时再走搜索引擎，避免每轮都打 Bing。
+    # 静态页没有结果时先渲染 JS（下载中心常用 AJAX），再走搜索引擎。
+    if len(found) < 5 and deadline - time.time() > 12:
+        found += playwright_pdf_urls(_start_urls(home, cfg), allow, deadline=deadline)
     if len(found) < 5 and time.time() < deadline:
         found += bing_pdf_urls(home, brand, allow, deadline=deadline)
 
