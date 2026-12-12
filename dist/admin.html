@@ -91,6 +91,15 @@
     <div class="count" id="count">正在读取…</div>
     <div id="list"></div>
   </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2 style="margin:0">纠错反馈</h2>
+      <div class="filter"><select id="fixStatusFilter"><option value="">全部状态</option><option value="open">待处理</option><option value="fixed">已修复</option><option value="ignored">已忽略</option></select><button id="fixRefresh">刷新</button></div>
+    </div>
+    <div class="count" id="fixCount">正在读取…</div>
+    <div id="fixList"></div>
+  </section>
 </main>
 <script>
 (function(){
@@ -144,10 +153,36 @@
       else{msg.textContent=(x.status===401||x.status===403)?'登录失效，请刷新页面重新登录':'保存失败';msg.style.color='var(--red)'}
     }).catch(function(){msg.textContent='网络异常';msg.style.color='var(--red)'}).finally(function(){btn.disabled=false});
   }
+  var fixRows=[];
+  var FIXLABEL={open:'待处理',fixed:'已修复',ignored:'已忽略'};
+  function loadFix(){
+    $('fixCount').textContent='正在读取…';
+    var st=$('fixStatusFilter').value;
+    api('/api/correct?admin=1'+(st?'&status='+encodeURIComponent(st):'')).then(function(x){
+      if(!x.ok||!x.j||!x.j.ok){$('fixCount').textContent='读取失败（HTTP '+x.status+'）';$('fixList').innerHTML='<div class="empty">请刷新页面重新登录</div>';return}
+      fixRows=x.j.corrections||[];$('fixCount').textContent='共 '+fixRows.length+' 条';
+      $('fixList').innerHTML=fixRows.length?fixRows.map(function(r){
+        var tag=r.status==='fixed'?'online':r.status==='ignored'?'not_found':'pending';
+        return '<article class="ticket-card" data-fix="'+esc(r.id)+'"><div class="ticket-top"><div><div class="ticket-id">'+esc(r.id)+'</div><div class="meta">'+esc(r.brand||'未填品牌')+' · '+esc(r.reason||'')+' · '+fmt(r.created_at)+'</div></div><span class="badge '+tag+'">'+esc(FIXLABEL[r.status]||r.status)+'</span></div>'+
+        '<div class="meta">'+esc(r.title||'')+'</div><div class="meta" style="word-break:break-all"><a href="'+esc(r.url||'')+'" target="_blank" rel="noopener">'+esc(r.url||'')+'</a></div>'+
+        '<div class="ticket-body"><label class="field full"><span>用户补充 / 联系方式</span><textarea rows="2" readonly>'+esc((r.note||'')+(r.contact?'\n联系方式：'+r.contact:''))+'</textarea></label></div>'+
+        '<div class="ticket-actions"><button data-fixact="fixed">标记已修复</button><button data-fixact="ignored">忽略</button><span class="msg" data-fixmsg></span></div></article>';
+      }).join(''):'<div class="empty">当前没有纠错反馈</div>';
+    }).catch(function(){$('fixCount').textContent='网络异常';});
+  }
+  function saveFix(id,status,btn){
+    var card=btn.closest('[data-fix]'),msg=card.querySelector('[data-fixmsg]');btn.disabled=true;msg.textContent='保存中…';
+    api('/api/correct',{method:'POST',body:JSON.stringify({admin:true,id:id,status:status})}).then(function(x){
+      if(x.ok&&x.j&&x.j.ok){msg.textContent='已更新';setTimeout(loadFix,300)}else{msg.textContent='保存失败';btn.disabled=false}
+    }).catch(function(){msg.textContent='网络异常';btn.disabled=false});
+  }
+  $('fixRefresh').onclick=loadFix;
+  $('fixStatusFilter').onchange=loadFix;
+  $('fixList').addEventListener('click',function(e){var b=e.target.closest('[data-fixact]');if(b)saveFix(b.closest('[data-fix]').getAttribute('data-fix'),b.getAttribute('data-fixact'),b)});
   $('refresh').onclick=load;
   $('statusFilter').onchange=load;
   $('list').addEventListener('click',function(e){var b=e.target.closest('[data-act=save]');if(b)save(b.closest('.ticket-card'))});
-  load();
+  load();loadFix();
 })();
 </script>
 </body>

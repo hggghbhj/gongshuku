@@ -48,7 +48,10 @@ jobs:
             "https://gongshuku.pages.dev/data/stats.json" \
             "https://gongshuku.pages.dev/doc?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
             "https://gongshuku.pages.dev/mreader?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
-            "https://gongshuku.pages.dev/api/request?config=1"; do
+            "https://gongshuku.pages.dev/api/request?config=1" \
+            "https://gongshuku.pages.dev/brands/siemens.html" \
+            "https://gongshuku.pages.dev/sitemap-brands.xml" \
+            "https://gongshuku.pages.dev/api/correct?config=1"; do
             code=$(curl -L -s -o /dev/null -w '%{http_code}' --max-time 30 "$u")
             echo "$code $u"
             [ "$code" = "200" ] || exit 1
@@ -69,4 +72,11 @@ jobs:
           echo "$req"
           echo "$req" | grep -q '"enabled":true' || { echo "D1 求书接口未启用"; exit 1; }
           echo "D1 求书接口已启用"
+          fix_bad=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'X-Admin-Token: invalid-check' "https://gongshuku.pages.dev/api/correct?admin=1")
+          echo "$fix_bad 未授权纠错接口"
+          [ "$fix_bad" = "403" ] || { echo "纠错接口鉴权异常"; exit 1; }
+          fix_ok=$(curl -s --max-time 20 -u "$ADMIN_USER:$ADMIN_PASS" "https://gongshuku.pages.dev/api/correct?admin=1")
+          echo "$fix_ok" | grep -q '"ok":true' || { echo "纠错接口读取失败"; exit 1; }
+          curl -fsS --max-time 20 "https://gongshuku.pages.dev/api/correct?config=1" | grep -q '"enabled":true' || { echo "D1 纠错接口未启用"; exit 1; }
+          echo "D1 纠错接口已启用"
           curl -fsS --max-time 20 "https://gongshuku.pages.dev/" | grep -q "收录说明书" && echo "首页数据正常"

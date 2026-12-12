@@ -93,6 +93,9 @@ jobs:
       - name: 更新PDF代理白名单（新品牌自动放行）
         run: python crawl/gen_hosts.py
 
+      - name: 生成品牌聚合页
+        run: python crawl/gen_brand_pages.py
+
       - name: 生成 sitemap（按品牌）
         run: python crawl/gen_sitemap.py
 

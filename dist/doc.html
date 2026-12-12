@@ -50,6 +50,14 @@
   .err .big{font-size:17px;font-weight:700;margin-bottom:8px}
   .err p{color:var(--sub);font-size:13px}
   .foot{margin-top:28px;color:var(--mut);font-size:11.5px;line-height:1.7;text-align:center}
+  .fix{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px;font-size:12px;color:var(--sub)}
+  .fix summary{cursor:pointer;color:var(--brand);font-size:12px;outline:none}
+  .fix form{display:grid;gap:8px;margin-top:10px}
+  .fix select,.fix input,.fix textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .fix textarea{min-height:64px;resize:vertical}
+  .fix button{justify-self:start;min-height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--brand);color:#fff;font:inherit;cursor:pointer}
+  .fix button:disabled{opacity:.6}
+  .fix .msg{font-size:12px;color:#0f766e}
   .rel{margin-top:20px}
   .rel-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 9px}
   .rel-h b{font-size:15px;color:var(--ink)}
@@ -75,7 +83,7 @@
   <div class="crumb" id="crumb"><a href="/">首页</a> / <span id="cb">说明书</span></div>
   <div id="main"><div class="card">正在读取说明书信息…</div></div>
   <div id="rel" class="rel" style="display:none"></div>
-  <div class="foot">资料均来自厂商官网或公开渠道，版权归原厂商所有；如链接失效或内容有误，可在搜索页反馈。</div>
+  <div class="foot">资料均来自厂商官网或公开渠道，版权归原厂商所有；如链接失效或内容有误，可在本页下方报错纠错。<br><a href="/brands/index.html">全部品牌聚合页</a></div>
 </div>
 <script>
 (function(){
@@ -84,6 +92,7 @@
   var pdf=P.get('pdf')||'';
   var meta={t:P.get('t')||'',b:P.get('b')||'',ty:P.get('ty')||'',d:P.get('d')||'',size:P.get('size')||'',l:P.get('l')||'',v:P.get('v')||'',src:P.get('src')||'',pages:P.get('pages')||'',sum:P.get('sum')||'',bad:0};
   var main=document.getElementById('main'), crumb=document.getElementById('crumb'), cb=document.getElementById('cb');
+  var BRAND_URL='',CANONICAL='';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)||/^\/(?!\/)/.test(u)?u:'';}
   function isPdf(u){return /^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u);}
@@ -98,11 +107,12 @@
     if(meta.b) title=meta.b+' · '+title;
     setMeta('description',(meta.t||'说明书')+'：'+(meta.b||'工业设备')+'说明书，支持在线预览与下载。');
     var baseTitle=(meta.t||'').replace(/\s*说明书\s*$/,'')||'工业设备';var titleLong=(meta.b?meta.b+' ':'')+baseTitle+' 说明书 PDF 下载';
-    var canonical='https://gongshuku.pages.dev/doc?pdf='+encodeURIComponent(pdf);
+    var canonical='https://gongshuku.pages.dev/doc?pdf='+encodeURIComponent(pdf);CANONICAL=canonical;
     document.title=titleLong+' - 工书库';
     setProp('ogTitle',document.title);setProp('ogDesc',(meta.t||'说明书')+'：'+(meta.b||'工业设备')+'说明书，支持在线预览与下载。');setProp('ogUrl',canonical);
     var cl=document.getElementById('canonical');if(cl)cl.setAttribute('href',canonical);
     cb.innerHTML=meta.b?'<a href="/?q='+encodeURIComponent(meta.b)+'">'+esc(meta.b)+'</a> · '+esc(meta.ty||'说明书'):esc(meta.ty||'说明书');
+    linkBrandPage(meta.b);
     var tags='';
     if(meta.b)tags+='<span class="tag b">'+esc(meta.b)+'</span>';
     if(meta.ty)tags+='<span class="tag">'+esc(meta.ty)+'</span>';
@@ -131,18 +141,46 @@
       +(meta.sum?'<div class="sum">'+esc(meta.sum)+'</div>':'')
       +'<div class="meta">'+(ms.join('')||'<div>资料信息以厂商页面为准</div>')+'</div>'
       +'<div class="acts">'+acts+'</div>'
-      +'<div class="notice" id="wn">该链接为外部官网地址，若打不开可能需要登录厂商账号或链接已调整，可返回搜索同类资料。</div></div>';
+      +'<div class="notice" id="wn">该链接为外部官网地址，若打不开可能需要登录厂商账号或链接已调整，可返回搜索同类资料。</div>'
+      +'<details class="fix"><summary>链接失效 / 内容有误？点此报错纠错</summary>'
+      +'<form id="fixForm"><select name="reason"><option>链接打不开 / 404</option><option>下载的是网页不是 PDF</option><option>标题或型号不对</option><option>版本/年份不对</option><option>其他问题</option></select>'
+      +'<textarea name="note" maxlength="800" placeholder="补充说明（选填）：具体哪里不对、正确的型号或版本"></textarea>'
+      +'<input name="contact" maxlength="120" placeholder="联系方式（选填，便于修复后通知）">'
+      +'<button type="submit">提交报错</button><div class="msg" id="fixMsg"></div></form></details></div>';
     if(!canRead(safe)){var w=document.getElementById('wn');if(w)w.style.display='block';}
     if(meta.bad){var w2=document.getElementById('wn');if(w2){w2.textContent='该资料链接已确认失效，已隐藏预览和下载入口，可搜索同类资料。';w2.style.display='block';}}
     addJsonLd(title,meta,canonical);
+    bindFix();
+  }
+  function bindFix(){
+    var f=document.getElementById('fixForm');if(!f)return;
+    f.onsubmit=function(e){
+      e.preventDefault();var btn=f.querySelector('button'),msg=document.getElementById('fixMsg');
+      btn.disabled=true;msg.textContent='提交中…';
+      fetch('/api/correct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:pdf,brand:meta.b,title:meta.t||titleLong,reason:f.reason.value,note:f.note.value,contact:f.contact.value})})
+        .then(function(r){return r.json();}).then(function(j){
+          if(j&&j.ok){msg.style.color='#0f766e';msg.textContent='已收到，编号 '+j.id+'。修复后会更新该资料。';f.reset();}
+          else{msg.style.color='#b42318';msg.textContent='提交失败，请稍后再试。';}
+        }).catch(function(){msg.style.color='#b42318';msg.textContent='网络异常，请稍后再试。';}).finally(function(){btn.disabled=false;});
+    };
   }
   function addJsonLd(title,meta,canonical){
     try{
       var old=document.getElementById('docld');if(old)old.remove();
       var s=document.createElement('script');s.type='application/ld+json';s.id='docld';
-      s.textContent=JSON.stringify([{"@context":"https://schema.org","@type":"DigitalDocument","name":title,"description":meta.sum||'','url':canonical,"encodingFormat":"application/pdf","publisher":{"@type":"Organization","name":meta.b||'工书库'},"isPartOf":{"@type":"WebSite","name":"工书库","url":"https://gongshuku.pages.dev/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gongshuku.pages.dev/"},{"@type":"ListItem","position":2,"name":meta.b||'品牌',"item":"https://gongshuku.pages.dev/?q="+encodeURIComponent(meta.b||'')},{"@type":"ListItem","position":3,"name":title,"item":canonical}]}]);
+      s.textContent=JSON.stringify([{"@context":"https://schema.org","@type":"DigitalDocument","name":title,"description":meta.sum||'','url':canonical,"encodingFormat":"application/pdf","publisher":{"@type":"Organization","name":meta.b||'工书库'},"isPartOf":{"@type":"WebSite","name":"工书库","url":"https://gongshuku.pages.dev/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gongshuku.pages.dev/"},{"@type":"ListItem","position":2,"name":meta.b||'品牌',"item":BRAND_URL||("https://gongshuku.pages.dev/?q="+encodeURIComponent(meta.b||''))},{"@type":"ListItem","position":3,"name":title,"item":canonical}]}]);
       document.head.appendChild(s);
     }catch(e){}
+  }
+  function linkBrandPage(brand){
+    if(!brand)return;
+    fetch('data/brand_slugs.json').then(function(r){return r.ok?r.json():null;}).then(function(map){
+      var slug=map&&map[brand];
+      if(!slug)return;
+      BRAND_URL='https://gongshuku.pages.dev/brands/'+encodeURIComponent(slug)+'.html';
+      cb.innerHTML='<a href="/brands/'+encodeURIComponent(slug)+'.html">'+esc(brand)+'</a> · '+esc(meta.ty||'说明书');
+      addJsonLd((meta.b?meta.b+' ':'')+((meta.t||'').replace(/\s*说明书\s*$/,'')||'工业设备')+' 说明书 PDF 下载',meta,CANONICAL);
+    }).catch(function(){});
   }
   function renderRelated(){
     if(!meta.b)return;
@@ -152,7 +190,8 @@
       if(!rows.length)return;
       var el=document.getElementById('rel');
       if(!el)return;
-      el.innerHTML='<div class="rel-h"><b>同品牌资料</b><a href="/?q='+encodeURIComponent(meta.b)+'">查看全部 ›</a></div><div class="rel-grid">'+rows.map(function(x){
+      var allHref=BRAND_URL?BRAND_URL.replace('https://gongshuku.pages.dev',''):('/?q='+encodeURIComponent(meta.b));
+      el.innerHTML='<div class="rel-h"><b>同品牌资料</b><a href="'+allHref+'">查看全部 ›</a></div><div class="rel-grid">'+rows.map(function(x){
         var q=new URLSearchParams({pdf:x.pdf,t:x.t||'说明书',b:meta.b,ty:x.ty||'',d:x.d||'',size:x.size||''});
         return '<a class="rel-card" href="doc?'+q.toString()+'"><div class="rt">'+esc(x.t||'说明书')+'</div><div class="rm">'+esc(x.ty||'说明书')+(x.d?' · '+esc(x.d):'')+'</div></a>';
       }).join('')+'</div>';

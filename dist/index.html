@@ -111,8 +111,8 @@ input{font-family:inherit}
 
 /* ===== 布局 ===== */
 .wrap{max-width:1440px;margin:0 auto;padding:24px;display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start}
-.sidebar{position:sticky;top:88px;display:flex;flex-direction:column;gap:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+.sidebar{position:sticky;top:88px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 110px);overflow-y:auto;padding-right:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;flex:0 0 auto;
   backdrop-filter:blur(12px);box-shadow:0 4px 24px rgba(0,0,0,.2)}
 .panel-h{padding:14px 16px 11px;font-weight:700;font-size:13px;color:var(--cyan);border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;letter-spacing:.5px;text-transform:uppercase}
@@ -214,6 +214,10 @@ input{font-family:inherit}
 .hero h1 .o{color:var(--orange);text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .hero p{color:#c8d4e6;font-size:14px;max-width:640px;position:relative;margin-bottom:24px;line-height:1.7}
 .hero-search{position:relative;max-width:720px}
+.quick-chips{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:var(--mut)}
+.quick-chips b{font-weight:600;color:var(--ink2);margin-right:2px}
+.quick-chips button{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+.quick-chips button:hover{border-color:var(--cyan);color:var(--cyan)}
 .hero-search .searchbox{box-shadow:0 10px 40px rgba(0,0,0,.4),0 0 0 1px rgba(34,211,238,.1)}
 .hero-stats{display:flex;gap:36px;margin-top:28px;position:relative;flex-wrap:wrap}
 .hero-stats .hs{position:relative}
@@ -441,7 +445,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   /* 筛选抽屉 */
   .filter-mask{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(4px)}
   .filter-mask.show{opacity:1;pointer-events:auto}
-  .sidebar{position:fixed;top:0;left:0;bottom:0;width:86%;max-width:350px;z-index:160;background:var(--bg3);padding:16px 14px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;gap:14px;transform:translateX(-106%);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 0 60px rgba(0,0,0,.5);border-right:1px solid var(--line2)}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;max-height:none;width:86%;max-width:350px;z-index:160;background:var(--bg3);padding:16px 14px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;gap:14px;transform:translateX(-106%);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 0 60px rgba(0,0,0,.5);border-right:1px solid var(--line2)}
   .sidebar.open{transform:translateX(0)}
   .filter-drawer-h{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 6px}
   .filter-drawer-h b{font-size:17px;color:var(--ink)}
@@ -627,6 +631,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
         </div>
         <div class="suggest" id="sug-home"></div>
       </div>
+      <div class="quick-chips"><b>现场速查</b><button onclick="quickSearch('故障')">故障报警</button><button onclick="quickSearch('接线')">接线端子</button><button onclick="quickSearch('参数')">参数设定</button><button onclick="quickSearch('选型')">选型样本</button><button onclick="quickSearch('通信')">通信配置</button></div>
       <div class="hero-stats">
         <div class="hs"><b id="h-doc">0</b><span>文档总量</span></div>
         <div class="hs"><b id="h-pdf">0</b><span>可在线预览</span></div>
@@ -679,6 +684,10 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       <div class="panel">
         <div class="panel-h">年份 <span class="cnt" id="f-year-cnt"></span></div>
         <div class="filt" id="f-year"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">页数 <span class="cnt" id="f-pages-cnt"></span></div>
+        <div class="filt" id="f-pages"></div>
       </div>
       <div class="panel">
         <div class="panel-h">品牌 <span class="cnt" id="f-brand-cnt"></span></div>
@@ -749,7 +758,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/api/health?full=1" style="font-size:11px;opacity:.6">云端自检</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · 每3小时自动采集更新
+  <a href="/brands/index.html" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/api/health?full=1" style="font-size:11px;opacity:.6">云端自检</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · 每3小时自动采集更新
 </footer>
 
 <script>
@@ -778,12 +787,12 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);updateCountdown();
 </script>
-<script defer src="data/docs-1.js?v=20261212-0138"></script>
-<script defer src="data/docs-2.js?v=20261212-0138"></script>
-<script defer src="data/docs-3a.js?v=20261212-0138"></script>
-<script defer src="data/docs-3b.js?v=20261212-0138"></script>
-<script defer src="data/docs-3c.js?v=20261212-0138"></script>
-<script defer src="data/docs-3d.js?v=20261212-0138"></script>
+<script defer src="data/docs-1.js?v=20261212-1704"></script>
+<script defer src="data/docs-2.js?v=20261212-1704"></script>
+<script defer src="data/docs-3a.js?v=20261212-1704"></script>
+<script defer src="data/docs-3b.js?v=20261212-1704"></script>
+<script defer src="data/docs-3c.js?v=20261212-1704"></script>
+<script defer src="data/docs-3d.js?v=20261212-1704"></script>
 <script>;
 
 /* ===== 归一化与匹配 ===== */
@@ -848,7 +857,8 @@ function prepDocIndex(){
 }
 
 /* ===== 状态 ===== */
-const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),years:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
+const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),years:new Set(),pages:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
+function pageBucket(d){var n=parseInt(String(d.pages||'').replace(/[^0-9]/g,''),10);if(!n||n<1)return '';if(n<=50)return '≤50 页';if(n<=150)return '51–150 页';if(n<=400)return '151–400 页';return '400+ 页';}
 var FAVS=new Set();
 try{JSON.parse(localStorage.getItem('gsk_favs')||'[]').forEach(function(u){FAVS.add(u);});}catch(e){}
 function saveFavs(){try{localStorage.setItem('gsk_favs',JSON.stringify([...FAVS]));}catch(e){}}
@@ -982,6 +992,7 @@ function searchDocs(q){
   if(S.langs.size)res=res.filter(r=>S.langs.has(r.d.l));
   if(S.brands.size)res=res.filter(r=>S.brands.has(r.d.b));
   if(S.years.size)res=res.filter(r=>S.years.has(String(r.d.d||'').slice(0,4)));
+  if(S.pages.size)res=res.filter(r=>S.pages.has(pageBucket(r.d)));
   if(S.pdfOnly)res=res.filter(r=>canPreviewUrl(r.d.pdf));
   if(S.latestOnly)res=res.filter(r=>r.d.latest);
   if(S.favOnly)res=res.filter(r=>FAVS.has(r.d.pdf));
@@ -1135,14 +1146,14 @@ function runSearch(){
 }
 /* 列表状态暂存：从阅读器后退/返回时恢复筛选、页码和滚动位置 */
 function saveListState(){
-  try{sessionStorage.setItem('gsk_list_state',JSON.stringify({q:S.q,types:[...S.types],langs:[...S.langs],brands:[...S.brands],years:[...S.years],pdfOnly:S.pdfOnly,latestOnly:S.latestOnly,page:S.page,sort:S.sort,y:scrollY,ts:Date.now()}));}catch(e){}
+  try{sessionStorage.setItem('gsk_list_state',JSON.stringify({q:S.q,types:[...S.types],langs:[...S.langs],brands:[...S.brands],years:[...S.years],pages:[...S.pages],pdfOnly:S.pdfOnly,latestOnly:S.latestOnly,page:S.page,sort:S.sort,y:scrollY,ts:Date.now()}));}catch(e){}
 }
 function restoreListState(){
   try{
     var st=JSON.parse(sessionStorage.getItem('gsk_list_state')||'null');
     if(!st||Date.now()-(st.ts||0)>1800000)return false;
     if((st.q||'')!==(S.q||''))return false;
-    S.types=new Set(st.types||[]);S.langs=new Set(st.langs||[]);S.brands=new Set(st.brands||[]);S.years=new Set(st.years||[]);
+    S.types=new Set(st.types||[]);S.langs=new Set(st.langs||[]);S.brands=new Set(st.brands||[]);S.years=new Set(st.years||[]);S.pages=new Set(st.pages||[]);
     S.pdfOnly=!!st.pdfOnly;S.latestOnly=!!st.latestOnly;S.page=st.page||1;S.sort=st.sort||'rel';
     var swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest');
     if(swp)swp.className='sw'+(S.pdfOnly?' on':'');if(swl)swl.className='sw'+(S.latestOnly?' on':'');
@@ -1210,6 +1221,14 @@ function renderFilters(res){
     return '<label class="'+(S.years.has(y)?'ck':'')+'"><input type="checkbox" '+(S.years.has(y)?'checked':'')+' onchange="toggleSet(S.years,\''+y+'\',this.checked)">'+y+'<span class="n">'+yc[y]+'</span></label>';
   }).join(''):'<div style="color:var(--mut);font-size:12px">暂无年份信息</div>';
   var fyc=document.getElementById('f-year-cnt');if(fyc)fyc.textContent=S.years.size?S.years.size:'';
+  // 页数
+  var porder=['≤50 页','51–150 页','151–400 页','400+ 页'];
+  var pc={};res.forEach(function(d){var b=pageBucket(d);if(b)pc[b]=(pc[b]||0)+1;});
+  var fp=document.getElementById('f-pages');
+  if(fp)fp.innerHTML=porder.filter(function(b){return pc[b];}).map(function(b){
+    return '<label class="'+(S.pages.has(b)?'ck':'')+'"><input type="checkbox" '+(S.pages.has(b)?'checked':'')+' onchange="toggleSet(S.pages,\''+b+'\',this.checked)">'+b+'<span class="n">'+pc[b]+'</span></label>';
+  }).join('')||'<div style="color:var(--mut);font-size:12px">暂无页数信息</div>';
+  var fpc=document.getElementById('f-pages-cnt');if(fpc)fpc.textContent=S.pages.size?S.pages.size:'';
   // 品牌（取当前结果中前15）
   const bc={};res.forEach(d=>{if(d.b)bc[d.b]=(bc[d.b]||0)+1;});
   const top=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,16);
@@ -1268,12 +1287,13 @@ function historyPick(q){
   ['qtop','qhome'].forEach(function(id){const e=document.getElementById(id);if(e)e.value=q;});
   doSearch(el&&el.id==='qtop'?'top':'home');
 }
+function quickSearch(term){var q=document.getElementById('qhome');if(q)q.value=term;doSearch('home');}
 function doSearch(where){
   try{
     const el=document.getElementById('q'+(where==='home'?'home':'top'));
     S.q=el.value.trim();
     ['qtop','qhome'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=S.q;});
-    S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;
+    S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pages.clear();S.pdfOnly=false;S.latestOnly=false;
     const swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest'),swf=document.getElementById('sw-fav');
     if(swp)swp.className='sw';if(swl)swl.className='sw';if(swf)swf.className='sw';
     S.favOnly=false;
