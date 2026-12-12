@@ -11,6 +11,14 @@ on:
         description: '本次最多处理多少份（0=全部）'
         required: false
         default: '0'
+      min_mb:
+        description: '只处理不小于该体积（MB，0=不限）'
+        required: false
+        default: '0'
+      max_mb:
+        description: '只处理不大于该体积（MB，0=不限）'
+        required: false
+        default: '0'
       host:
         description: '只处理指定源站主机（留空=全部）'
         required: false
@@ -66,6 +74,8 @@ jobs:
           python3 crawl/mirror_large_to_github.py \
             --threshold-mb "${{ github.event.inputs.threshold_mb || '45' }}" \
             --limit "${{ github.event.inputs.limit || '0' }}" \
+            --min-mb "${{ github.event.inputs.min_mb || '0' }}" \
+            --max-mb "${{ github.event.inputs.max_mb || '0' }}" \
             --host "${{ github.event.inputs.host || '' }}" \
             --workers "${{ github.event.inputs.workers || '4' }}" \
             ${{ github.event.inputs.retry_failed == 'true' && '--retry-failed' || '' }}
