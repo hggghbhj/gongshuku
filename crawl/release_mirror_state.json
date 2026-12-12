@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T07:47:02+00:00",
+  "updated_at": "2026-12-12T07:48:27+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -415,6 +415,20 @@
       "title": "l03191engb",
       "brand": "三菱电机",
       "uploaded_at": "2026-12-12T07:31:10+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn": {
+      "key": "1fe6f352e675dfef091ec332bf21d4a50cee7bfd459a01648b3a731c50505aeb",
+      "bytes": 53461389,
+      "title": "西门子SINAMICS S120样本",
+      "brand": "西门子",
+      "uploaded_at": "2026-12-12T07:48:27+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn": {
+      "key": "4193d4f4a4f491652db33a7a60eb9a726c9d436f7ee9a2c46bcccb0f79b787a0",
+      "bytes": 49920169,
+      "title": "828D_应用_828D简明调试手册_V5.25 SP1_2025",
+      "brand": "西门子",
+      "uploaded_at": "2026-12-12T07:48:27+00:00"
     }
   },
   "failed": {
@@ -517,14 +531,6 @@
     "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170866&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
       "at": "2026-12-12T07:31:54+00:00"
-    },
-    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=18266&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x7bb1bdc43a70>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T07:47:02+00:00"
-    },
-    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn": {
-      "error": "HTTPSConnectionPool(host='www.ad.siemens.com.cn', port=443): Max retries exceeded with url: /download/html/Download?downloadId=14933&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ad.siemens.com.cn', port=443) at 0x7bb1bdc42570>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
-      "at": "2026-12-12T07:47:02+00:00"
     }
   }
 }
