@@ -69,10 +69,12 @@ async function proxy(context, headOnly) {
 
   const isDownload = url.searchParams.get('dl') === '1';
   const forceFull = url.searchParams.get('full') === '1';
-  let range = capRange(request.headers.get('Range') || '');
-  // 预览类请求即使客户端没带 Range，也先向源站取 256KB 首块。
-  // 这样 60MB+ 的手册不会在代理层被 MAX_BYTES 直接 413，PDF.js 可继续按需取块。
-  if(!range && !headOnly && !isDownload) range = 'bytes=0-' + (RANGE_CHUNK - 1);
+  // 浏览器原生 PDF 查看器（桌面 iframe / 直接打开）会发起普通导航请求，
+  // 不认「客户端没要 Range、服务端却回 206」的响应，必须回完整 200。
+  // PDF.js 的 fetch 请求会带 Range 和 Sec-Fetch-Dest: empty，继续按块走。
+  const dest = (request.headers.get('Sec-Fetch-Dest') || '').toLowerCase();
+  const isNavigation = dest === 'iframe' || dest === 'document' || dest === 'embed' || dest === 'object';
+  let range = isNavigation ? '' : capRange(request.headers.get('Range') || '');
   const cache = caches.default;
   const ckey = cacheKeyFor(new URL(target), range);
 
