@@ -1,0 +1,43 @@
+name: 求书工单自动匹配
+
+on:
+  schedule:
+    # 每 30 分钟检查一次；GitHub Actions 使用 UTC，每半小时含义不变
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: '只处理指定工单号（留空则处理全部 pending/searching）'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: '只匹配不写库'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ticket-process
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 匹配并更新工单
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: e3e20307-dd15-47f7-8218-cbed83f943d5
+          TICKET_ID: ${{ inputs.ticket }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 crawl/process_requests.py
