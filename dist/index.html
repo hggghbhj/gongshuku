@@ -2620,7 +2620,7 @@ window.addEventListener('load',function(){
   var READY=false;
   function $(id){return document.getElementById(id);}
   function showEntry(){
-    document.querySelectorAll('.req-entry').forEach(function(el){el.style.display=READY?'':'none';});
+    document.querySelectorAll('.req-entry').forEach(function(el){el.style.display=READY?(el.tagName==='BUTTON'?'inline-block':'inline'):'none';});
   }
   window.initReq=function(){
     fetch('/api/request?config=1',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
