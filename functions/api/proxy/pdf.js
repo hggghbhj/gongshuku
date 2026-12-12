@@ -3,6 +3,7 @@
 //     透传 Range 支持 206 分段加载；支持 HEAD 探测；CORS 暴露长度信息。
 // v2：多轮重试（换 UA / 换 Referer / 去 Referer），提升 520/522/526/403 的命中率。
 import { ALLOWED_HOSTS } from './hosts.js';
+import { serveFromR2 } from './r2.js';
 
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const UA_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
@@ -83,6 +84,15 @@ async function proxy(context, headOnly) {
 
   if(!hostAllowed(host)) {
     return new Response('该来源不在允许代理的名单内', { status: 403, headers: {'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'} });
+  }
+
+  // 已镜像到 R2 的大文件优先走对象存储，支持 Range/HEAD；未命中再回源。
+  try {
+    const r2Response = await serveFromR2(context, target, headOnly);
+    if (r2Response) return r2Response;
+  } catch (e) {
+    // 绑定未配置或对象读取失败时静默回退，不能影响普通 PDF 代理。
+    console.warn('r2 mirror unavailable:', e && e.message ? e.message : e);
   }
 
   const isDownload = url.searchParams.get('dl') === '1';
