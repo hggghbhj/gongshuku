@@ -88,7 +88,6 @@
     if(mk&&MIRROR[mk]) RAW=MIRROR[mk];
   }catch(e){}
   var isExternal=/^(https?:)?\/\//i.test(RAW);
-  var PROXY='/api/proxy/pdf';
   var SRC=P.get('local')?P.get('local'):(isExternal?('/api/proxy/pdf?url='+encodeURIComponent(RAW)):RAW);
   document.title=TITLE+' · 在线预览';
   document.getElementById('ttl').textContent=TITLE;
@@ -244,8 +243,17 @@
       '<a class="alt" href="/?q='+encodeURIComponent(TITLE)+'">找同类说明书</a></div>';
   }
 
+  function tfetch(url, opts, ms){
+    opts=opts||{};
+    if(!window.AbortController) return fetch(url,opts);
+    var ctl=new AbortController();
+    var timer=setTimeout(function(){try{ctl.abort();}catch(e){}},ms);
+    opts=Object.assign({},opts,{signal:ctl.signal});
+    return fetch(url,opts).then(function(r){clearTimeout(timer);return r;},function(e){clearTimeout(timer);throw e;});
+  }
+
   function fetchPdf(){
-    return fetch(SRC).then(function(r){
+    return tfetch(SRC,{},20000).then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
       var total=parseInt(r.headers.get('content-length')||'0',10);
       if(!r.body||!r.body.getReader) return r.arrayBuffer();
@@ -333,37 +341,11 @@
   async function openDoc(){
     var waited=0;
     var timer=setInterval(function(){ waited++; loadmsg.textContent='连接资料库… 已等待 '+waited+' 秒'; },1000);
-    var absSrc;
-    try{ absSrc=new URL(RAW,location.href).href; }catch(e){ absSrc=RAW; }
-    var sameOrigin=false;
-    try{ sameOrigin=new URL(absSrc).origin===location.origin; }catch(e){}
-    var fullUrl=sameOrigin?SRC:(PROXY+'?url='+encodeURIComponent(absSrc)+'&dl=1&full=1&_='+Date.now());
     try{
       loadmsg.textContent='连接资料库…';
-      // 8MB 以内直接整包：一次请求往往比十几个 Range 请求快得多。
-      // 大文件仍走分段，避免首屏必须等完整文件。
-      // 站内小文件直接整包最快；外链不在首屏前做 HEAD 探测，
-      // 否则慢源站会把 7~16 秒耗在“探测长度”上，用户看到一直转圈。
-      // 外链直接走 Range，首块 256KB 到达即可开始渲染；失败再回退整包。
-      var len=0;
-      if(sameOrigin){
-        try{
-          var hr=await fetch(fullUrl,{method:'HEAD',cache:'no-store'});
-          if(hr.ok) len=parseInt(hr.headers.get('content-length')||'0',10)||0;
-        }catch(e){}
-      }
-      if(sameOrigin && len > 40*1024*1024){
-        var bigErr=new Error('文件较大（'+Math.round(len/1024/1024)+'MB），手机在线阅读会下载很久，建议点“用浏览器打开原文件”。');
-        bigErr.code='too-large'; throw bigErr;
-      }
-      if(sameOrigin && len>0 && len<=8*1024*1024){
-        loadmsg.textContent='正在加载整份说明书…';
-        var fr=await fetch(fullUrl,{cache:'no-store'});
-        if(!fr.ok) throw new Error('HTTP '+fr.status);
-        var ab=await fr.arrayBuffer();
-                clearInterval(timer);
-        return await pdfjsLib.getDocument({data:new Uint8Array(ab),isEvalSupported:false}).promise;
-      }
+      // 站内和代理统一走 Range 首块：不做 HEAD 探测。
+      // HEAD 一旦被中间件/源站挂住，手机端会永久停在“连接资料库”；
+      // Range 首块 256KB 到达即可开始渲染，失败再回退整包。
       loadmsg.textContent='正在加载首页…';
       var task;
       if(window.GskRange&&window.GskRange.getPdfTask){
@@ -371,12 +353,11 @@
       }else{
         task=pdfjsLib.getDocument({url:SRC,disableAutoFetch:true,rangeChunkSize:262144,isEvalSupported:false});
       }
-      var doc=await Promise.race([task.promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error('range-timeout'));},30000);})]);
+      var doc=await Promise.race([task.promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error('range-timeout'));},12000);})]);
       clearInterval(timer);
       return doc;
     }catch(e1){
       clearInterval(timer);
-      if(e1 && e1.code==='too-large') throw e1;
       try{ if(task && task.destroy) task.destroy(); }catch(e){}
       loadmsg.textContent='站点响应较慢，转为整包加载…';
       var buf=await fetchPdf();
