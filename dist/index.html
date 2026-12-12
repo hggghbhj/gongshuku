@@ -1498,18 +1498,21 @@ function renderHome(){
       }
       // 加载健康自检结果
       fetch('data/health_report.json?v='+Date.now()).then(function(r){return r.json();}).then(function(h){
-        if(!h||!h.bad_count)return;
+        if(!h||(!h.bad_count&&!h.warn_count))return;
         var cs2=document.getElementById('crawlStatus');
         if(cs2){
-          cs2.innerHTML+=' | <span style="color:var(--red)">链接异常 '+h.bad_count+'</span>';
+          var brief=[];
+          if(h.bad_count)brief.push('<span style="color:var(--red)">确认死链 '+h.bad_count+'</span>');
+          if(h.warn_count)brief.push('<span style="color:var(--amber)">反爬/超时 '+h.warn_count+'</span>');
+          cs2.innerHTML+=' | '+brief.join(' · ');
           cs2.classList.add('warn');
         }
         if(cd){
-          var hhtml='<div class="cd-summary" style="margin-top:14px">链接抽检：<span class="cd-fail">异常 '+h.bad_count+' 条</span> / 抽检 '+h.total+' 条（'+h.check_time+'，每6小时滚动覆盖全站）</div>';
+          var hhtml='<div class="cd-summary" style="margin-top:14px">链接抽检：'+ (h.bad_count?'<span class="cd-fail">确认死链 '+h.bad_count+' 条</span>':'<span style="color:var(--green)">无确认死链</span>') + (h.warn_count?'，反爬/超时 '+h.warn_count+' 条（仅提示，不隐藏资料）':'') +' / 抽检 '+h.total+' 条（'+h.check_time+'，滚动覆盖全站）</div>';
           if(h.bad_by_brand){
             hhtml+='<div class="cd-grid">';
             for(var bb in h.bad_by_brand){
-              hhtml+='<div class="cd-item"><span class="s fail"></span>'+bb+' <span class="reason">'+h.bad_by_brand[bb]+'个坏链</span></div>';
+              hhtml+='<div class="cd-item"><span class="s fail"></span>'+bb+' <span class="reason">'+h.bad_by_brand[bb]+'个死链</span></div>';
             }
             hhtml+='</div>';
           }
