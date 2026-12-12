@@ -123,8 +123,9 @@ def download(url, dest, timeout=180):
         }.get(host, "https://" + host + "/")
         # 少数厂商的 HTTPS 入口证书链损坏或只允许 HTTP（如 files.invt.com.cn），
         # HTTPS 重试失败后自动改走 HTTP；只用于公开 PDF 下载。
+        # 西门子下载入口是 HTTPS 302 到 OSS，HTTP 80 不可用，不要做无效回退。
         candidates = [url]
-        if url.startswith("https://"):
+        if url.startswith("https://") and host != "www.ad.siemens.com.cn":
             candidates.append("http://" + url[len("https://"):])
         for candidate in candidates:
             if last and os.path.exists(dest):
@@ -222,6 +223,8 @@ def reconcile_release(state, candidates):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threshold-mb", type=float, default=45.0)
+    ap.add_argument("--min-mb", type=float, default=0.0, help="只处理不小于该体积的文件")
+    ap.add_argument("--max-mb", type=float, default=0.0, help="只处理不大于该体积的文件")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
@@ -237,10 +240,15 @@ def main():
         mb = parse_mb(d.get("size"))
         if not url or mb is None or mb < args.threshold_mb:
             continue
+        if args.min_mb and mb < args.min_mb:
+            continue
+        if args.max_mb and mb > args.max_mb:
+            continue
         if args.host and url.split("/")[2].lower() != args.host.lower():
             continue
         candidates.setdefault(url, {"url": url, "mb": mb, "title": d.get("t") or "", "brand": d.get("b") or ""})
-    items = sorted(candidates.values(), key=lambda x: x["mb"], reverse=True)
+    # 小文件优先，先让更多型号可用；超大文件单独一轮处理，避免拖住整批。
+    items = sorted(candidates.values(), key=lambda x: x["mb"])
     if args.limit:
         items = items[: args.limit]
 
