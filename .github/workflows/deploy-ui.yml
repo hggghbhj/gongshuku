@@ -50,5 +50,8 @@ jobs:
             echo "$code $u"
             [ "$code" = "200" ] || exit 1
           done
-          curl -fsS --max-time 20 "https://gongshuku.pages.dev/api/request?config=1" | grep -q '"enabled"' && echo "求书接口已上线"
+          req=$(curl -fsS --max-time 20 "https://gongshuku.pages.dev/api/request?config=1")
+          echo "$req"
+          echo "$req" | grep -q '"enabled":true' || { echo "D1 求书接口未启用"; exit 1; }
+          echo "D1 求书接口已启用"
           curl -fsS --max-time 20 "https://gongshuku.pages.dev/" | grep -q "收录说明书" && echo "首页数据正常"

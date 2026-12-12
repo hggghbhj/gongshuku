@@ -1,3 +1,8 @@
 name = "gongshuku"
 compatibility_date = "2026-09-01"
 pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gongshuku-requests"
+database_id = "e3e20307-dd15-47f7-8218-cbed83f943d5"
