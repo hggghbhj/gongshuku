@@ -1,0 +1,29 @@
+name: 更新求书工单（一次性）
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 将 ACS380 工单标记为已上线
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          SQL="UPDATE requests SET status='online', source_url='https://library.e.abb.com/public/8cfcf897f7454598a797416d6e585926/3AXD50000041410_zh_1_H_ACS380%20drives%20hardware%20manual.pdf', admin_note='已收录 ABB ACS380 官方硬件手册、固件手册和产品样本，站内搜索 ACS380 可查看。', updated_at='$NOW' WHERE id='GSK-20261212-343X';"
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --command="$SQL"
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --command="SELECT id,status,source_url,admin_note,updated_at FROM requests WHERE id='GSK-20261212-343X';" | tee /tmp/ticket-result.txt
+          echo "### 工单更新结果" >> "$GITHUB_STEP_SUMMARY"
+          sed -n '1,80p' /tmp/ticket-result.txt >> "$GITHUB_STEP_SUMMARY"
