@@ -149,6 +149,8 @@ def main():
         print(f"本轮抽检 {LIMIT} 条（下轮偏移 {off}），约 {(n+LIMIT-1)//LIMIT} 轮覆盖全站")
     bad=[]
     bad_by_brand={}
+    warn=[]
+    warn_by_brand={}
     checked=0
     for i,d in enumerate(pdf_docs):
         url=d.get("pdf","")
@@ -158,20 +160,30 @@ def main():
         checked+=1
         if not is_pdf_ok(status,ct,cl):
             reason=f"status={status},ct={ct},size={cl}"
-            bad.append({"brand":brand,"title":title,"url":url,"reason":reason})
-            bad_by_brand.setdefault(brand,[]).append(url)
-            print(f"  [异常] {brand} | {title} | {reason}")
+            # 只有 404/410 才是确认死链，才允许前端隐藏/降权；
+            # 403、超时、厂商反爬返回的 HTML 拦截页只记警告，避免误伤可正常打开的资料。
+            if status in (404,410):
+                bad.append({"brand":brand,"title":title,"url":url,"reason":reason})
+                bad_by_brand.setdefault(brand,[]).append(url)
+                print(f"  [死链] {brand} | {title} | {reason}")
+            else:
+                warn.append({"brand":brand,"title":title,"url":url,"reason":reason})
+                warn_by_brand.setdefault(brand,[]).append(url)
+                print(f"  [警告] {brand} | {title} | {reason}")
         if (i+1)%50==0:
             print(f"  已检查 {i+1}/{len(pdf_docs)}，异常 {len(bad)}")
         time.sleep(0.1)  # 避免请求过快
-    print(f"\n检查完成：共 {checked} 份，异常 {len(bad)} 份")
-    # 写入异常报告
+    print(f"\n检查完成：共 {checked} 份，确认死链 {len(bad)} 份，警告 {len(warn)} 份")
+    # 写入异常报告：bad_* 只放确认死链；warn_* 放反爬/超时，不参与前端隐藏
     report={
         "check_time":time.strftime("%Y-%m-%d %H:%M:%S",time.localtime()),
         "total":checked,
         "bad_count":len(bad),
         "bad_by_brand":{k:len(v) for k,v in bad_by_brand.items()},
         "bad_links":bad,
+        "warn_count":len(warn),
+        "warn_by_brand":{k:len(v) for k,v in warn_by_brand.items()},
+        "warn_links":warn,
     }
     with open("../dist/data/health_report.json","w",encoding="utf-8") as f:
         json.dump(report,f,ensure_ascii=False,indent=1)

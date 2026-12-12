@@ -1,12 +1,11 @@
 {
  "check_time": "2026-12-12 05:07:56",
  "total": 2000,
- "bad_count": 1721,
- "bad_by_brand": {
-  "松下电器": 1144,
-  "英威腾": 577
- },
- "bad_links": [
+ "bad_count": 0,
+ "bad_by_brand": {},
+ "bad_links": [],
+ "warn_count": 1721,
+ "warn_links": [
   {
    "brand": "松下电器",
    "title": "[英文] EnerVisualizeR Sample Code",
@@ -10333,5 +10332,9 @@
    "url": "https://files.invt.com.cn/upload/download/2026-12/TS200系列可编程控制器用户手册_ V1.1.pdf",
    "reason": "status=error,ct=None,size=0"
   }
- ]
+ ],
+ "warn_by_brand": {
+  "松下电器": 1144,
+  "英威腾": 577
+ }
 }
