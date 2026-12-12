@@ -78,7 +78,7 @@ jobs:
           )
           print('SQL prepared for', ticket, status)
           PY
-          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file=/tmp/update-ticket.sql
-          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file=/tmp/select-ticket.sql | tee /tmp/ticket-result.txt
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --command="$(tr '\n' ' ' < /tmp/update-ticket.sql)"
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --command="$(tr '\n' ' ' < /tmp/select-ticket.sql)" | tee /tmp/ticket-result.txt
           echo "### 工单更新结果" >> "$GITHUB_STEP_SUMMARY"
           sed -n '1,80p' /tmp/ticket-result.txt >> "$GITHUB_STEP_SUMMARY"
