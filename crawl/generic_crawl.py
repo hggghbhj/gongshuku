@@ -343,7 +343,7 @@ BRAND_SITES = {
     },
     "festo": {
         "b": "费斯托FESTO",
-        "start": ["https://www.festo.com.cn/zh/c/service/downloads/"],
+        "start": ["https://www.festo.com.cn/cn/zh/e/support/technical-documentation-id_1907109"],
     },
     "chelic": {
         "b": "气立可",

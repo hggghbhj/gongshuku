@@ -105,6 +105,7 @@ BAD_HOSTS = (
     "facebook.com", "linkedin.com", "pinterest.com", "scribd.com", "manualslib.com",
     "manualsbrain.com", "manualzz.com", "usermanual.wiki", "pdfcoffee.com",
     "dokumen.pub", "vdocuments", "studylib.net", "coursehero.com",
+    "tup.tsinghua.edu.cn", "tsinghua.edu.cn",
 )
 CERT = re.compile(r"证书|认证|certif|rohs|reach|\biso\b|\bul\b|\bcb\b|专利|patent|msds|sds", re.I)
 GENERIC_TITLE = re.compile(r"^(pdf|下载|点击下载|说明书|用户手册|使用手册|产品手册|手册)$", re.I)
