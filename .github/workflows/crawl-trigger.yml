@@ -58,8 +58,37 @@ jobs:
           echo "running=$n" >> "$GITHUB_OUTPUT"
           echo "进行中/排队中的采集任务数：$n"
 
+      - name: 检查最近一小时是否已尝试采集
+        id: recent
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 取消/失败也会留下 run，避免调度器因 last_run 未更新而反复补发，
+          # 形成“取消一个又排一个”的队列风暴。
+          python3 - <<'PY'
+          import json, os, subprocess
+          from datetime import datetime, timezone, timedelta
+          raw = subprocess.check_output([
+              "gh", "run", "list", "--repo", os.environ["GITHUB_REPOSITORY"],
+              "--workflow=auto-crawl.yml", "--limit", "30", "--json", "createdAt",
+          ], text=True)
+          runs = json.loads(raw)
+          now = datetime.now(timezone.utc)
+          recent = 0
+          for r in runs:
+              try:
+                  t = datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
+              except Exception:
+                  continue
+              if now - t < timedelta(hours=1):
+                  recent += 1
+          print("最近一小时采集运行数：%d" % recent)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("recent=%d\n" % recent)
+          PY
+
       - name: 触发云端采集
-        if: (steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch') && steps.running.outputs.running == '0'
+        if: (github.event_name == 'workflow_dispatch' || (steps.due.outputs.due == 'true' && steps.recent.outputs.recent == '0')) && steps.running.outputs.running == '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
