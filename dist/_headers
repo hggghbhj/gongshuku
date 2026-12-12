@@ -7,8 +7,14 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'
-# 求书管理页：不公开索引、不缓存；数据接口仍需 REQUEST_ADMIN_TOKEN
+# 求书管理页：服务端 Basic 登录 + 不公开索引、不缓存；数据接口同时支持后台账号与 REQUEST_ADMIN_TOKEN
 /admin
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, must-revalidate
+/admin/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, must-revalidate
+/admin/index.html
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store, must-revalidate
 /admin.html
