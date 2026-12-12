@@ -19,6 +19,9 @@ import time
 from datetime import datetime, timezone
 
 import requests
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
@@ -107,15 +110,20 @@ def download(url, dest, timeout=180):
         shutil.copyfile(src, dest)
     else:
         last = None
-        for attempt in range(3):
+        host = url.split("/")[2].lower()
+        referer = {
+            "siglent.oss-cn-shenzhen.aliyuncs.com": "https://www.siglent.com/",
+            "files.invt.com.cn": "https://www.invt.com/",
+        }.get(host, "https://" + host + "/")
+        for attempt in range(4):
             try:
-                host = url.split("/")[2]
                 with requests.get(
                     url,
-                    headers={"User-Agent": UA, "Accept": "application/pdf,application/octet-stream,*/*;q=0.8", "Referer": "https://" + host + "/"},
+                    headers={"User-Agent": UA, "Accept": "application/pdf,application/octet-stream,*/*;q=0.8", "Referer": referer},
                     stream=True,
                     timeout=(15, timeout),
                     allow_redirects=True,
+                    verify=attempt < 2,
                 ) as r:
                     if r.status_code not in (200, 206):
                         raise RuntimeError("HTTP %s" % r.status_code)
@@ -138,7 +146,7 @@ def download(url, dest, timeout=180):
                 last = e
                 if os.path.exists(dest):
                     os.remove(dest)
-                if attempt < 2:
+                if attempt < 3:
                     time.sleep(2 + attempt * 3)
         else:
             raise RuntimeError(str(last) if last else "下载失败")
