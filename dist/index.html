@@ -1299,11 +1299,14 @@ function onSug(v,where){
   v=v.trim();
   if(!v){hideSug();return;}
   const terms=smartTerms(v);
-  // 识别品牌（中文/英文品牌名）
+  // 识别品牌（中文/英文品牌名）；像 ACS510 里的 ACS 只是品牌片段，不能把整条查询锁到 ACS 品牌
   let brand=null;
   for(const t of terms){
     const hit=BRANDS.find(b=>norm(b.n)===t||(b.en&&norm(b.en)===t));
-    if(hit){brand=hit.n;break;}
+    if(!hit)continue;
+    const longerModel=terms.some(x=>x!==t&&x.length>t.length&&x.indexOf(t)===0&&/\d/.test(x));
+    if(longerModel)continue;
+    brand=hit.n;break;
   }
   const isBrand=t=>BRANDS.some(b=>norm(b.n)===t||(b.en&&norm(b.en)===t));
   const modelTerms=terms.filter(t=>!isBrand(t));
@@ -1317,16 +1320,25 @@ function onSug(v,where){
     });
   }
   // 文档型号匹配：识别到品牌则限定品牌；所有非品牌词都要命中
-  const seen=new Set();
-  for(const d of DOCS){
-    if(items.length>=24)break;
-    if(brand&&d.b!==brand)continue;
-    const ok=modelTerms.length?modelTerms.every(t=>d._sx.includes(t)||brandHit(d,t)):d._sx.includes(qn);
-    if(ok){
-      const key=d.t.slice(0,30);
-      if(!seen.has(key)){seen.add(key);items.push({k:'d',label:d.t,meta:d.b||'',d:d});}
+  // 若品牌识别错误导致 0 条，自动去掉品牌限制再匹配一次（如 ACS 510、ACS510）
+  function collectDocItems(useBrand, exactOnly){
+    const out=[];const seen=new Set();
+    for(const d of DOCS){
+      if(items.length+out.length>=24)break;
+      if(!exactOnly&&useBrand&&brand&&d.b!==brand)continue;
+      const ok=exactOnly?d._sx.includes(qn):(modelTerms.length?modelTerms.every(t=>d._sx.includes(t)||brandHit(d,t)):d._sx.includes(qn));
+      if(ok){
+        const key=d.t.slice(0,30);
+        if(!seen.has(key)){seen.add(key);out.push({k:'d',label:d.t,meta:d.b||'',d:d});}
+      }
     }
+    return out;
   }
+  // 先按完整查询（忽略大小写/空格/横杠）优先；像 ACS 510 不应被品牌 ACS 抢走
+  let docItems=collectDocItems(false,true);
+  if(!docItems.length)docItems=collectDocItems(true,false);
+  if(!docItems.length&&brand)docItems=collectDocItems(false,false);
+  items.push(...docItems);
   sugItems=items.slice(0,12);sugIdx=-1;
   if(!sugItems.length){box.innerHTML='<div class="sug-item" style="color:var(--mut)">未找到匹配，回车搜索全部说明书</div>';box.classList.add('show');return;}
   let h='';
