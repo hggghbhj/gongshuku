@@ -34,6 +34,7 @@ jobs:
           cp dist/data/stats.json backup/site-data/ 2>/dev/null || true
           cp dist/data/health_report.json backup/site-data/ 2>/dev/null || true
           cp dist/data/bad_links.json backup/site-data/ 2>/dev/null || true
+          cp dist/data/link_audit.json backup/site-data/ 2>/dev/null || true
           cp dist/data/docs-*.js backup/site-data/ 2>/dev/null || true
           cp dist/sitemap-docs.xml backup/site-data/ 2>/dev/null || true
           du -sh backup

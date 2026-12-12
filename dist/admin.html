@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>工书库 · 求书管理</title>
+<title>工书库 · 运营后台</title>
 <style>
   :root{
     --bg:#f4f7fb;--card:#fff;--ink:#17212b;--ink2:#3d4d61;--mut:#6f7f93;
@@ -57,13 +57,26 @@
   .msg{font-size:12.5px;margin-left:4px}
   .empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:12px}
   code{font-family:var(--mono);background:#f2f5f9;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
-  @media(max-width:680px){.ticket-body{grid-template-columns:1fr}.head{align-items:flex-start}.head a{font-size:12px}}
+  .health-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+  .hstat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdff}
+  .hstat b{display:block;font-size:20px;line-height:1.25;font-weight:800}
+  .hstat span{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+  .hitem{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;padding:12px 14px;margin-top:10px;background:#fff}
+  .hitem.warn{border-left-color:var(--amber)}
+  .hitem .ticket-top{margin-bottom:2px}
+  .hitem .hurl{font-family:var(--mono);font-size:11.5px;line-height:1.5;word-break:break-all;margin-top:8px}
+  .hitem .hurl a{color:var(--blue);text-decoration:none}
+  .hitem .hurl a:hover{text-decoration:underline}
+  .health-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .health-tools input{width:240px;max-width:100%;padding:8px 10px}
+  .health-tools select{width:auto;min-width:130px;padding:8px 10px}
+  @media(max-width:680px){.health-stats{grid-template-columns:1fr 1fr}.ticket-body{grid-template-columns:1fr}.head{align-items:flex-start}.head a{font-size:12px}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap head">
-    <div class="brand">工书库 · 求书管理<small>仅管理员使用，不对外公开</small></div>
+    <div class="brand">工书库 · 运营后台<small>求书 / 纠错 / 异常队列，仅管理员使用</small></div>
     <a href="/">← 返回站点</a>
   </div>
 </header>
@@ -99,6 +112,29 @@
     </div>
     <div class="count" id="fixCount">正在读取…</div>
     <div id="fixList"></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2 style="margin:0">异常队列</h2>
+      <div class="filter">
+        <select id="healthFilter">
+          <option value="bad" selected>确认坏链</option>
+          <option value="warn">警告 / 待复核</option>
+          <option value="all">全部异常</option>
+        </select>
+        <button id="healthRefresh">刷新</button>
+      </div>
+    </div>
+    <p class="hint" style="margin:0 0 8px">确认坏链会被前台自动隐藏；警告多为厂商 403、反爬 HTML 或超时，不代表一定失效，只进入人工复核。</p>
+    <div class="health-stats" id="healthStats"></div>
+    <div class="health-tools">
+      <input id="healthSearch" placeholder="过滤品牌 / 标题 / URL">
+      <button id="healthCopy">复制当前列表链接</button>
+      <a class="status" href="/data/health_report.json" target="_blank" rel="noopener">查看原始健康报告 ↗</a>
+    </div>
+    <div class="count" id="healthCount">正在读取…</div>
+    <div id="healthList"></div>
   </section>
 </main>
 <script>
@@ -179,10 +215,96 @@
   $('fixRefresh').onclick=loadFix;
   $('fixStatusFilter').onchange=loadFix;
   $('fixList').addEventListener('click',function(e){var b=e.target.closest('[data-fixact]');if(b)saveFix(b.closest('[data-fix]').getAttribute('data-fix'),b.getAttribute('data-fixact'),b)});
+
+  /* ---------- 异常队列：确认坏链 + 健康巡检警告 ---------- */
+  var healthRows=[];
+  var healthVisible=[];
+  function safeHref(u){
+    try{var x=new URL(u,location.origin);if(x.protocol==='http:'||x.protocol==='https:')return x.href}catch(e){}
+    return '';
+  }
+  function copyText(text,btn){
+    var done=function(){if(btn){var old=btn.textContent;btn.textContent='已复制';setTimeout(function(){btn.textContent=old},1200)}};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){})}
+    else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(t)}
+  }
+  function loadHealth(){
+    $('healthCount').textContent='正在读取…';
+    Promise.all([
+      api('/data/bad_links.json?cb='+Date.now()),
+      api('/data/health_report.json?cb='+Date.now()),
+      api('/data/link_audit.json?cb='+Date.now())
+    ]).then(function(res){
+      var badMap=(res[0].ok&&res[0].j&&typeof res[0].j==='object'&&!Array.isArray(res[0].j))?res[0].j:{};
+      var report=(res[1].ok&&res[1].j&&typeof res[1].j==='object')?res[1].j:{};
+      var audit=(res[2].ok&&res[2].j&&typeof res[2].j==='object')?res[2].j:{};
+      var meta={};
+      (report.bad_links||[]).concat(report.warn_links||[]).forEach(function(x){if(x&&x.url)meta[x.url]=x});
+      var rows=[], seen={};
+      Object.keys(badMap).forEach(function(u){
+        var v=badMap[u]||{}, m=meta[u]||{};
+        seen[u]=1;
+        rows.push({kind:'bad',url:u,reason:(v&&v.r)||'bad',t:(v&&v.t)||'',brand:(v&&v.b)||m.brand||'',title:(v&&v.n)||m.title||'',note:m.reason||''});
+      });
+      (report.bad_links||[]).forEach(function(x){
+        if(!x||!x.url||seen[x.url])return;seen[x.url]=1;
+        rows.push({kind:'bad',url:x.url,reason:'health-404',t:report.check_time||'',brand:x.brand||'',title:x.title||'',note:x.reason||''});
+      });
+      (report.warn_links||[]).forEach(function(x){
+        if(!x||!x.url||seen[x.url])return;seen[x.url]=1;
+        rows.push({kind:'warn',url:x.url,reason:'health-warn',t:report.check_time||'',brand:x.brand||'',title:x.title||'',note:x.reason||''});
+      });
+      rows.sort(function(a,b){return (a.kind===b.kind)?0:(a.kind==='bad'?-1:1)});
+      healthRows=rows;
+      var badCount=rows.filter(function(x){return x.kind==='bad'}).length, warnCount=rows.filter(function(x){return x.kind==='warn'}).length;
+      var last=audit.last_run||report.check_time||'';
+      if(!last){for(var i=0;i<rows.length;i++){if(rows[i].t){last=rows[i].t;break}}}
+      var sample=audit.checked||report.total||0;
+      $('healthStats').innerHTML=
+        '<div class="hstat"><b style="color:var(--red)">'+badCount+'</b><span>确认坏链（前台已隐藏）</span></div>'+
+        '<div class="hstat"><b style="color:var(--amber)">'+warnCount+'</b><span>警告 / 待复核</span></div>'+
+        '<div class="hstat"><b>'+sample+'</b><span>本轮巡检样本</span></div>'+
+        '<div class="hstat"><b style="font-size:12px;line-height:1.5">'+esc(last||'未知')+'</b><span>最近巡检时间</span></div>';
+      renderHealth();
+    }).catch(function(){
+      $('healthCount').textContent='读取失败';
+      $('healthList').innerHTML='<div class="empty">无法读取健康报告，请检查 /data/health_report.json 是否已生成</div>';
+    });
+  }
+  function renderHealth(){
+    var kind=$('healthFilter').value, q=($('healthSearch').value||'').trim().toLowerCase();
+    healthVisible=healthRows.filter(function(r){
+      if(kind!=='all'&&r.kind!==kind)return false;
+      if(!q)return true;
+      return ((r.brand||'')+' '+(r.title||'')+' '+r.url+' '+(r.note||'')).toLowerCase().indexOf(q)>=0;
+    });
+    $('healthCount').textContent='显示 '+Math.min(250,healthVisible.length)+' 条 / 共 '+healthVisible.length+' 条';
+    if(!healthVisible.length){$('healthList').innerHTML='<div class="empty">当前筛选下没有异常</div>';return}
+    var html=healthVisible.slice(0,250).map(function(r){
+      var href=safeHref(r.url), isBad=r.kind==='bad';
+      var badge=isBad?'<span class="badge not_found">确认坏链</span>':'<span class="badge pending">警告</span>';
+      var title=(r.brand?('<b>'+esc(r.brand)+'</b> · '):'')+(r.title?esc(r.title):'<span style="color:var(--mut)">未关联标题</span>');
+      return '<article class="hitem '+(isBad?'':'warn')+'">'+
+        '<div class="ticket-top"><div>'+badge+' <span class="meta" style="display:inline">'+esc(r.reason||'')+'</span></div><span class="meta">'+esc(r.t||'')+'</span></div>'+
+        '<div class="meta" style="margin-top:4px">'+title+'</div>'+
+        '<div class="hurl">'+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(r.url)+'</a>':esc(r.url))+'</div>'+
+        (r.note?'<div class="meta">检测详情：'+esc(r.note)+'</div>':'')+
+        '<div class="ticket-actions"><button data-copy="'+esc(r.url)+'">复制链接</button>'+(href?'<a class="status" href="'+esc(href)+'" target="_blank" rel="noopener">打开链接 ↗</a>':'')+'</div>'+
+      '</article>';
+    }).join('');
+    if(healthVisible.length>250)html+='<div class="empty">还有 '+(healthVisible.length-250)+' 条未显示，请用筛选缩小范围</div>';
+    $('healthList').innerHTML=html;
+  }
+  $('healthRefresh').onclick=loadHealth;
+  $('healthFilter').onchange=renderHealth;
+  $('healthSearch').oninput=renderHealth;
+  $('healthCopy').onclick=function(){copyText(healthVisible.slice(0,250).map(function(r){return r.url}).join('\n'),this)};
+  $('healthList').addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(b)copyText(b.getAttribute('data-copy'),b)});
+
   $('refresh').onclick=load;
   $('statusFilter').onchange=load;
   $('list').addEventListener('click',function(e){var b=e.target.closest('[data-act=save]');if(b)save(b.closest('.ticket-card'))});
-  load();loadFix();
+  load();loadFix();loadHealth();
 })();
 </script>
 </body>

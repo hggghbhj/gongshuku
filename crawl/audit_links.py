@@ -7,7 +7,7 @@
 只把“确定坏”的链接写入 bad_links：404/403/410/5xx（重试后仍失败）或返回 HTML/非 PDF。
 超时、连接重置等不确定情况保持原状态，不误伤正常链接。
 """
-import argparse, glob, json, os, random, re, shutil, sys, time, urllib.parse
+import argparse, glob, json, os, random, re, shutil, sys, threading, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,15 +35,41 @@ def previewable(url):
     return url.startswith("/pdfs/") or re.search(r"\.pdf(\?|#|$)", url, re.I) is not None
 
 
-def check_one(url, timeout=(6, 14)):
-    """返回 (ok, status, ct, reason)。ok=None 表示不确定。"""
-    target = url if url.startswith("/") else "/api/proxy/pdf?url=" + urllib.parse.quote(url, safe="")
-    if target.startswith("/"):
-        target = ORIGIN + target
-    try:
+def write_json(path, obj):
+    """原子写入，避免巡检被中断时留下半个 JSON 导致前台读取失败。"""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+_TLS = threading.local()
+
+def _session():
+    if not hasattr(_TLS, "session"):
         import requests
-        r = requests.get(target, headers={"User-Agent": UA, "Range": "bytes=0-2047",
-                                          "Accept": "application/pdf,*/*"}, timeout=timeout, allow_redirects=True)
+        _TLS.session = requests.Session()
+    return _TLS.session
+
+
+def check_one(url, timeout=(6, 14), direct=False):
+    """返回 (ok, status, ct, reason)。ok=None 表示不确定。"""
+    if direct:
+        # 直连模式用于快速全量排查死链（404/410），不经过站内代理，
+        # 也不把厂商 WAF 返回的 403/HTML 当作坏链。
+        target = (ORIGIN + url) if url.startswith("/") else url
+        host = urllib.parse.urlsplit(target).netloc
+        headers = {"User-Agent": UA, "Range": "bytes=0-2047",
+                   "Accept": "application/pdf,*/*",
+                   "Referer": "https://" + host + "/"}
+    else:
+        target = url if url.startswith("/") else "/api/proxy/pdf?url=" + urllib.parse.quote(url, safe="")
+        if target.startswith("/"):
+            target = ORIGIN + target
+        headers = {"User-Agent": UA, "Range": "bytes=0-2047",
+                   "Accept": "application/pdf,*/*"}
+    try:
+        r = _session().get(target, headers=headers, timeout=timeout, allow_redirects=True)
         status = r.status_code
         ct = (r.headers.get("content-type") or "").split(";")[0].strip().lower()
         body = r.content[:8]
@@ -55,6 +81,18 @@ def check_one(url, timeout=(6, 14)):
                 return True, status, ct, "pdf-ct"
             # 不是 .pdf 的地址可能本来就是官网下载页，HTML 不代表坏链
             return (False if previewable(url) else None), status, ct, ("notpdf" if previewable(url) else "landing")
+        if status == 400 and previewable(url) and not direct:
+            # 少数源站不接受 Range，回退整包 GET 再判一次，避免把正常 PDF 误判为坏链
+            try:
+                r2 = _session().get(target, headers={"User-Agent": UA,
+                                                     "Accept": "application/pdf,*/*"},
+                                    timeout=timeout, allow_redirects=True)
+                if r2.status_code in (200, 206) and r2.content[:8].startswith(b"%PDF"):
+                    return True, r2.status_code, (r2.headers.get("content-type") or "").split(";")[0].strip().lower(), "pdf"
+                if r2.status_code in (403, 404, 410, 451):
+                    return False, r2.status_code, (r2.headers.get("content-type") or "").split(";")[0].strip().lower(), "http-%d" % r2.status_code
+            except Exception:
+                pass
         if status in (400, 404, 410, 451):
             return False, status, ct, "http-%d" % status
         if status >= 500:
@@ -68,13 +106,21 @@ def check_one(url, timeout=(6, 14)):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=400)
+    ap.add_argument("--limit", type=int, default=400, help="本轮最多检查多少条；0 表示全部")
+    ap.add_argument("--workers", type=int, default=24, help="并发数")
     ap.add_argument("--cooldown", type=int, default=24, help="同一条链接多少小时内不重复检查")
     ap.add_argument("--timeout", type=int, default=14)
     ap.add_argument("--previewable", action="store_true", help="只巡检 .pdf / 站内 /pdfs 链接")
+    ap.add_argument("--direct", action="store_true", help="直连源站巡检；仅用于快速全量找 404/410")
+    ap.add_argument("--dead-only", action="store_true", help="只把 404/410/451 记为坏链，WAF/HTML 一律记为不确定")
     args = ap.parse_args()
 
     docs = load_docs()
+    doc_meta = {}
+    for d in docs:
+        u = str(d.get("pdf") or "").strip()
+        if u and u not in doc_meta:
+            doc_meta[u] = (str(d.get("b") or ""), str(d.get("t") or ""))
     urls = list(dict.fromkeys([d.get("pdf") for d in docs if d.get("pdf")]))
     print("文档 %d 条，唯一链接 %d 条" % (len(docs), len(urls)))
     if args.previewable:
@@ -103,36 +149,42 @@ def main():
     random.shuffle(stale)
     stale.sort(key=last_ts)
     todo = rel + stale
-    # 去重并截断
+    # 去重并截断；limit=0 表示全部检查
     seen, pick = set(), []
     for u in todo:
         if u in seen:
             continue
         seen.add(u)
         pick.append(u)
-        if len(pick) >= args.limit:
+        if args.limit > 0 and len(pick) >= args.limit:
             break
-    print("本轮巡检 %d 条（相对路径 %d 条优先）" % (len(pick), len(rel)))
+    print("本轮巡检 %d 条（相对路径 %d 条优先，并发 %d）" % (len(pick), len(rel), max(1, args.workers)))
 
     results = {}
     def work(u):
-        ok, status, ct, reason = check_one(u, timeout=(6, args.timeout))
+        ok, status, ct, reason = check_one(u, timeout=(6, args.timeout), direct=args.direct)
         if ok is None and reason.startswith("http-5"):
             # 5xx 可能是上游临时故障，重试一次再定性
             time.sleep(0.8)
-            ok, status, ct, reason = check_one(u, timeout=(6, args.timeout))
+            ok, status, ct, reason = check_one(u, timeout=(6, args.timeout), direct=args.direct)
         return u, ok, status, ct, reason
 
-    with ThreadPoolExecutor(max_workers=16) as ex:
-        for u, ok, status, ct, reason in ex.map(work, pick):
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
+        for i, (u, ok, status, ct, reason) in enumerate(ex.map(work, pick), 1):
             results[u] = (ok, status, ct, reason)
             checked[u] = [now, 1 if ok else (0 if ok is False else -1), status, reason, ct]
+            if i % 200 == 0:
+                print("  进度 %d/%d" % (i, len(pick)), flush=True)
 
     bad = {}
+    dead_reasons = ("http-404", "http-410", "http-451")
     for u, (ok, status, ct, reason) in results.items():
+        if args.dead_only and reason not in dead_reasons:
+            continue
         if ok is False and reason != "landing" and not (reason == "notpdf" and not previewable(u)):
             bad[u] = reason
-    # 保留之前已确认坏、但本轮没抽到的链接（超过 7 天没复核的丢弃，给恢复机会）
+    # 保留之前已确认坏、但本轮没抽到的链接（超过 7 天没复核的丢弃，给恢复机会）。
+    # dead_only 只限制“本轮新判定”，不清空之前已经确认的坏链名单。
     for u, v in checked.items():
         if u in results:
             continue
@@ -143,11 +195,16 @@ def main():
 
     state["checked"] = checked
     state["last_run"] = time.strftime("%Y-%m-%d %H:%M:%S")
-    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    # 前端只读这个轻量文件
-    out = {u: {"r": r, "t": state["last_run"]} for u, r in bad.items()}
-    json.dump(out, open(os.path.join(DIST, "data", "bad_links.json"), "w", encoding="utf-8"),
-              ensure_ascii=False, separators=(",", ":"))
+    write_json(STATE, state)
+    audit_meta = {"last_run": state["last_run"], "checked": len(results),
+                  "total_checked": len(checked), "bad": len(bad),
+                  "workers": max(1, args.workers), "mode": "direct" if args.direct else "proxy"}
+    write_json(os.path.join(DIST, "data", "link_audit.json"), audit_meta)
+    # 前端只读这个轻量文件；b/n 附带品牌和标题，后台异常队列无需再拉全量索引
+    out = {u: {"r": r, "t": state["last_run"],
+               "b": doc_meta.get(u, ("", ""))[0],
+               "n": doc_meta.get(u, ("", ""))[1]} for u, r in bad.items()}
+    write_json(os.path.join(DIST, "data", "bad_links.json"), out)
     print("确认坏链 %d 条 / 本轮 %d 条，累计已检查 %d 条" % (len(bad), len(results), len(checked)))
     for u, r in list(bad.items())[:12]:
         print("  BAD", r, u[:110])
