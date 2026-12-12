@@ -1,0 +1,48 @@
+name: 工书库每日备份
+
+# 北京时间每天 02:00 备份 D1 工单和站点数据文件；GitHub Actions 产物保留 90 天。
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 备份 D1 工单
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python crawl/backup_d1.py
+
+      - name: 备份站点数据文件
+        run: |
+          mkdir -p backup/site-data
+          cp dist/data/stats.json backup/site-data/ 2>/dev/null || true
+          cp dist/data/health_report.json backup/site-data/ 2>/dev/null || true
+          cp dist/data/bad_links.json backup/site-data/ 2>/dev/null || true
+          cp dist/data/docs-*.js backup/site-data/ 2>/dev/null || true
+          cp dist/sitemap-docs.xml backup/site-data/ 2>/dev/null || true
+          du -sh backup
+          ls -lh backup | head
+
+      - name: 上传备份产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: gongshuku-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error

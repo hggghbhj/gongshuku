@@ -985,9 +985,9 @@ function searchDocs(q){
   if(S.pdfOnly)res=res.filter(r=>canPreviewUrl(r.d.pdf));
   if(S.latestOnly)res=res.filter(r=>r.d.latest);
   if(S.favOnly)res=res.filter(r=>FAVS.has(r.d.pdf));
-  // 同一份文件被多次入库时只保留一张卡片，避免搜索结果里出现完全重复的条目
+  // 同一份文件被多次入库时只保留一张卡片；同一 PDF 即使标题略有差异也视为重复
   const _seenDoc=new Set();
-  res=res.filter(function(r){const k=(r.d.pdf||'')+'|'+(r.d.t||'');if(_seenDoc.has(k))return false;_seenDoc.add(k);return true;});
+  res=res.filter(function(r){const k=r.d.pdf?('u:'+r.d.pdf):('t:'+(r.d.t||''));if(_seenDoc.has(k))return false;_seenDoc.add(k);return true;});
   // 明确 404/410 的死链不进入结果列表；403/WAF 仍保留提示
   if(window.BAD_URLS)res=res.filter(function(r){return !isDeadUrl(r.d.pdf);});
   if(S.sort==='rel')res.sort((a,b)=>b.sc-a.sc||(b.d.pdf?1:0)-(a.d.pdf?1:0)||(b.d.d>a.d.d?1:-1));

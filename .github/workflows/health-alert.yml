@@ -1,0 +1,84 @@
+name: 工书库健康告警
+
+# 每 2 小时检查一次云端状态；只有明确异常才让任务失败，触发 GitHub 通知。
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: 检查云端状态与 PDF 抽检
+        run: |
+          python3 - <<'PY'
+          import datetime, json, sys, urllib.request
+
+          BASE = "https://gongshuku.pages.dev"
+
+          def get(path, timeout=45):
+              req = urllib.request.Request(BASE + path, headers={"User-Agent": "gsk-health-alert"})
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          errors = []
+          warnings = []
+          try:
+              st = get("/api/status")
+              h = get("/api/health?full=1")
+          except Exception as e:
+              print(f"::error::站点接口请求失败：{e}")
+              sys.exit(1)
+
+          print("status:", json.dumps(st, ensure_ascii=False))
+          print("health.overall:", h.get("overall"), "bad:", h.get("pdfChecks", {}).get("bad"), "/", h.get("pdfChecks", {}).get("total"))
+
+          if not st.get("ok"):
+              errors.append("status.ok 不是 true")
+          if st.get("updating"):
+              warnings.append("当前正在采集（updating=true），暂不判失败")
+          last = str(st.get("last_run") or "").strip()
+          if last:
+              try:
+                  # 站点统计使用北京时间；GitHub runner 是 UTC，显式按 UTC+8 解析
+                  t = datetime.datetime.strptime(last, "%Y-%m-%d %H:%M:%S").replace(
+                      tzinfo=datetime.timezone(datetime.timedelta(hours=8))
+                  )
+                  age = (datetime.datetime.now(datetime.timezone.utc) - t.astimezone(datetime.timezone.utc)).total_seconds()
+                  print(f"last_run 年龄：{age/3600:.2f} 小时")
+                  if age > 4 * 3600 and not st.get("updating"):
+                      errors.append(f"采集超过 4 小时未更新（last_run={last}）")
+              except Exception as e:
+                  warnings.append(f"last_run 解析失败：{e}")
+          else:
+              errors.append("status 缺少 last_run")
+
+          static = h.get("staticAssets", {})
+          if static and not static.get("ok"):
+              errors.append("静态资源自检失败")
+
+          pdf = h.get("pdfChecks", {})
+          total = int(pdf.get("total") or 0)
+          bad = int(pdf.get("bad") or 0)
+          if total:
+              ratio = bad / total
+              print(f"PDF 抽检异常率：{bad}/{total} ({ratio:.0%})")
+              threshold = max(3, int(total * 0.3))
+              if bad >= threshold:
+                  errors.append(f"PDF 抽检异常过多：{bad}/{total}")
+              elif bad:
+                  warnings.append(f"有 {bad} 条抽检异常，未达到告警阈值")
+
+          for w in warnings:
+              print(f"::warning::{w}")
+          if errors:
+              for e in errors:
+                  print(f"::error::{e}")
+              sys.exit(1)
+          print("健康告警检查通过")
+          PY
