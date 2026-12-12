@@ -56,10 +56,11 @@ def version_label(d):
     if v:
         return v
     t = str(d.get("t") or "")
-    m = re.search(r"(?i)(?:^|[\s_\-(（])(?:v|ver\.?|version)\s*([0-9]+(?:\.[0-9]+){0,2})", t)
+    # 只把明确的版本写法当版本；V90、V20 这类通常是型号，不能误标。
+    m = re.search(r"(?i)(?:版本|version|ver\.?)\s*[:：]?\s*([0-9]+(?:\.[0-9]+){0,2})", t)
     if m:
         return "V" + m.group(1)
-    m = re.search(r"版本\s*[:：]?\s*([0-9]+(?:\.[0-9]+){0,2})", t)
+    m = re.search(r"(?i)(?:^|[\s_\-(（])v\s*([0-9]+\.[0-9]+(?:\.[0-9]+)?)", t)
     if m:
         return "V" + m.group(1)
     return ""
@@ -69,7 +70,8 @@ def base_title(title):
     """去掉版本、年份、语言、文档类型，得到用于“同型号不同版本”归组的标题。"""
     s = str(title or "")
     s = re.sub(r"\.pdf$", "", s, flags=re.I)
-    s = re.sub(r"(?i)\b(?:v|ver\.?|version|rev\.?)\s*[0-9][0-9A-Za-z.\-]*", "", s)
+    s = re.sub(r"(?i)\b(?:version|ver\.?|rev\.?)\s*[0-9][0-9A-Za-z.\-]*", "", s)
+    s = re.sub(r"(?i)\bv\s*[0-9]+\.[0-9]+(?:\.[0-9]+)?", "", s)
     s = re.sub(r"第\s*[0-9一二三四五六七八九十]+\s*版", "", s)
     s = re.sub(r"版本\s*[:：]?\s*[0-9A-Za-z.\-]+", "", s)
     s = re.sub(r"(?i)\b(?:19|20)\d{2}(?:[-./年]\d{1,2})?(?:[-./月]\d{1,2})?\b", "", s)
