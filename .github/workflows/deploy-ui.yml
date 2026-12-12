@@ -38,6 +38,9 @@ jobs:
           npx -y wrangler@4.136.0 pages deploy .deploy-dist --project-name=gongshuku --branch=main --commit-dirty=true
 
       - name: 验证线上页面
+        env:
+          ADMIN_USER: ${{ secrets.ADMIN_USER }}
+          ADMIN_PASS: ${{ secrets.ADMIN_PASS }}
         run: |
           sleep 8
           for u in \
@@ -45,15 +48,23 @@ jobs:
             "https://gongshuku.pages.dev/data/stats.json" \
             "https://gongshuku.pages.dev/doc?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
             "https://gongshuku.pages.dev/mreader?pdf=%2Fpdfs%2F8658f04d94b2.pdf" \
-            "https://gongshuku.pages.dev/admin.html" \
             "https://gongshuku.pages.dev/api/request?config=1"; do
             code=$(curl -L -s -o /dev/null -w '%{http_code}' --max-time 30 "$u")
             echo "$code $u"
             [ "$code" = "200" ] || exit 1
           done
-          admin_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'X-Admin-Token: invalid-check' "https://gongshuku.pages.dev/api/request?admin=1")
-          echo "$admin_code 未授权管理接口"
-          [ "$admin_code" = "403" ] || { echo "求书管理接口鉴权异常"; exit 1; }
+          admin_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://gongshuku.pages.dev/admin.html")
+          echo "$admin_code 未登录后台页面"
+          [ "$admin_code" = "401" ] || { echo "后台页面未做服务端登录拦截"; exit 1; }
+          auth_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -u "$ADMIN_USER:$ADMIN_PASS" "https://gongshuku.pages.dev/admin.html")
+          echo "$auth_code 已登录后台页面"
+          [ "$auth_code" = "200" ] || { echo "后台登录失败"; exit 1; }
+          admin_api=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -u "$ADMIN_USER:$ADMIN_PASS" "https://gongshuku.pages.dev/api/request?admin=1")
+          echo "$admin_api 已登录管理接口"
+          [ "$admin_api" = "200" ] || { echo "管理接口登录失败"; exit 1; }
+          admin_bad=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'X-Admin-Token: invalid-check' "https://gongshuku.pages.dev/api/request?admin=1")
+          echo "$admin_bad 未授权管理接口"
+          [ "$admin_bad" = "403" ] || { echo "求书管理接口鉴权异常"; exit 1; }
           req=$(curl -fsS --max-time 20 "https://gongshuku.pages.dev/api/request?config=1")
           echo "$req"
           echo "$req" | grep -q '"enabled":true' || { echo "D1 求书接口未启用"; exit 1; }
