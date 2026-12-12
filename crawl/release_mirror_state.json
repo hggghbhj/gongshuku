@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T05:57:48+00:00",
+  "updated_at": "2026-12-12T06:01:00+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -196,7 +196,7 @@
   "failed": {
     "https://www.delixidrive.com/index.php?s=api&c=file&m=down&id=efe937780e95574250dabe07151bdc23": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T05:36:15+00:00"
+      "at": "2026-12-12T06:01:00+00:00"
     },
     "https://files.invt.com.cn/upload/download/20250401/英威腾物联网产品样本202503V2.1.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20250401/%E8%8B%B1%E5%A8%81%E8%85%BE%E7%89%A9%E8%81%94%E7%BD%91%E4%BA%A7%E5%93%81%E6%A0%B7%E6%9C%AC202503V2.1.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
