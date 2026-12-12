@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """把各品牌 manifest 转成前端 DOCS 记录，输出 docs-3.js（官网免费直链数据）。"""
-import json,os,re,time,glob
+import json,os,re,time,glob,urllib.parse
 
 BRANDS={
  "coolmay":{"b":"顾美科技","page":"http://www.coolmay.com","ty_default":"使用手册"},
@@ -124,6 +124,39 @@ def models(t):
     return ",".join(dict.fromkeys(out[:6]))
 def norm(s):
     return re.sub(r'\s+','',(s or '').lower())
+
+def pdf_key(u):
+    """把同一 PDF 的不同 URL 写法归一：host 大小写/www、百分号编码、常见缓存参数。
+    路径本身保持大小写和层级，避免把不同文件误合并。"""
+    u=(u or '').strip()
+    try:
+        p=urllib.parse.urlsplit(u)
+    except Exception:
+        return u
+    host=(p.netloc or '').lower()
+    if host.startswith('www.'):
+        host=host[4:]
+    path=urllib.parse.unquote(p.path or '')
+    q=[(k,v) for k,v in urllib.parse.parse_qsl(p.query,keep_blank_values=True)
+       if k.lower() not in ('v','t','ts','timestamp','_','cache','cb')]
+    return urllib.parse.urlunsplit((p.scheme.lower(),host,path,urllib.parse.urlencode(sorted(q)),p.fragment))
+
+def fmt_size(v):
+    """统一为前端使用的可读大小；只接受字节数或已带单位的字符串。"""
+    if v in (None,'',0,'0'): return ''
+    if isinstance(v,(int,float)):
+        n=float(v)
+        if n <= 0: return ''
+        for unit in ('B','KB','MB','GB'):
+            if n < 1024 or unit == 'GB':
+                return ('%d %s' % (n,unit)) if unit=='B' else ('%.1f %s' % (n,unit))
+            n/=1024
+    s=str(v).strip()
+    if re.fullmatch(r'\d+(?:\.\d+)?',s):
+        return fmt_size(float(s))
+    if re.search(r'\d',s) and re.search(r'(?i)b|kb|mb|gb',s):
+        return s.replace('  ',' ')
+    return ''
 
 def normalize_date(s):
     """把各种日期格式统一成 YYYY-MM-DD，便于排序"""
@@ -489,7 +522,7 @@ try:
         for _lr in json.loads(_lt[_li:_lj+1]):
             _lu=_lr.get("pdf") or ""
             if _lu.startswith("http") and _lre.search(r"\.pdf(?:$|[?#])",_lu,re.I):
-                legacy_seen.add(_lu)
+                legacy_seen.add(pdf_key(_lu))
     print("旧分片PDF去重集合:",len(legacy_seen))
 except Exception as _e:
     print("读取旧分片PDF集合失败:",_e)
@@ -497,14 +530,15 @@ except Exception as _e:
 now_str=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime())
 seen=set();uniq=[]
 for r in out:
-    k=r.get("pdf") or ""
+    raw=r.get("pdf") or ""
     # 先补全已知的相对路径，再做http过滤
-    if k.startswith("/filevault-ext/"):
-        k = "https://www.inovance.com" + k
-        r["pdf"] = k
+    if raw.startswith("/filevault-ext/"):
+        raw = "https://www.inovance.com" + raw
+        r["pdf"] = raw
     # 过滤无有效外链的记录（空URL会导致无法预览）
-    if not k.startswith("http"):
+    if not raw.startswith("http"):
         continue
+    k=pdf_key(raw)
     if k in seen or k in legacy_seen:continue
     seen.add(k)
     # 采集时间策略：已有文档继承原ct，新增文档用rec函数设置的品牌接入日期
@@ -521,7 +555,7 @@ try:
     _new_brands={r.get("b") for r in uniq}
     _keep=0
     for r in old_recs:
-        k=r.get("pdf") or ""
+        k=pdf_key(r.get("pdf") or "")
         if not k.startswith("http") or k in seen:continue
         if (r.get("b") or "") in _new_brands:continue
         r.pop("url",None);r.pop("_sx",None)
@@ -577,6 +611,44 @@ if os.path.exists(_mf):
     except Exception as _e:
         print("压缩包映射失败:", _e)
 
+
+# 用各品牌 manifest 中已有的元数据回填 size/pages（不下载 PDF，不编造未知值）
+try:
+    _size_map={};_page_map={}
+    for _mf in glob.glob("*_manifest.json"):
+        try:_items=json.load(open(_mf,encoding="utf-8"))
+        except Exception:continue
+        if not isinstance(_items,list):continue
+        for _x in _items:
+            if not isinstance(_x,dict):continue
+            _u=_x.get("u") or _x.get("url") or _x.get("pdf") or ""
+            if not isinstance(_u,str) or not _u:continue
+            for _k in {_u,pdf_key(_u)}:
+                if _x.get("size"):_size_map[_k]=_x.get("size")
+                if _x.get("pages"):_page_map[_k]=_x.get("pages")
+    _fs=_fp=0
+    for _r in uniq:
+        _u=_r.get("pdf") or ""
+        _ks=(_u,pdf_key(_u))
+        if not _r.get("size"):
+            _v=next((_size_map[_k] for _k in _ks if _size_map.get(_k)),None)
+            if _v:
+                _sv=fmt_size(_v)
+                if _sv:_r["size"]=_sv;_fs+=1
+        if not _r.get("pages"):
+            _v=next((_page_map[_k] for _k in _ks if _page_map.get(_k)),None)
+            try:_pv=int(float(_v))
+            except Exception:_pv=0
+            if _pv>0:
+                _r["pages"]=_pv;_fp+=1
+                _b=_r.get("b") or "";_ty=_r.get("ty") or "说明书"
+                if _u.lower().split("?")[0].endswith(".pdf"):
+                    _r["sum"]="%s %s（共%d页），来源品牌官网，支持在线预览与下载。"%(_b,_ty,_pv)
+                else:
+                    _r["sum"]="%s %s（共%d页），来源品牌官网，可前往官网下载页面获取。"%(_b,_ty,_pv)
+    print("元数据回填: size %d 条, pages %d 条" % (_fs,_fp))
+except Exception as _e:
+    print("元数据回填失败:",_e)
 
 json.dump(uniq,open("docs_new_records.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
 # 最终全局清理：修复任何残留的双 pdfs 路径
