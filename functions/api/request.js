@@ -49,9 +49,28 @@ function publicRow(r) {
     source_url: r.status === 'online' ? (r.source_url || '') : ''
   };
 }
+function sameSecret(a, b) {
+  a = String(a || ''); b = String(b || '');
+  if (!a || a.length !== b.length) return false;
+  let out = 0;
+  for (let i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return out === 0;
+}
 function isAdmin(request, env) {
   const token = request.headers.get('X-Admin-Token') || '';
-  return !!env.REQUEST_ADMIN_TOKEN && token === env.REQUEST_ADMIN_TOKEN;
+  if (env.REQUEST_ADMIN_TOKEN && sameSecret(token, env.REQUEST_ADMIN_TOKEN)) return true;
+  const pass = env.ADMIN_PASS || '';
+  if (!pass) return false;
+  const header = request.headers.get('Authorization') || '';
+  if (!/^Basic\s+/i.test(header)) return false;
+  try {
+    const raw = atob(header.replace(/^Basic\s+/i, '').trim());
+    const i = raw.indexOf(':');
+    if (i < 0) return false;
+    return sameSecret(raw.slice(0, i), env.ADMIN_USER || 'admin') && sameSecret(raw.slice(i + 1), pass);
+  } catch (e) {
+    return false;
+  }
 }
 
 export async function onRequestOptions() {

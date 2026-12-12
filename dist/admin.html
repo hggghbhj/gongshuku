@@ -24,7 +24,6 @@
   .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 6px 24px rgba(20,50,80,.04)}
   .panel h2{margin:0 0 4px;font-size:15px}
   .hint{font-size:12.5px;color:var(--mut);margin:0 0 14px}
-  .token-row{display:flex;gap:10px;flex-wrap:wrap}
   input,select,textarea,button{font:inherit}
   input,select,textarea{border:1px solid var(--line2);border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;width:100%}
   input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(14,116,144,.1)}
@@ -70,14 +69,9 @@
 </header>
 <main class="wrap">
   <section class="panel">
-    <h2>连接后台</h2>
-    <p class="hint">令牌只在当前浏览器会话中保存，不会写入服务器。先在 Cloudflare Pages 的 <code>gongshuku</code> 项目环境变量中配置 <code>REQUEST_ADMIN_TOKEN</code>，再在此输入同一个值。</p>
-    <div class="token-row">
-      <input id="token" class="grow" type="password" autocomplete="current-password" placeholder="输入 REQUEST_ADMIN_TOKEN">
-      <button class="primary" id="connect">连接</button>
-      <button id="forget">清除令牌</button>
-    </div>
-    <div class="status" id="connState" style="margin-top:9px"></div>
+    <h2>管理员登录</h2>
+    <p class="hint">本页由服务器校验账号密码；浏览器弹出登录框时输入管理员账号即可。登录状态只在当前会话有效，关闭浏览器后需重新输入。</p>
+    <div class="status" id="connState">正在读取…</div>
   </section>
 
   <section class="panel">
@@ -94,32 +88,28 @@
         <button id="refresh">刷新</button>
       </div>
     </div>
-    <div class="count" id="count">未连接</div>
+    <div class="count" id="count">正在读取…</div>
     <div id="list"></div>
   </section>
 </main>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var TOKEN_KEY='gsk_admin_token';
-  var rows=[], currentToken='';
+  var rows=[];
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function fmt(iso){try{return new Date(iso).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})}catch(e){return iso||''}}
   function state(text,ok){var el=$('connState');el.textContent=text||'';el.className='status'+(ok===true?' ok':ok===false?' err':'')}
-  function setToken(t){currentToken=t||'';try{if(currentToken)sessionStorage.setItem(TOKEN_KEY,currentToken);else sessionStorage.removeItem(TOKEN_KEY)}catch(e){}}
-  function headers(){var h={'Content-Type':'application/json'};if(currentToken)h['X-Admin-Token']=currentToken;return h}
-  function api(url,opt){opt=opt||{};opt.headers=headers();opt.cache='no-store';return fetch(url,opt).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:false,status:r.status,j:{}}})})}
+  function api(url,opt){opt=opt||{};opt.headers={'Content-Type':'application/json'};opt.cache='no-store';opt.credentials='same-origin';return fetch(url,opt).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:false,status:r.status,j:{}}})})}
   function load(){
-    if(!currentToken){state('请先输入管理员令牌',false);$('count').textContent='未连接';$('list').innerHTML='';return}
     state('正在读取…');
     var st=$('statusFilter').value;
     var url='/api/request?admin=1'+(st?'&status='+encodeURIComponent(st):'');
     api(url).then(function(x){
       if(!x.ok||!x.j||!x.j.ok){
-        var msg=x.status===403?'令牌不正确，或 Pages 尚未配置 REQUEST_ADMIN_TOKEN':'读取失败（HTTP '+x.status+'）';
+        var msg=x.status===401||x.status===403?'登录已失效，请刷新页面重新输入管理员账号密码':'读取失败（HTTP '+x.status+'）';
         state(msg,false);$('count').textContent='读取失败';$('list').innerHTML='<div class="empty">'+esc(msg)+'</div>';return;
       }
-      rows=x.j.requests||[];state('已连接，当前返回 '+rows.length+' 条',true);$('count').textContent='共 '+rows.length+' 条';render();
+      rows=x.j.requests||[];state('已登录，当前返回 '+rows.length+' 条',true);$('count').textContent='共 '+rows.length+' 条';render();
     }).catch(function(){state('网络异常，无法连接后台',false);$('count').textContent='网络异常';});
   }
   var LABEL={pending:'待处理',searching:'查找中',online:'已上线',not_found:'暂未找到'};
@@ -151,16 +141,13 @@
     btn.disabled=true;msg.textContent='保存中…';msg.style.color='var(--mut)';
     api('/api/request',{method:'POST',body:JSON.stringify(body)}).then(function(x){
       if(x.ok&&x.j&&x.j.ok){msg.textContent='已保存';msg.style.color='var(--green)';var r=rows.filter(function(z){return z.id===ticket})[0];if(r){r.status=body.status;r.source_url=body.source_url;r.admin_note=body.admin_note}setTimeout(load,400)}
-      else{msg.textContent=x.status===403?'无权限：检查后台令牌':'保存失败';msg.style.color='var(--red)'}
+      else{msg.textContent=(x.status===401||x.status===403)?'登录失效，请刷新页面重新登录':'保存失败';msg.style.color='var(--red)'}
     }).catch(function(){msg.textContent='网络异常';msg.style.color='var(--red)'}).finally(function(){btn.disabled=false});
   }
-  $('connect').onclick=function(){setToken($('token').value.trim());load()};
-  $('token').addEventListener('keydown',function(e){if(e.key==='Enter')$('connect').click()});
-  $('forget').onclick=function(){setToken('');$('token').value='';state('已清除当前会话令牌');$('count').textContent='未连接';$('list').innerHTML=''};
   $('refresh').onclick=load;
   $('statusFilter').onchange=load;
   $('list').addEventListener('click',function(e){var b=e.target.closest('[data-act=save]');if(b)save(b.closest('.ticket-card'))});
-  try{var t=sessionStorage.getItem(TOKEN_KEY);if(t){$('token').value=t;setToken(t);load()}}catch(e){}
+  load();
 })();
 </script>
 </body>
