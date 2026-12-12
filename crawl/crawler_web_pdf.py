@@ -108,6 +108,7 @@ BAD_HOSTS = (
     "tup.tsinghua.edu.cn", "tsinghua.edu.cn",
 )
 CERT = re.compile(r"证书|认证|certif|rohs|reach|\biso\b|\bul\b|\bcb\b|专利|patent|msds|sds", re.I)
+JUNK = re.compile(r"case\s*study|success\s*story|impact\s*report|annual\s*report|sustainability|investor|press\s*release|news\s*release|blog|career|privacy|terms\s*of\s*use|案例|成功案例|新闻|招聘|隐私|年报|社会责任", re.I)
 GENERIC_TITLE = re.compile(r"^(pdf|下载|点击下载|说明书|用户手册|使用手册|产品手册|手册)$", re.I)
 
 
@@ -248,6 +249,8 @@ def main():
         if not host or any(b in host for b in BAD_HOSTS):
             continue
         if CERT.search(u + " " + t):
+            continue
+        if JUNK.search(u + " " + t):
             continue
         if u in seen or u in seen_now:
             continue
