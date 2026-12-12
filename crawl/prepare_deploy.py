@@ -9,6 +9,7 @@
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -104,6 +105,20 @@ def main():
     functions_src = os.path.join(ROOT, "functions")
     if os.path.isdir(functions_src):
         shutil.copytree(functions_src, os.path.join(out, "functions"), dirs_exist_ok=True)
+
+    # 数据分片使用内容哈希作为版本号，避免部署后浏览器/边缘缓存继续用旧文档。
+    h = hashlib.sha256()
+    for fp in sorted(glob.glob(os.path.join(out, "data", "docs-*.js"))):
+        h.update(os.path.basename(fp).encode())
+        with open(fp, "rb") as f:
+            h.update(f.read())
+    data_version = "h" + h.hexdigest()[:12]
+    for fp in glob.glob(os.path.join(out, "*.html")):
+        txt = open(fp, encoding="utf-8").read()
+        new = re.sub(r'(data/docs-[0-9a-z]+\.js\?v=)[0-9A-Za-z._-]+', r'\g<1>' + data_version, txt)
+        if new != txt:
+            open(fp, "w", encoding="utf-8").write(new)
+    print("数据版本:", data_version)
 
     total_files = sum(len(fs) for _, _, fs in os.walk(out))
     print("部署目录:", out)
