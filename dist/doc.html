@@ -83,7 +83,7 @@
   <div class="crumb" id="crumb"><a href="/">首页</a> / <span id="cb">说明书</span></div>
   <div id="main"><div class="card">正在读取说明书信息…</div></div>
   <div id="rel" class="rel" style="display:none"></div>
-  <div class="foot">资料均来自厂商官网或公开渠道，版权归原厂商所有；如链接失效或内容有误，可在本页下方报错纠错。<br><a href="/brands/index.html">全部品牌聚合页</a></div>
+  <div class="foot">资料均来自厂商官网或公开渠道，版权归原厂商所有；如链接失效或内容有误，可在本页下方报错纠错。<br><a href="/brands/">全部品牌聚合页</a></div>
 </div>
 <script>
 (function(){
@@ -177,8 +177,8 @@
     fetch('data/brand_slugs.json').then(function(r){return r.ok?r.json():null;}).then(function(map){
       var slug=map&&map[brand];
       if(!slug)return;
-      BRAND_URL='https://gongshuku.pages.dev/brands/'+encodeURIComponent(slug)+'.html';
-      cb.innerHTML='<a href="/brands/'+encodeURIComponent(slug)+'.html">'+esc(brand)+'</a> · '+esc(meta.ty||'说明书');
+      BRAND_URL='https://gongshuku.pages.dev/brands/'+encodeURIComponent(slug);
+      cb.innerHTML='<a href="/brands/'+encodeURIComponent(slug)+'">'+esc(brand)+'</a> · '+esc(meta.ty||'说明书');
       addJsonLd((meta.b?meta.b+' ':'')+((meta.t||'').replace(/\s*说明书\s*$/,'')||'工业设备')+' 说明书 PDF 下载',meta,CANONICAL);
     }).catch(function(){});
   }

@@ -34,7 +34,7 @@ out = ['<?xml version="1.0" encoding="UTF-8"?>',
        ' <url><loc>%s/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>' % (BASE, today)]
 for b, n in brands:
     slug = slugs.get(b)
-    loc = "%s/brands/%s.html" % (BASE, slug) if slug else "%s/?q=%s" % (BASE, urllib.parse.quote(b))
+    loc = "%s/brands/%s" % (BASE, slug) if slug else "%s/?q=%s" % (BASE, urllib.parse.quote(b))
     out.append(' <url><loc>%s</loc><changefreq>weekly</changefreq><priority>%s</priority></url>'
                % (loc, "0.8" if n >= 200 else "0.6"))
 out.append('</urlset>')

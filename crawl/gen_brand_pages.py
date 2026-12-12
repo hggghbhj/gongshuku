@@ -112,7 +112,7 @@ def main():
                 '<a class="doc" href="%s"><b>%s</b><span>%s · %s%s</span></a>' % (
                     esc(doc_url(x)), esc(x.get('t') or '说明书'), esc(x.get('ty') or '资料'),
                     esc(x.get('d') or ''), (' · ' + esc(x.get('size'))) if x.get('size') else ''))
-        page_url = '%s/brands/%s.html' % (BASE, slug)
+        page_url = '%s/brands/%s' % (BASE, slug)
         title = '%s 说明书 PDF 下载_工书库' % brand
         desc = '%s 工业设备说明书、选型样本、安装与故障手册，共 %d 份，%d 份可在线预览。' % (brand, total, preview)
         page = '''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -131,7 +131,7 @@ h1{font-size:23px;margin:0 0 8px}.meta{color:var(--sub);font-size:13px}.types{co
 .more{display:inline-block;margin-top:16px;color:var(--brand);font-size:13px}.foot{text-align:center;color:#8a9aa8;font-size:11px;margin-top:26px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}h1{font-size:20px}.hero{padding:16px}}
 </style></head><body><div class="wrap">
-<div class="crumb"><a href="/">工书库</a> / <a href="/brands/index.html">品牌</a> / <span>%s</span></div>
+<div class="crumb"><a href="/">工书库</a> / <a href="/brands/">品牌</a> / <span>%s</span></div>
 <div class="hero"><h1>%s 说明书</h1><div class="meta">共 %d 份资料 · %d 份可在线预览</div><div class="types">%s</div></div>
 <div class="grid">%s</div>
 <a class="more" href="/?q=%s">查看 %s 全部资料并筛选 ›</a>
@@ -141,10 +141,10 @@ h1{font-size:23px;margin:0 0 8px}.meta{color:var(--sub);font-size:13px}.types{co
         links.append((brand, slug, total, preview))
 
     # 品牌索引页
-    items = ''.join('<a class="item" href="%s.html"><b>%s</b><span>%d 份 · %d 份可预览</span></a>' % (esc(slug), esc(brand), total, preview) for brand, slug, total, preview in links)
+    items = ''.join('<a class="item" href="/brands/%s"><b>%s</b><span>%d 份 · %d 份可预览</span></a>' % (esc(slug), esc(brand), total, preview) for brand, slug, total, preview in links)
     index = '''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>全部品牌_工书库</title><meta name="description" content="工书库全部工业品牌说明书索引，按资料量排序。">
-<link rel="canonical" href="%s/brands/index.html"><style>
+<link rel="canonical" href="%s/brands/"><style>
 :root{--bg:#f4f7fb;--card:#fff;--ink:#17212b;--line:#dde5ec;--brand:#0b63ce}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Microsoft YaHei",sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:20px 14px 50px}h1{font-size:23px}.sub{color:#607080;font-size:13px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.item:hover{border-color:#9dc3ef}
@@ -158,9 +158,9 @@ h1{font-size:23px;margin:0 0 8px}.meta{color:var(--sub);font-size:13px}.types{co
     # 品牌 sitemap
     today = date.today().isoformat()
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    out.append(' <url><loc>%s/brands/index.html</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>' % (BASE, today))
+    out.append(' <url><loc>%s/brands/</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>' % (BASE, today))
     for brand, slug, total, preview in links:
-        out.append(' <url><loc>%s/brands/%s.html</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>%s</priority></url>' % (BASE, slug, today, '0.8' if total >= 200 else '0.6'))
+        out.append(' <url><loc>%s/brands/%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>%s</priority></url>' % (BASE, slug, today, '0.8' if total >= 200 else '0.6'))
     out.append('</urlset>')
     open(os.path.join(DIST, 'sitemap-brands.xml'), 'w', encoding='utf-8').write('\n'.join(out))
     print('品牌页 %d 个，索引 1 个，sitemap %d 条' % (len(links), len(links) + 1))
