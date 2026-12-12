@@ -45,4 +45,4 @@ jobs:
                   print("LATEST_DEPLOYMENT", json.dumps(result.get("latest_deployment", {}), ensure_ascii=False)[:2000])
               except Exception as e:
                   print("PROJECT_ERR", name, repr(e))
-PY
+          PY
