@@ -141,6 +141,17 @@ def pdf_key(u):
        if k.lower() not in ('v','t','ts','timestamp','_','cache','cb')]
     return urllib.parse.urlunsplit((p.scheme.lower(),host,path,urllib.parse.urlencode(sorted(q)),p.fragment))
 
+def extract_version(t):
+    """从标题里提取明确写出的版本号；没有就不填，避免把型号当版本。"""
+    t=(t or '').strip()
+    m=re.search(r'(?i)(?:^|[\s_\-(（])(?:v|ver\.?|version)\s*([0-9]+(?:\.[0-9]+){1,3})',t)
+    if m:return 'V'+m.group(1)
+    m=re.search(r'版本\s*[:：]?\s*([0-9]+(?:\.[0-9]+){0,3})',t)
+    if m:return 'V'+m.group(1)
+    m=re.search(r'第\s*([0-9一二三四五六七八九十]+)\s*版',t)
+    if m:return '第'+m.group(1)+'版'
+    return ''
+
 def fmt_size(v):
     """统一为前端使用的可读大小；只接受字节数或已带单位的字符串。"""
     if v in (None,'',0,'0'): return ''
@@ -626,7 +637,7 @@ try:
             for _k in {_u,pdf_key(_u)}:
                 if _x.get("size"):_size_map[_k]=_x.get("size")
                 if _x.get("pages"):_page_map[_k]=_x.get("pages")
-    _fs=_fp=0
+    _fs=_fp=_fv=0
     for _r in uniq:
         _u=_r.get("pdf") or ""
         _ks=(_u,pdf_key(_u))
@@ -646,7 +657,10 @@ try:
                     _r["sum"]="%s %s（共%d页），来源品牌官网，支持在线预览与下载。"%(_b,_ty,_pv)
                 else:
                     _r["sum"]="%s %s（共%d页），来源品牌官网，可前往官网下载页面获取。"%(_b,_ty,_pv)
-    print("元数据回填: size %d 条, pages %d 条" % (_fs,_fp))
+        if not _r.get("v"):
+            _vv=extract_version(_r.get("t") or _r.get("title") or "")
+            if _vv:_r["v"]=_vv;_fv+=1
+    print("元数据回填: size %d 条, pages %d 条, version %d 条" % (_fs,_fp,_fv))
 except Exception as _e:
     print("元数据回填失败:",_e)
 
