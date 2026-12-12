@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T06:40:08+00:00",
+  "updated_at": "2026-12-12T06:47:04+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -206,19 +206,19 @@
       "brand": "鼎阳科技",
       "uploaded_at": "2026-12-12T06:12:08+00:00"
     },
-    "https://files.invt.com.cn/upload/download/20250401/英威腾物联网产品样本202503V2.1.pdf": {
-      "key": "d1ff2181bc166e90b49820543cd2261951f685e8f035f267b9e1d1a39d85f9a2",
-      "bytes": 73018610,
-      "title": "英威腾物联网产品手册",
-      "brand": "英威腾",
-      "uploaded_at": "2026-12-12T06:30:43+00:00"
-    },
     "https://files.invt.com.cn/upload/download/20221109/23d5c904-02eb-4245-9e4a-58afc577c5b5.pdf": {
       "key": "40738e5d8323a406b9c30f87d1cdb065aad857eb21bc39f712c3991017e699fd",
       "bytes": 69927747,
       "title": "CHV100A系列中压变频器_V1.3",
       "brand": "英威腾",
-      "uploaded_at": "2026-12-12T06:40:08+00:00"
+      "uploaded_at": "2026-12-12T06:47:04+00:00"
+    },
+    "https://files.invt.com.cn/upload/download/20250401/英威腾物联网产品样本202503V2.1.pdf": {
+      "key": "d1ff2181bc166e90b49820543cd2261951f685e8f035f267b9e1d1a39d85f9a2",
+      "bytes": 73018610,
+      "title": "英威腾物联网产品手册",
+      "brand": "英威腾",
+      "uploaded_at": "2026-12-12T06:47:04+00:00"
     }
   },
   "failed": {

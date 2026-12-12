@@ -19,6 +19,10 @@ on:
         description: '是否重试上次失败的 URL（true/false）'
         required: false
         default: 'false'
+      workers:
+        description: '并发数（建议 4）'
+        required: false
+        default: '4'
   schedule:
     # 每周一北京时间 03:00，补采新增的大文件
     - cron: '0 19 * * 0'
@@ -63,6 +67,7 @@ jobs:
             --threshold-mb "${{ github.event.inputs.threshold_mb || '45' }}" \
             --limit "${{ github.event.inputs.limit || '0' }}" \
             --host "${{ github.event.inputs.host || '' }}" \
+            --workers "${{ github.event.inputs.workers || '4' }}" \
             ${{ github.event.inputs.retry_failed == 'true' && '--retry-failed' || '' }}
       - name: 保存迁移状态
         if: always()

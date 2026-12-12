@@ -15,7 +15,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 import requests
@@ -54,18 +56,22 @@ def load_docs():
 
 
 def parse_mb(raw):
-    m = re.match(r"^\s*([\d.]+)\s*(GB|MB|KB|B)\s*$", str(raw or ""), re.I)
-    if not m:
-        return None
-    value = float(m.group(1))
-    unit = m.group(2).upper()
-    if unit == "GB":
-        return value * 1024
-    if unit == "MB":
-        return value
-    if unit == "KB":
-        return value / 1024
-    return value / 1024 / 1024
+    text = str(raw or "").strip()
+    m = re.match(r"^\s*([\d.]+)\s*(GB|MB|KB|B)\s*$", text, re.I)
+    if m:
+        value = float(m.group(1))
+        unit = m.group(2).upper()
+        if unit == "GB":
+            return value * 1024
+        if unit == "MB":
+            return value
+        if unit == "KB":
+            return value / 1024
+        return value / 1024 / 1024
+    # 老采集器把纯数字写成字节数；不要把它误当成 MB。
+    if re.match(r"^\d+(\.\d+)?$", text):
+        return float(text) / 1024 / 1024
+    return None
 
 
 def asset_stem(url):
@@ -178,6 +184,41 @@ def upload(path, asset_name):
     return (p.stdout or "").strip().splitlines()[-1:] or [""]
 
 
+def reconcile_release(state, candidates):
+    """把 Release 里已有资产补进状态，避免工作流中断后重复下载上传。"""
+    try:
+        p = subprocess.run(
+            ["gh", "release", "view", RELEASE_TAG, "--repo", "hggghbhj/gongshuku", "--json", "assets"],
+            capture_output=True, text=True, timeout=120,
+        )
+        if p.returncode != 0:
+            return 0
+        assets = json.loads(p.stdout).get("assets", [])
+    except Exception:
+        return 0
+    stem_to_item = {asset_stem(v["url"]): v for v in candidates.values()}
+    added = 0
+    for asset in assets:
+        name = str(asset.get("name") or "")
+        if not name.endswith(".pdf"):
+            continue
+        stem = name[:-4]
+        item = stem_to_item.get(stem)
+        if not item or item["url"] in state["objects"]:
+            continue
+        state["objects"][item["url"]] = {
+            "key": stem,
+            "bytes": int(asset.get("size") or 0),
+            "title": item["title"],
+            "brand": item["brand"],
+            "uploaded_at": now_iso(),
+        }
+        state["failed"].pop(item["url"], None)
+        added += 1
+    return added
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threshold-mb", type=float, default=45.0)
@@ -186,6 +227,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--host", default="", help="只处理指定源站主机")
     ap.add_argument("--retry-failed", action="store_true", help="重试上次失败的 URL")
+    ap.add_argument("--workers", type=int, default=4, help="并发下载/上传数")
     args = ap.parse_args()
 
     docs = load_docs()
@@ -204,31 +246,43 @@ def main():
 
     state = load_state()
     state["threshold_mb"] = args.threshold_mb
+    reconciled = reconcile_release(state, candidates)
+    if reconciled:
+        save_state(state)
+        print("从 Release 对齐已有资产 %d 份" % reconciled)
     print("候选 %d 份，合计 %.1f MB" % (len(items), sum(x["mb"] for x in items)))
     if args.dry_run:
         for x in items:
             print("%7.1f MB  %s.pdf  %s" % (x["mb"], asset_stem(x["url"]), x["url"]))
         return 0
 
+    todo = []
+    for item in items:
+        url = item["url"]
+        stem = asset_stem(url)
+        done = state["objects"].get(url)
+        if done and done.get("key") == stem and not args.force:
+            continue
+        if state["failed"].get(url) and not args.retry_failed and not args.force:
+            continue
+        todo.append(item)
+    print("本次待处理 %d 份，并发 %d" % (len(todo), max(1, args.workers)))
+
+    lock = threading.Lock()
     ok = 0
     failed = 0
     tmpdir = tempfile.mkdtemp(prefix="gsk-release-")
-    try:
-        for idx, item in enumerate(items, 1):
-            url = item["url"]
-            stem = asset_stem(url)
-            done = state["objects"].get(url)
-            if done and done.get("key") == stem and not args.force:
-                print("[%d/%d] 跳过 %s" % (idx, len(items), url))
-                continue
-            if state["failed"].get(url) and not args.retry_failed and not args.force:
-                print("[%d/%d] 跳过已知失败 %s" % (idx, len(items), url))
-                continue
-            print("[%d/%d] %.1f MB %s" % (idx, len(items), item["mb"], url), flush=True)
-            tmp = os.path.join(tmpdir, stem + ".pdf")
-            try:
-                size = download(url, tmp)
-                uploaded = upload(tmp, stem + ".pdf")
+
+    def task(idx, item):
+        nonlocal ok, failed
+        url = item["url"]
+        stem = asset_stem(url)
+        tmp = os.path.join(tmpdir, stem + ".pdf")
+        print("[%d/%d] %.1f MB %s" % (idx, len(todo), item["mb"], url), flush=True)
+        try:
+            size = download(url, tmp)
+            uploaded = upload(tmp, stem + ".pdf")
+            with lock:
                 state["objects"][url] = {
                     "key": stem,
                     "bytes": size,
@@ -239,15 +293,22 @@ def main():
                 state["failed"].pop(url, None)
                 save_state(state)
                 ok += 1
-                print("  已上传 %s.pdf（%.1f MB）%s" % (stem, size / 1024 / 1024, (" " + uploaded[0]) if uploaded else ""), flush=True)
-            except Exception as e:
-                failed += 1
+            print("  已上传 %s.pdf（%.1f MB）%s" % (stem, size / 1024 / 1024, (" " + uploaded[0]) if uploaded else ""), flush=True)
+        except Exception as e:
+            with lock:
                 state["failed"][url] = {"error": str(e)[:500], "at": now_iso()}
                 save_state(state)
-                print("  失败：%s" % e, file=sys.stderr, flush=True)
-            finally:
-                if os.path.exists(tmp):
-                    os.remove(tmp)
+                failed += 1
+            print("  失败：%s" % e, file=sys.stderr, flush=True)
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+
+    try:
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            futures = [pool.submit(task, i, item) for i, item in enumerate(todo, 1)]
+            for f in as_completed(futures):
+                f.result()
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
