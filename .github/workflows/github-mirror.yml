@@ -15,6 +15,10 @@ on:
         description: '只处理指定源站主机（留空=全部）'
         required: false
         default: ''
+      retry_failed:
+        description: '是否重试上次失败的 URL（true/false）'
+        required: false
+        default: 'false'
   schedule:
     # 每周一北京时间 03:00，补采新增的大文件
     - cron: '0 19 * * 0'
@@ -58,7 +62,8 @@ jobs:
           python3 crawl/mirror_large_to_github.py \
             --threshold-mb "${{ github.event.inputs.threshold_mb || '45' }}" \
             --limit "${{ github.event.inputs.limit || '0' }}" \
-            --host "${{ github.event.inputs.host || '' }}"
+            --host "${{ github.event.inputs.host || '' }}" \
+            ${{ github.event.inputs.retry_failed == 'true' && '--retry-failed' || '' }}
       - name: 保存迁移状态
         if: always()
         env:

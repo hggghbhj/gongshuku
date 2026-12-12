@@ -174,6 +174,7 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--host", default="", help="只处理指定源站主机")
+    ap.add_argument("--retry-failed", action="store_true", help="重试上次失败的 URL")
     args = ap.parse_args()
 
     docs = load_docs()
@@ -208,6 +209,9 @@ def main():
             done = state["objects"].get(url)
             if done and done.get("key") == stem and not args.force:
                 print("[%d/%d] 跳过 %s" % (idx, len(items), url))
+                continue
+            if state["failed"].get(url) and not args.retry_failed and not args.force:
+                print("[%d/%d] 跳过已知失败 %s" % (idx, len(items), url))
                 continue
             print("[%d/%d] %.1f MB %s" % (idx, len(items), item["mb"], url), flush=True)
             tmp = os.path.join(tmpdir, stem + ".pdf")
