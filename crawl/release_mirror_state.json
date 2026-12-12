@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T06:47:04+00:00",
+  "updated_at": "2026-12-12T07:12:15+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -219,28 +219,166 @@
       "title": "英威腾物联网产品手册",
       "brand": "英威腾",
       "uploaded_at": "2026-12-12T06:47:04+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/plcr/l08734eng/l08734engf.pdf": {
+      "key": "63e255efe6bc36402c1a65c39e7b975a226fed563730d95dedbf9e7f5f460bd3",
+      "bytes": 135563275,
+      "title": "l08734engf",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:29+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/plcr/l08734eng/l08734engf.pdf": {
+      "key": "6f4e7f49a088ac057f40c1839d4fef42eeefdfa179e621590e46945bc39cd839",
+      "bytes": 135563275,
+      "title": "l08734engf",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:29+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/servo/l03179eng/l03179engl.pdf": {
+      "key": "713f17fe69d187250f39ef87cf0d838594c7178013d2141ea4faba489b3021dc",
+      "bytes": 112750931,
+      "title": "l03179engl",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:34+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/servo/l03179eng/l03179engl.pdf": {
+      "key": "a864aea7b70b9f44fcf36e297abb26e95315ee61b6c826309ad581189f991abf",
+      "bytes": 112750931,
+      "title": "l03179engl",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:35+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/servo/l03201/l03201enge.pdf": {
+      "key": "d207430696636e5bc46b2bf7fe17eb306a7f6b1ef02e74fae01491d5d82c6329",
+      "bytes": 109484217,
+      "title": "l03201enge",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:40+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/servo/l03201/l03201enge.pdf": {
+      "key": "285ee3b2246910424bae9d53539c4be7109494ad019604cedc4043f2c79da737",
+      "bytes": 109484217,
+      "title": "l03201enge",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:41+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/got/l08270/l08270engk.pdf": {
+      "key": "a37e02b22ec72da41629f830935781aa7f1d950e6603dcd4c0d87bff5ac28e78",
+      "bytes": 102156439,
+      "title": "l08270engk",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:46+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/got/l08270/l08270engk.pdf": {
+      "key": "430876497d805422af755ad18a443da56cb64ebb4b2588ff9888970eba70f021",
+      "bytes": 102156439,
+      "title": "l08270engk",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:46+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/servo/l03058/l03058engl.pdf": {
+      "key": "b98a6ab8ecc3bbbf348ae31bfab262e0e5d1f681adaafdeaa95e4e78711e6a81",
+      "bytes": 88380098,
+      "title": "l03058engl",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:53+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/servo/l03058/l03058engl.pdf": {
+      "key": "9d2a7b72984d5350b50f79e6b6359306678ad10e805274f38d8a2f65fe91f945",
+      "bytes": 88380098,
+      "title": "l03058engl",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:48:54+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/servo/l03187eng/l03187engg.pdf": {
+      "key": "3b847944b29fb99b4be4f42b7ef2b6c585693d0a5a6872342e01f4da59b52b26",
+      "bytes": 65821811,
+      "title": "l03187engg",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:51:28+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/servo/l03187eng/l03187engg.pdf": {
+      "key": "fb3a9b3a06cb89faa2197c2513f897b4fd1983a1fd211c2251c35881f4eda81e",
+      "bytes": 65821811,
+      "title": "l03187engg",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:51:31+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/ssc/l03100/l03100engf.pdf": {
+      "key": "de1dca90e712cc7e3b025fa69a97b1c5a2bcef32738069a3b6598c8cf6c59086",
+      "bytes": 64019806,
+      "title": "l03100engf",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:51:35+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/ssc/l03100/l03100engf.pdf": {
+      "key": "ae85b55ab4420a70197cdf6ac0dc7d5584027df4bc9ed20de0676aedd965f6f0",
+      "bytes": 64019806,
+      "title": "l03100engf",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:51:38+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/plcnet/l08111e/l08111ev.pdf": {
+      "key": "305204637d33b7ac00261f5f25313f2e5a0d58214cb1e7e43b5b3218766b3a85",
+      "bytes": 63754378,
+      "title": "l08111ev",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:53:28+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/plcnet/l08111e/l08111ev.pdf": {
+      "key": "f0f865139184f0bcaea8abda9e7c4c5d2e44033d82be34b1d9dc3495f6a0de72",
+      "bytes": 63754378,
+      "title": "l08111ev",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T06:53:32+00:00"
+    },
+    "https://files.invt.com.cn/upload/download/20221109/44091424-5715-4856-b6b4-4605c3d56151.pdf": {
+      "key": "d38583401e37a6b0860a79b2f7ce02e9d6861b7267170d8dc5c6cb50c575cca2",
+      "bytes": 69823329,
+      "title": "CHH100矢量产品使用说明书-中文_V1.1",
+      "brand": "英威腾",
+      "uploaded_at": "2026-12-12T06:58:14+00:00"
+    },
+    "https://files.invt.com.cn/upload/download/20221108/e2802030-90e9-4581-b39c-113c51210bcd.pdf": {
+      "key": "c5ef9627e60d6219bf6dbc2d65fa98d7ee1ae47c096b618e207574ba46bb94b4",
+      "bytes": 61971191,
+      "title": "GD800系列产品变频器软件手册",
+      "brand": "英威腾",
+      "uploaded_at": "2026-12-12T07:02:34+00:00"
+    },
+    "https://files.invt.com.cn/upload/download/20251106/英威腾控制产品综合样本202510V4.1.pdf": {
+      "key": "2f36b917983d75fa80fb65ce38c26b7861d65811a729ae78b9cc68dbd99dacdf",
+      "bytes": 63678487,
+      "title": "英威腾控制产品综合手册",
+      "brand": "英威腾",
+      "uploaded_at": "2026-12-12T07:10:32+00:00"
+    },
+    "https://dl.mitsubishielectric.com/dl/fa/document/catalog/robot/l-09067eng/l09067h.pdf": {
+      "key": "a47d7192200e09091c9d39c7ac2e5ff5702a5d31e37b39daca090bf6816d6a5f",
+      "bytes": 58058377,
+      "title": "l09067h",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T07:10:38+00:00"
+    },
+    "https://www.mitsubishielectric.com/dl/fa/document/catalog/robot/l-09067eng/l09067h.pdf": {
+      "key": "758b4152a7ed107542ede4151283ad682837b15fa050d796fc74700d9a963590",
+      "bytes": 58058377,
+      "title": "l09067h",
+      "brand": "三菱电机",
+      "uploaded_at": "2026-12-12T07:10:41+00:00"
+    },
+    "https://files.invt.com.cn/upload/download/20260624/GD880系列逆变单元硬件手册_V1.3.pdf": {
+      "key": "16083bc11d2695dd54b4f6dfaf5971ecebbd967c0cd64bff4f35b6f6ee444b23",
+      "bytes": 66529966,
+      "title": "GD880系列逆变单元硬件手册",
+      "brand": "英威腾",
+      "uploaded_at": "2026-12-12T07:12:12+00:00"
     }
   },
   "failed": {
     "https://www.delixidrive.com/index.php?s=api&c=file&m=down&id=efe937780e95574250dabe07151bdc23": {
       "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
-      "at": "2026-12-12T06:01:00+00:00"
-    },
-    "https://files.invt.com.cn/upload/download/20221109/44091424-5715-4856-b6b4-4605c3d56151.pdf": {
-      "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221109/44091424-5715-4856-b6b4-4605c3d56151.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
-      "at": "2026-12-12T05:45:30+00:00"
-    },
-    "https://files.invt.com.cn/upload/download/20260624/GD880系列逆变单元硬件手册_V1.3.pdf": {
-      "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20260624/GD880%E7%B3%BB%E5%88%97%E9%80%86%E5%8F%98%E5%8D%95%E5%85%83%E7%A1%AC%E4%BB%B6%E6%89%8B%E5%86%8C_V1.3.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
-      "at": "2026-12-12T05:46:33+00:00"
-    },
-    "https://files.invt.com.cn/upload/download/20251106/英威腾控制产品综合样本202510V4.1.pdf": {
-      "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20251106/%E8%8B%B1%E5%A8%81%E8%85%BE%E6%8E%A7%E5%88%B6%E4%BA%A7%E5%93%81%E7%BB%BC%E5%90%88%E6%A0%B7%E6%9C%AC202510V4.1.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
-      "at": "2026-12-12T05:47:40+00:00"
-    },
-    "https://files.invt.com.cn/upload/download/20221108/e2802030-90e9-4581-b39c-113c51210bcd.pdf": {
-      "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221108/e2802030-90e9-4581-b39c-113c51210bcd.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
-      "at": "2026-12-12T05:47:58+00:00"
+      "at": "2026-12-12T06:48:48+00:00"
     },
     "https://files.invt.com.cn/upload/download/20221109/fbd98ae2-8992-4804-8ffa-56f7ed709cb5.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221109/fbd98ae2-8992-4804-8ffa-56f7ed709cb5.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
@@ -273,6 +411,66 @@
     "https://files.invt.com.cn/upload/download/20221109/f75535d6-ff1a-496b-9b02-f459afaf7f55.pdf": {
       "error": "HTTPSConnectionPool(host='files.invt.com.cn', port=443): Max retries exceeded with url: /upload/download/20221109/f75535d6-ff1a-496b-9b02-f459afaf7f55.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
       "at": "2026-12-12T05:57:28+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_53100&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T06:48:47+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_17765&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T06:48:48+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_169785&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T06:48:54+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=18031&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=18031&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6875fa0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T06:50:53+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=8586&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=8586&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef68763c0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T06:50:53+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=6593&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=6593&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6888800>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T06:51:24+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=13587&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=13587&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6889d00>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T06:53:23+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=6084&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=6084&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef68b06e0>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T06:54:08+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=10184&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=10184&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef6877530>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:05:04+00:00"
+    },
+    "https://www.ad.siemens.com.cn/download/html/Download?downloadId=17369&loginID=&srno=&sendtime=&ftype=cn": {
+      "error": "HTTPConnectionPool(host='www.ad.siemens.com.cn', port=80): Max retries exceeded with url: /download/html/Download?downloadId=17369&loginID=&srno=&sendtime=&ftype=cn (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ad.siemens.com.cn', port=80) at 0x798ef688bd70>, 'Connection to www.ad.siemens.com.cn timed out. (connect timeout=15)'))",
+      "at": "2026-12-12T07:07:34+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170881&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:10:33+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170003&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:10:42+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_18113&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:12:13+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_162285&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:12:14+00:00"
+    },
+    "https://www.keyence.com.cn/download/download/confirmation/?dlAssetId=AS_170854&dlSeriesId=&dlModelId=&dlLangId=&dlLangType=zh-CN": {
+      "error": "返回内容不是 PDF（可能是官网 HTML/防盗链）",
+      "at": "2026-12-12T07:12:15+00:00"
     }
   }
 }
