@@ -36,6 +36,11 @@ jobs:
               print("D1_DATABASES", json.dumps([{"uuid": d.get("uuid"), "name": d.get("name")} for d in data.get("result", [])], ensure_ascii=False))
           except Exception as e:
               print("D1_ERR", repr(e))
+          try:
+              data = get("/accounts/%s/workers/scripts" % account)
+              print("WORKER_SCRIPTS", json.dumps([{"id": d.get("id"), "name": d.get("id")} for d in data.get("result", [])], ensure_ascii=False)[:3000])
+          except Exception as e:
+              print("WORKERS_ERR", repr(e))
 
           try:
               data = get("/accounts/%s/pages/projects" % account)
