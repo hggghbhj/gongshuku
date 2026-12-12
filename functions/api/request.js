@@ -102,7 +102,7 @@ export async function onRequestGet({ request, env }) {
     }
     return out({ ok: false, error: 'missing_ticket' }, 400);
   } catch (e) {
-    return out({ ok: false, error: 'db_error' }, 503);
+    return out({ ok: false, error: 'db_error', detail: String(e && (e.message || e)).slice(0, 300) }, 503);
   }
 }
 
