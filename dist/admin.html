@@ -340,9 +340,10 @@
       jget('/data/bad_links.json?cb='+Date.now()),
       jget('/data/link_audit.json?cb='+Date.now()),
       jget('/data/health_report.json?cb='+Date.now()),
-      jget('/data/fulltext_meta.json?cb='+Date.now())
+      jget('/data/fulltext_meta.json?cb='+Date.now()),
+      jget('/data/tag_audit.json?cb='+Date.now())
     ]).then(function(res){
-      var status=res[0]||{}, stats=res[1]||{}, badMap=res[2]||{}, audit=res[3]||{}, report=res[4]||{}, ft=res[5]||{};
+      var status=res[0]||{}, stats=res[1]||{}, badMap=res[2]||{}, audit=res[3]||{}, report=res[4]||{}, ft=res[5]||{}, tag=res[6]||{};
       var steps=stats.steps||{}, ok=0, skip=0, fail=0, failItems=[], allItems=[];
       Object.keys(steps).forEach(function(k){
         var v=String(steps[k]||'');
@@ -365,7 +366,8 @@
         '<div class="crawl-stat"><b>'+newCount+'</b><span>本次新增</span></div>'+
         '<div class="crawl-stat"><b style="color:'+(fail?'var(--red)':'var(--green)')+'">'+ok+' / '+fail+'</b><span>自动品牌正常 / 异常</span></div>'+
         '<div class="crawl-stat"><b style="color:'+(badCount?'var(--red)':'var(--green)')+'">'+badCount.toLocaleString('zh-CN')+'</b><span>确认坏链</span></div>'+
-        '<div class="crawl-stat"><b>'+Number(ft.docs||0).toLocaleString('zh-CN')+'</b><span>正文索引 / OCR '+Number(ft.ocr||0).toLocaleString('zh-CN')+'</span></div>';
+        '<div class="crawl-stat"><b>'+Number(ft.docs||0).toLocaleString('zh-CN')+'</b><span>正文索引 / OCR '+Number(ft.ocr||0).toLocaleString('zh-CN')+'</span></div>'+
+        '<div class="crawl-stat"><b>'+Number(tag.no_tag||0).toLocaleString('zh-CN')+' / '+Number(tag.multi_tag||0).toLocaleString('zh-CN')+'</b><span>无标签 / 多标签</span></div>';
       var failHtml=failItems.length?('<div class="crawl-chips">'+failItems.slice(0,40).map(function(x){return '<span class="crawl-chip fail"><i></i>'+esc(x.k)+' · '+esc(x.v)+'</span>'}).join('')+'</div>'):'';
       var allHtml=allItems.map(function(x){return '<span class="crawl-chip '+x.cls+'"><i></i>'+esc(x.k)+' · '+esc(x.v)+'</span>'}).join('');
       stepsEl.innerHTML='<div class="status '+(fail?'err':'ok')+'">自动采集品牌：正常 '+ok+' 个，跳过 '+skip+' 个，异常 '+fail+' 个</div>'+failHtml+
@@ -376,7 +378,8 @@
       foot.innerHTML='最近采集：<b>'+esc(lastShort)+'</b> · 已巡检链接：<b>'+Number(checked).toLocaleString('zh-CN')+'</b> 条 · 警告：<b>'+warnCount+'</b> 条 · 健康抽检：<b>'+Number(report.total||0).toLocaleString('zh-CN')+'</b> 条'+
         (report.check_time?'（'+esc(report.check_time)+'）':'')+
         (nbParts.length?'<br>本次新增分布：'+esc(nbParts.slice(0,12).join(' · ')):'')+
-        '<br>首页已隐藏采集状态和坏链提示，数据仍保留在这里供运营复核。';
+        '<br>首页已隐藏采集状态和坏链提示，数据仍保留在这里供运营复核。'+
+        '<br><a href="/tags/" target="_blank" rel="noopener">专题标签页</a> · <a href="/series/" target="_blank" rel="noopener">型号系列页</a>';
     }).catch(function(){
       box.textContent='读取失败';
       stepsEl.innerHTML='<div class="status err">无法读取采集状态，请稍后刷新或检查 /api/status。</div>';
