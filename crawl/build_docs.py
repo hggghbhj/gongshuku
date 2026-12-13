@@ -144,13 +144,49 @@ def pdf_key(u):
 def extract_version(t):
     """从标题里提取明确写出的版本号；没有就不填，避免把型号当版本。"""
     t=(t or '').strip()
-    m=re.search(r'(?i)(?:^|[\s_\-(（])(?:v|ver\.?|version)\s*([0-9]+(?:\.[0-9]+){1,3})',t)
+    m=re.search(r'(?i)(?:^|[\s_\-(（])(?:v|ver\.?|version)\s*([0-9]+(?:\.[0-9]+){0,3})',t)
     if m:return 'V'+m.group(1)
+    m=re.search(r'(?i)(?:^|[\s_\-(（])rev(?:ision)?\.?\s*([A-Z0-9]+(?:\.[0-9]+){0,2})',t)
+    if m:return 'Rev.'+m.group(1)
     m=re.search(r'版本\s*[:：]?\s*([0-9]+(?:\.[0-9]+){0,3})',t)
     if m:return 'V'+m.group(1)
     m=re.search(r'第\s*([0-9一二三四五六七八九十]+)\s*版',t)
     if m:return '第'+m.group(1)+'版'
+    m=re.search(r'(?i)(?:^|[\s_\-(（])([12][0-9]{3})\s*年?版',t)
+    if m:return m.group(1)+'版'
     return ''
+
+def detect_lang(t,u=''):
+    """按标题和 URL 判断资料语言，避免把英文原厂手册统一写成中文。
+    只在有明确线索时判英文/日文/韩文，其余保留中文，减少误判。"""
+    title=(t or '').strip()
+    raw=title+' '+(u or '')
+    # 只认假名/谚文字母，排除「・」「－」等同样落在 Unicode 区段里的标点，
+    # 否则松下中文标题里的「・」会被误判成日文。
+    if re.search(r'[\u3041-\u3096\u30a1-\u30fa\u30fd-\u30ff]',raw): return '日文'
+    if re.search(r'[\uac00-\ud7af]',raw): return '韩文'
+    if re.search(r'中英(?:文|对照)|双语',title): return '中英'
+    # 明确标注的语言优先
+    if re.search(r'\[(?:英文|English)\]|\bEnglish\b',title,re.I): return '英文'
+    if re.search(r'\[(?:中文|简体|繁体)\]|中文版|中文说明书',title): return '中文'
+    # 中文手册常用词，出现即按中文处理
+    if re.search(r'说明书|手册|用户指南|使用指南|安装指南|选型|样本|操作|维护|资料',title): return '中文'
+    cjk=len(re.findall(r'[\u4e00-\u9fff]',title))
+    latin=len(re.findall(r'[A-Za-z]',title))
+    # 明确的英文资料类型词，且中文只剩品牌名/少量说明时判英文；
+    # 不单凭“标题里英文字母多”就判英文，避免把「台达 ISPSoft V3.25」这类
+    # 中文软件手册误标成英文。
+    if re.search(r'User\s+Guide|Instruction|Manual|Datasheet|Data\s+Sheet|Technical|Operating|Installation|Quick\s+Start|Brochure|Catalog',title,re.I):
+        if cjk == 0 or latin >= cjk*2: return '英文'
+    # URL 语言目录/文件名标记（不匹配域名中的 en）
+    path=u or ''
+    try:
+        path=urllib.parse.urlsplit(path).path
+    except Exception:
+        pass
+    if re.search(r'(?:^|[/_.-])(?:en|eng|english)(?:[/_.-]|$)',path,re.I): return '英文'
+    if re.search(r'(?:^|[/_.-])(?:jp|ja|japanese)(?:[/_.-]|$)',path,re.I): return '日文'
+    return '中文'
 
 def fmt_size(v):
     """统一为前端使用的可读大小；只接受字节数或已带单位的字符串。"""
@@ -222,7 +258,7 @@ def rec(b,page,ty,t,d,v,u,size,pages,cat="",ct=""):
                 bkey=k;break
         ct=BRAND_DATE.get(bkey,d or "2026-01-01")
     # 精简字段：url 与 pdf 重复、_sx 由前端启动时统一计算，可省约 25% 传输体积
-    return {"t":t,"b":b,"d":d or "","ty":ty or "说明书","v":v or "","l":"中文",
+    return {"t":t,"b":b,"d":d or "","ty":ty or "说明书","v":v or "","l":detect_lang(t,u),
       "pdf":_fix_local(u),"size":size or "","kw":kw,
       "sum":(("%s %s（共%d页），来源品牌官网，支持在线预览与下载。"%(b,cat or ty,pages))
              if pages and str(u).lower().split("?")[0].endswith(".pdf")
