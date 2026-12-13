@@ -1279,6 +1279,17 @@ function renderFtHits(){
   });
   box.innerHTML=out;
   box.style.display='block';
+  // 标题/型号没命中、但正文命中时，避免空结果页继续显示“暂未收录”造成误解
+  try{
+    if(S.cur&&!S.cur.length){
+      var emptyBox=document.querySelector('#docList .empty');
+      if(emptyBox){
+        var h=emptyBox.querySelector('h4'),p=emptyBox.querySelector('p');
+        if(h)h.textContent='标题未命中，正文找到相关资料';
+        if(p)p.textContent='已在上方列出正文命中的说明书，可直接点页码打开；也可以继续用下方入口查找同型号资料。';
+      }
+    }
+  }catch(e){}
 }
 function renderDocs(terms){
   const list=document.getElementById('docList');
