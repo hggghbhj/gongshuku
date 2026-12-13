@@ -207,6 +207,9 @@ jobs:
         run: python crawl/audit_links.py --limit 80 --timeout 12
         continue-on-error: true
 
+      - name: 生成站内统计快照（统一首页与状态接口口径）
+        run: python crawl/gen_site_stats.py
+
       - name: 刷新数据分片版本号（避免浏览器缓存旧数据）
         run: |
           python - <<'PY'

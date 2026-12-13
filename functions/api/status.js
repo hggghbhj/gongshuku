@@ -6,11 +6,17 @@ export async function onRequestGet({ request }){
     const r = await fetch(origin + '/data/stats.json?cb=' + Math.floor(Date.now()/30000), { cf: { cacheTtl: 0, cacheEverything: false } });
     if(r.ok) st = await r.json();
   }catch(e){}
+  let site = {};
+  try{
+    const sr = await fetch(origin + '/data/site_stats.json?cb=' + Math.floor(Date.now()/30000), { cf: { cacheTtl: 0, cacheEverything: false } });
+    if(sr.ok) site = await sr.json();
+  }catch(e){}
   const body = {
     service: 'gongshuku',
     ok: true,
-    total: Number(st.total_all || st.total || 0),
-    total_preview: Number(st.total || 0),
+    total: Number(site.total || st.total_all || st.total || 0),
+    total_preview: Number(site.total_preview || st.total || 0),
+    auto_crawl: Number(st.total || 0),
     last_run: st.last_run || '',
     last_new: Number(st.last_new || 0),
     last_added: Number(st.last_new || 0),

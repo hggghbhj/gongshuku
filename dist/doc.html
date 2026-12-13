@@ -30,6 +30,7 @@
   .tags{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
   .tag{font-size:11px;padding:3px 8px;border-radius:999px;background:#eef5ff;color:#0b4ea2;border:1px solid #d6e6ff}
   .tag.b{background:#fff4e8;color:#9a4a0c;border-color:#ffe0bd}
+  .tag.t{background:#e8f7f1;color:#0f766e;border-color:#c7ecdf}
   .sum{color:#425469;font-size:14px;background:#f7fafc;border-left:3px solid #bcd7f5;padding:10px 12px;border-radius:0 8px 8px 0;margin:0 0 16px;white-space:pre-wrap}
   .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px 16px;margin:0 0 18px;font-size:13px}
   .meta div{color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -163,10 +164,30 @@
       +'<textarea name="note" maxlength="800" placeholder="补充说明（选填）：具体哪里不对、正确的型号或版本"></textarea>'
       +'<input name="contact" maxlength="120" placeholder="联系方式（选填，便于修复后通知）">'
       +'<button type="submit">提交报错</button><div class="msg" id="fixMsg"></div></form></details></div>';
+    renderTagChips();
     if(!canRead(safe)){var w=document.getElementById('wn');if(w)w.style.display='block';}
     if(meta.bad){var w2=document.getElementById('wn');if(w2){w2.textContent='该资料链接已确认失效，已隐藏预览和下载入口，可搜索同类资料。';w2.style.display='block';}}
     addJsonLd(title,meta,canonical);
     bindFix();
+  }
+  var TAG_MAP_CACHE=null,TAG_REQ=false;
+  function renderTagChips(){
+    if(TAG_MAP_CACHE===null){
+      if(TAG_REQ)return;TAG_REQ=true;
+      fetch('data/doc_tags.json').then(function(r){return r.ok?r.json():{};}).then(function(m){TAG_MAP_CACHE=m||{};paintTagChips();}).catch(function(){TAG_MAP_CACHE={};});
+      return;
+    }
+    paintTagChips();
+  }
+  function paintTagChips(){
+    var box=document.querySelector('.hero .tags');if(!box||!pdf)return;
+    var rows=(TAG_MAP_CACHE&&TAG_MAP_CACHE[pdf])||[];
+    if(!rows.length)return;
+    var old=box.querySelectorAll('.tag.t');for(var i=0;i<old.length;i++)old[i].remove();
+    rows.slice(0,8).forEach(function(it){
+      var a=document.createElement('a');a.className='tag t';a.href='/tags/'+encodeURIComponent(it[0]);a.textContent=it[1];
+      box.appendChild(a);
+    });
   }
   function bindFix(){
     var f=document.getElementById('fixForm');if(!f)return;

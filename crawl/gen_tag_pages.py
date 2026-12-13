@@ -216,6 +216,19 @@ def main():
             os.remove(fp)
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(render_index(counts))
 
+    # 详情页标签 chips 用的轻量索引：仅收录达到专题页门槛的标签，避免死链
+    doc_tags = {}
+    for slug, name, _ in TAGS:
+        if counts.get(slug, 0) < MIN_DOCS:
+            continue
+        for d in grouped[slug]:
+            key = d.get("pdf")
+            if not key:
+                continue
+            doc_tags.setdefault(key, []).append([slug, name])
+    json.dump(doc_tags, open(os.path.join(DIST, "data", "doc_tags.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+
     audit = {
         "generated_at": date.today().isoformat(),
         "total": len(docs),
