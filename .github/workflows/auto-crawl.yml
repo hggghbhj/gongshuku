@@ -150,6 +150,10 @@ jobs:
       - name: 确保stats.json存在
         run: python crawl/ensure_stats.py
 
+      - name: 补齐缺失文件大小（HEAD/Range 探测）
+        run: python crawl/enrich_sizes.py --limit 300 --workers 24
+        continue-on-error: true
+
       - name: 重建数据分片（统一外链+代理，不匹配本地路径）
         run: |
           cd crawl && python build_docs.py
@@ -250,7 +254,7 @@ jobs:
             git add dist/data/stats.json
           fi
           # 品牌发现必须回写轮转状态和元数据，否则每轮都会重复挑同一批候选，永远轮不到后面的品牌
-          git add crawl/*_manifest.json crawl/cloud_crawl_state.json crawl/auto_brand_state.json crawl/auto_brands_meta.json crawl/auto_brands_extra.json crawl/link_health.json dist/data dist/covers dist/index.html dist/sitemap.xml dist/sitemap-docs.xml dist/robots.txt 2>/dev/null || true
+          git add crawl/*_manifest.json crawl/cloud_crawl_state.json crawl/auto_brand_state.json crawl/auto_brands_meta.json crawl/auto_brands_extra.json crawl/link_health.json crawl/size_map.json dist/data dist/covers dist/index.html dist/sitemap.xml dist/sitemap-docs.xml dist/robots.txt 2>/dev/null || true
           git status --porcelain | head -20
           git commit -m "chore(auto): 更新采集清单" || echo "无清单变更"
           git pull --rebase --autostash origin main || true

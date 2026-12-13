@@ -760,6 +760,23 @@ try:
 except Exception as _e:
     print("标记入库时间失败:",_e)
 
+# 补齐缺失文件大小：由 enrich_sizes.py 用 HEAD/Range 探测后缓存在 size_map.json。
+# 只补空值，不覆盖 manifest 里已有的精确大小。
+try:
+    _size_map=json.load(open("size_map.json",encoding="utf-8"))
+    _filled=0
+    for _r in uniq:
+        if _r.get("size"):
+            continue
+        _n=_size_map.get(_r.get("pdf") or "")
+        if _n:
+            _r["size"]=fmt_size(_n)
+            _filled+=1
+    if _filled:
+        print("补齐文件大小:",_filled,"条")
+except Exception as _e:
+    print("读取 size_map 失败:",_e)
+
 SUFFIXES = ["a","b","c","d"]
 chunks = _pack(uniq, len(SUFFIXES))
 total_size = 0

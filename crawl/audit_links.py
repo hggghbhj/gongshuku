@@ -53,7 +53,10 @@ def _session():
 
 
 def check_one(url, timeout=(6, 14), direct=False):
-    """返回 (ok, status, ct, reason)。ok=None 表示不确定。"""
+    """返回 (ok, status, ct, reason)。ok=None 表示不确定。
+
+    只用流式读取前 4KB 判断内容类型，绝不把几十 MB 的 PDF 整包拉进内存；
+    之前的整包读取会让全量巡检被大文件拖死。"""
     if direct:
         # 直连模式用于快速全量排查死链（404/410），不经过站内代理，
         # 也不把厂商 WAF 返回的 403/HTML 当作坏链。
@@ -68,29 +71,42 @@ def check_one(url, timeout=(6, 14), direct=False):
             target = ORIGIN + target
         headers = {"User-Agent": UA, "Range": "bytes=0-2047",
                    "Accept": "application/pdf,*/*"}
+
+    def probe(hdr):
+        r = _session().get(target, headers=hdr, timeout=timeout, allow_redirects=True, stream=True)
+        try:
+            status = r.status_code
+            ct = (r.headers.get("content-type") or "").split(";")[0].strip().lower()
+            clen = int(r.headers.get("content-length") or 0)
+            body = b""
+            if status in (200, 206):
+                try:
+                    body = next(r.iter_content(4096), b"")[:4096]
+                except Exception:
+                    body = b""
+            return status, ct, clen, body
+        finally:
+            r.close()
+
     try:
-        r = _session().get(target, headers=headers, timeout=timeout, allow_redirects=True)
-        status = r.status_code
-        ct = (r.headers.get("content-type") or "").split(";")[0].strip().lower()
-        body = r.content[:8]
+        status, ct, clen, body = probe(headers)
         is_pdf = body.startswith(b"%PDF")
         if status in (200, 206):
             if is_pdf:
                 return True, status, ct, "pdf"
-            if "application/pdf" in ct and len(r.content) > 200:
+            if "application/pdf" in ct and clen > 200:
                 return True, status, ct, "pdf-ct"
             # 不是 .pdf 的地址可能本来就是官网下载页，HTML 不代表坏链
             return (False if previewable(url) else None), status, ct, ("notpdf" if previewable(url) else "landing")
         if status == 400 and previewable(url) and not direct:
             # 少数源站不接受 Range，回退整包 GET 再判一次，避免把正常 PDF 误判为坏链
             try:
-                r2 = _session().get(target, headers={"User-Agent": UA,
-                                                     "Accept": "application/pdf,*/*"},
-                                    timeout=timeout, allow_redirects=True)
-                if r2.status_code in (200, 206) and r2.content[:8].startswith(b"%PDF"):
-                    return True, r2.status_code, (r2.headers.get("content-type") or "").split(";")[0].strip().lower(), "pdf"
-                if r2.status_code in (403, 404, 410, 451):
-                    return False, r2.status_code, (r2.headers.get("content-type") or "").split(";")[0].strip().lower(), "http-%d" % r2.status_code
+                status2, ct2, clen2, body2 = probe({"User-Agent": UA,
+                                                     "Accept": "application/pdf,*/*"})
+                if status2 in (200, 206) and body2.startswith(b"%PDF"):
+                    return True, status2, ct2, "pdf"
+                if status2 in (403, 404, 410, 451):
+                    return False, status2, ct2, "http-%d" % status2
             except Exception:
                 pass
         if status in (400, 404, 410, 451):
