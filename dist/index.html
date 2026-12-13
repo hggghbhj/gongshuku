@@ -792,12 +792,27 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   </div>
 </div>
 
+<div class="req-modal" id="syncModal" onclick="if(event.target===this)closeSync()">
+  <div class="req-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <button class="req-close" onclick="closeSync()" aria-label="关闭">×</button>
+    <h3 id="syncTitle">收藏与搜索历史同步</h3>
+    <p class="req-sub">不注册账号，用一个同步码把本机的收藏和搜索历史带到另一台设备。同步码相当于密码，请只在自己的设备上使用。</p>
+    <label class="req-field"><span>同步码（6–10 位字母数字）</span><input id="syncCode" maxlength="10" placeholder="留空则自动生成" autocomplete="off" spellcheck="false"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="req-submit" style="flex:1;min-width:150px;margin-top:0" onclick="syncUpload()">生成 / 上传本机数据</button>
+      <button type="button" class="req-submit" style="flex:1;min-width:150px;margin-top:0;background:var(--navy);color:var(--ink)" onclick="syncDownload()">从同步码恢复</button>
+    </div>
+    <div class="req-msg" id="syncMsg"></div>
+    <div class="req-note">只同步收藏的 PDF 链接和最近 10 条搜索词，不同步阅读记录、求书联系方式。上传会覆盖该同步码下的旧数据；恢复只做合并，不删除本机已有收藏。</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
+  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
 </footer>
 
 <script>
@@ -2862,6 +2877,36 @@ window.addEventListener('load',function(){
       }
     }).catch(function(){listEl.innerHTML='<div style="font-size:11px;color:var(--mut)">查询失败，请稍后再试</div>';});
   }
+  function syncNote(t,err){var m=$('syncMsg');if(!m)return;m.className='req-msg'+(err?' err':'');m.textContent=t;if(!err)m.style.color='var(--green)';m.style.display='block';}
+  window.openSync=function(){var m=$('syncModal');if(!m)return;var c=$('syncCode');if(c)c.value=(localStorage.getItem('gsk_sync_code')||'');var n=$('syncMsg');if(n){n.style.display='none';n.textContent='';}m.classList.add('open');setTimeout(function(){if(c)c.focus();},80);};
+  window.closeSync=function(){var m=$('syncModal');if(m)m.classList.remove('open');};
+  function syncPayload(){return {favs:Array.from(FAVS||[]),history:getHistory()};}
+  window.syncUpload=function(){
+    var code=String(($('syncCode')&&$('syncCode').value)||'').trim().toUpperCase();
+    syncNote('正在上传…',false);
+    fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code:code},syncPayload()))})
+      .then(function(r){return r.json();}).then(function(j){
+        if(!j||!j.ok){syncNote((j&&j.error)||'上传失败，请稍后再试',true);return;}
+        try{localStorage.setItem('gsk_sync_code',j.code);}catch(e){}
+        if($('syncCode'))$('syncCode').value=j.code;
+        syncNote('已上传。同步码：'+j.code+'（收藏 '+j.favs+' 个，搜索词 '+j.history+' 条）',false);
+      }).catch(function(){syncNote('网络异常，请稍后再试',true);});
+  };
+  window.syncDownload=function(){
+    var code=String(($('syncCode')&&$('syncCode').value)||'').trim().toUpperCase();
+    if(code.length<6){syncNote('请先填写 6–10 位同步码',true);return;}
+    syncNote('正在读取…',false);
+    fetch('/api/sync?code='+encodeURIComponent(code)).then(function(r){return r.json();}).then(function(j){
+      if(!j||!j.ok){syncNote((j&&j.error)||'读取失败',true);return;}
+      var added=0,have=getHistory(),hadd=0;
+      (j.favs||[]).forEach(function(u){if(!FAVS.has(u)){FAVS.add(u);added++;}});
+      (j.history||[]).forEach(function(q){if(q&&have.indexOf(q)<0){have.unshift(q);hadd++;}});
+      saveFavs();have=have.slice(0,10);
+      try{localStorage.setItem('gsk_history',JSON.stringify(have));localStorage.setItem('gsk_sync_code',code);}catch(e){}
+      syncNote('恢复完成：新增 '+added+' 个收藏、'+hadd+' 条搜索词，正在刷新…',false);
+      setTimeout(function(){location.reload();},1000);
+    }).catch(function(){syncNote('网络异常，请稍后再试',true);});
+  };
   window.openMyReqs=function(){if(!READY)return;openReq();setTimeout(function(){var w=$('myReqWrap');if(w)w.scrollIntoView({behavior:'smooth',block:'center'});renderMyReqs(true);},100);};
   window.clearMyReqs=function(){try{localStorage.removeItem(MY_KEY);}catch(e){}renderMyReqs(false);note('已清空本机求书记录');};
   window.enableReqNotify=function(){if(!window.Notification){note('当前浏览器不支持通知');return;}Notification.requestPermission().then(function(p){if(p==='granted'){localStorage.setItem('gsk_req_notify','1');note('已开启上线提醒');}else{note('未授权通知，仍会在页面角标提示');}}).catch(function(){note('通知开启失败');});};
