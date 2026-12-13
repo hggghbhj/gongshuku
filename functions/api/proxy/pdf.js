@@ -35,12 +35,12 @@ function capRange(raw){
 }
 
 // 匿名下载限流：只限制 dl=1 的整包下载，不影响在线预览的 Range 分块。
-// KV 未绑定或读写失败时 fail-open，不能因为限流把正常下载挡掉。
+// D1 做原子自增；D1 未绑定或 SQL 异常时 fail-open，不能因为限流把正常下载挡掉。
 async function downloadQuotaResponse(context) {
   const url = new URL(context.request.url);
   if (url.searchParams.get('dl') !== '1') return null;
-  const kv = context.env && context.env.GSK_KV;
-  if (!kv) return null;
+  const db = context.env && context.env.DB;
+  if (!db) return null;
   const ip = context.request.headers.get('CF-Connecting-IP') || '';
   if (!ip) return null;
   try {
@@ -49,9 +49,12 @@ async function downloadQuotaResponse(context) {
     // 强制按北京时间切日，避免用户本地时区不同导致额度重置时间混乱。
     const bj = new Date(Date.now() + 8 * 3600 * 1000);
     const day = bj.toISOString().slice(0, 10);
-    const key = 'dl:' + day + ':' + id;
-    const used = parseInt(await kv.get(key) || '0', 10) || 0;
-    if (used >= DOWNLOAD_DAILY_LIMIT) {
+    const row = await db.prepare(
+      "INSERT INTO download_quota (day, ip_hash, used, updated_at) VALUES (?, ?, 1, datetime('now')) " +
+      "ON CONFLICT(day, ip_hash) DO UPDATE SET used = used + 1, updated_at = datetime('now') RETURNING used"
+    ).bind(day, id).first();
+    const used = row ? Number(row.used || 0) : 0;
+    if (used > DOWNLOAD_DAILY_LIMIT) {
       const next = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate() + 1) - 8 * 3600 * 1000;
       return new Response('今日下载次数已达上限（' + DOWNLOAD_DAILY_LIMIT + ' 次），请明天再试或直接到品牌官网下载。', {
         status: 429,
@@ -63,9 +66,8 @@ async function downloadQuotaResponse(context) {
         }
       });
     }
-    await kv.put(key, String(used + 1), { expirationTtl: 2 * 86400 });
   } catch (e) {
-    // 限流是保护措施，不是可用性前提；KV 异常时继续放行。
+    // 限流是保护措施，不是可用性前提；D1 异常时继续放行。
   }
   return null;
 }
