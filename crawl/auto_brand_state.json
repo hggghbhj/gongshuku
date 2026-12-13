@@ -159,5 +159,33 @@
   "found": 0,
   "added": 0,
   "time": "2026-12-13 22:17:26"
+ },
+ "lselectric": {
+  "ts": 1797183269.6232843,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-14 01:34:29"
+ },
+ "keyence": {
+  "ts": 1797183269.6232843,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-14 01:34:53"
+ },
+ "yaskawa": {
+  "ts": 1797183269.6232843,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-14 01:35:32"
+ },
+ "yokogawa": {
+  "ts": 1797183269.6232843,
+  "status": "ok",
+  "found": 1,
+  "added": 1,
+  "time": "2026-12-14 01:36:06"
  }
 }
