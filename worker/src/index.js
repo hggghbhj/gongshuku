@@ -24,7 +24,11 @@ export default {
     const last = Date.parse(
       String(stats.last_run || "").replace(" ", "T") + "+08:00"
     );
-    if (Number.isFinite(last) && Date.now() - last < 2.5 * 3600 * 1000) {
+    const thresholdHours = Number(env.THRESHOLD_HOURS || 2.5);
+    if (
+      Number.isFinite(last) &&
+      Date.now() - last < thresholdHours * 3600 * 1000
+    ) {
       console.log("fresh, skip");
       return;
     }
