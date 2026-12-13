@@ -723,6 +723,10 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
         <div class="filt" id="f-pages"></div>
       </div>
       <div class="panel">
+        <div class="panel-h">专题标签 <span class="cnt" id="f-tag-cnt"></span></div>
+        <div class="filt" id="f-tag"><div style="color:var(--mut);font-size:12px">加载中…</div></div>
+      </div>
+      <div class="panel">
         <div class="panel-h">品牌 <span class="cnt" id="f-brand-cnt"></span></div>
         <div class="filt" id="f-brand"></div>
       </div>
@@ -812,7 +816,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
+  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/hot/" style="font-size:11px;opacity:.6">品类专题</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
 </footer>
 
 <script>
@@ -891,7 +895,7 @@ function prepDocIndex(){
 }
 
 /* ===== 状态 ===== */
-const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),years:new Set(),pages:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
+const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),years:new Set(),pages:new Set(),tags:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
 function pageBucket(d){var n=parseInt(String(d.pages||'').replace(/[^0-9]/g,''),10);if(!n||n<1)return '';if(n<=50)return '≤50 页';if(n<=150)return '51–150 页';if(n<=400)return '151–400 页';return '400+ 页';}
 var FAVS=new Set();
 try{JSON.parse(localStorage.getItem('gsk_favs')||'[]').forEach(function(u){FAVS.add(u);});}catch(e){}
@@ -1027,6 +1031,7 @@ function searchDocs(q){
   if(S.types.size)res=res.filter(r=>S.types.has(r.d.ty));
   if(S.langs.size)res=res.filter(r=>S.langs.has(r.d.l));
   if(S.brands.size)res=res.filter(r=>S.brands.has(r.d.b));
+  if(S.tags.size)res=res.filter(r=>docHasTags(r.d));
   if(S.years.size)res=res.filter(r=>S.years.has(String(r.d.d||'').slice(0,4)));
   if(S.pages.size)res=res.filter(r=>S.pages.has(pageBucket(r.d)));
   if(S.pdfOnly)res=res.filter(r=>canPreviewUrl(r.d.pdf));
@@ -1240,14 +1245,14 @@ function runSearch(){
 }
 /* 列表状态暂存：从阅读器后退/返回时恢复筛选、页码和滚动位置 */
 function saveListState(){
-  try{sessionStorage.setItem('gsk_list_state',JSON.stringify({q:S.q,types:[...S.types],langs:[...S.langs],brands:[...S.brands],years:[...S.years],pages:[...S.pages],pdfOnly:S.pdfOnly,latestOnly:S.latestOnly,page:S.page,sort:S.sort,y:scrollY,ts:Date.now()}));}catch(e){}
+  try{sessionStorage.setItem('gsk_list_state',JSON.stringify({q:S.q,types:[...S.types],langs:[...S.langs],brands:[...S.brands],years:[...S.years],pages:[...S.pages],tags:[...S.tags],pdfOnly:S.pdfOnly,latestOnly:S.latestOnly,page:S.page,sort:S.sort,y:scrollY,ts:Date.now()}));}catch(e){}
 }
 function restoreListState(){
   try{
     var st=JSON.parse(sessionStorage.getItem('gsk_list_state')||'null');
     if(!st||Date.now()-(st.ts||0)>1800000)return false;
     if((st.q||'')!==(S.q||''))return false;
-    S.types=new Set(st.types||[]);S.langs=new Set(st.langs||[]);S.brands=new Set(st.brands||[]);S.years=new Set(st.years||[]);S.pages=new Set(st.pages||[]);
+    S.types=new Set(st.types||[]);S.langs=new Set(st.langs||[]);S.brands=new Set(st.brands||[]);S.years=new Set(st.years||[]);S.pages=new Set(st.pages||[]);S.tags=new Set(st.tags||[]);
     S.pdfOnly=!!st.pdfOnly;S.latestOnly=!!st.latestOnly;S.page=st.page||1;S.sort=st.sort||'rel';
     var swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest');
     if(swp)swp.className='sw'+(S.pdfOnly?' on':'');if(swl)swl.className='sw'+(S.latestOnly?' on':'');
@@ -1382,6 +1387,39 @@ function renderPager(total){
 }
 function goPage(p){S.page=p;renderDocs(S.q.trim().toLowerCase().split(/\s+/).map(norm).filter(Boolean));window.scrollTo({top:0});}
 
+/* 专题标签筛选：doc_tags.json 按需加载（2MB，gzip 后约 260KB） */
+var DOC_TAGS=null,_tagsLoading=false;
+function loadDocTags(){
+  if(DOC_TAGS||_tagsLoading)return;
+  _tagsLoading=true;
+  fetch('/data/doc_tags.json').then(function(r){return r.ok?r.json():null;}).then(function(j){
+    DOC_TAGS=j||{};_tagsLoading=false;
+    renderTagFilter(S.cur||[]);
+  }).catch(function(){_tagsLoading=false;});
+}
+function docHasTags(d){
+  if(!DOC_TAGS)return true;
+  var tags=DOC_TAGS[d.pdf];if(!tags)return false;
+  for(var i=0;i<tags.length;i++){if(S.tags.has(tags[i][0]))return true;}
+  return false;
+}
+function renderTagFilter(res){
+  var el=document.getElementById('f-tag');if(!el)return;
+  if(!DOC_TAGS){el.innerHTML='<div style="color:var(--mut);font-size:12px">加载中…</div>';loadDocTags();return;}
+  var cnt={},label={};
+  (res||[]).forEach(function(d){
+    var ts=DOC_TAGS[d.pdf];if(!ts)return;
+    ts.forEach(function(t){cnt[t[0]]=(cnt[t[0]]||0)+1;label[t[0]]=t[1];});
+  });
+  var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,10);
+  if(!top.length){el.innerHTML='<div style="color:var(--mut);font-size:12px">当前结果暂无标签</div>';return;}
+  el.innerHTML=top.map(function(k){
+    var lb=(label[k]||k).replace(/'/g,"\\'");
+    return '<label class="'+(S.tags.has(k)?'ck':'')+'"><input type="checkbox" '+(S.tags.has(k)?'checked':'')+' onchange="toggleSet(S.tags,\''+k+'\',this.checked)">'+esc(label[k]||k)+'<span class="n">'+cnt[k]+'</span></label>';
+  }).join('');
+  var c=document.getElementById('f-tag-cnt');if(c)c.textContent=S.tags.size?S.tags.size:'';
+}
+
 /* 筛选面板 */
 function renderFilters(res){
   // 类型
@@ -1415,6 +1453,7 @@ function renderFilters(res){
     const bs=b.replace(/'/g,"\\'");
     return '<label class="'+(S.brands.has(b)?'ck':'')+'"><input type="checkbox" '+(S.brands.has(b)?'checked':'')+' onchange="toggleSet(S.brands,\''+bs+'\',this.checked)">'+esc(b)+'<span class="n">'+n+'</span></label>';
   }).join('');
+  renderTagFilter(res);
   document.getElementById('sw-pdf').className='sw'+(S.pdfOnly?' on':'');
   document.getElementById('sw-latest').className='sw'+(S.latestOnly?' on':'');
 }
@@ -1472,7 +1511,7 @@ function doSearch(where){
     const el=document.getElementById('q'+(where==='home'?'home':'top'));
     S.q=el.value.trim();
     ['qtop','qhome'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=S.q;});
-    S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pages.clear();S.pdfOnly=false;S.latestOnly=false;
+    S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pages.clear();S.tags.clear();S.pdfOnly=false;S.latestOnly=false;
     const swp=document.getElementById('sw-pdf'),swl=document.getElementById('sw-latest'),swf=document.getElementById('sw-fav');
     if(swp)swp.className='sw';if(swl)swl.className='sw';if(swf)swf.className='sw';
     S.favOnly=false;
@@ -1559,7 +1598,7 @@ function go(v){
   if(v==='home'){
     var _ft=document.getElementById('ftHits');if(_ft)_ft.style.display='none';
     // 清除搜索状态，确保hero正常显示
-    S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;S.cur=[];
+    S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pages.clear();S.tags.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;S.cur=[];
     ['qtop','qhome'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
     try{history.replaceState(null,'',location.pathname);}catch(e){}
     try{renderHome();}catch(e){console.error(e);}
@@ -1642,14 +1681,14 @@ function renderHome(){
 
 /* ===== 品牌/分类点击 ===== */
 function pickBrand(b){
-  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;
+  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pages.clear();S.tags.clear();S.pdfOnly=false;S.latestOnly=false;
   S.brands.add(b);
   ['qtop','qhome'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
   runSearch();
 }
 function catPick(key){
   var c=CATS.find(function(x){return x.key===key;});if(!c)return;
-  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;
+  S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pages.clear();S.tags.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;
   var res=DOCS.filter(function(d){return catMatch(d).indexOf(key)>=0;});
   res.sort(function(a,b){return b.d>a.d?1:-1;});
   S.cur=res;

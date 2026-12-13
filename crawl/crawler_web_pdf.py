@@ -26,7 +26,26 @@ QUERIES = [
     "流量计 说明书 filetype:pdf",
     "减速机 说明书 filetype:pdf",
     "水泵 说明书 filetype:pdf",
+    "制冷压缩机 选型手册 pdf",
+    "冷库 控制器 说明书 pdf",
+    "冷凝器 蒸发器 技术手册 pdf",
+    "工业风机 选型样本 pdf",
+    "伺服驱动器 用户手册 pdf",
+    "PLC 编程手册 pdf",
+    "触摸屏 用户手册 pdf",
+    "软启动器 说明书 pdf",
+    "电能表 说明书 pdf",
+    "压力变送器 选型样本 pdf",
+    "接近开关 产品手册 pdf",
+    "液压泵 样本 pdf",
+    "空压机 说明书 pdf",
+    "工业机器人 操作手册 pdf",
 ]
+
+# 第三方搜索源：Bing 结果页里的官网/下载中心页，再向下抓一层 PDF。
+# 直接搜 filetype:pdf 常被引擎改写，改成“搜页面 + 页面内取 PDF”更稳。
+PAGE_SKIP = ("bing.com","microsoft.com","msn.com","baidu.com","zhihu.com","sohu.com",
+             "sina.com","bilibili.com","youtube.com","facebook.com","linkedin.com")
 
 # 已知厂商域名 -> 品牌（用于提升品牌名质量，不在表里的走标题推断）
 DOMAIN_BRANDS = {
@@ -96,6 +115,11 @@ DOMAIN_BRANDS = {
     "sommy.com.cn": "索美",
     "willhi.com": "威尔海",
     "estun.com": "埃斯顿",
+    "siko-global.cn": "SIKO",
+    "siko-global.com": "SIKO",
+    "willhi.com": "威尔海",
+    "sommy.com.cn": "索美",
+    "yudian.com": "宇电",
 }
 
 BAD_HOSTS = (
@@ -176,6 +200,12 @@ def brand_for(host, title, url):
     m = re.match(r"([\u4e00-\u9fa5]{2,8})(?=[A-Z]{1,4}\d|[A-Za-z]+\d)", fn)
     if m:
         return m.group(1)
+    # 未知域名：用域名首段做品牌名，避免大量站点被塞进“其他品牌”
+    host = urllib.parse.urlparse(url).hostname or ""
+    label = re.sub(r"^www\.", "", host).split(".")[0]
+    label = re.sub(r"[-_]+", " ", label).strip()
+    if label and len(label) >= 3 and not re.fullmatch(r"(com|cn|net|org|global|china)", label, re.I):
+        return label.upper() if label.isascii() and len(label) <= 6 else label
     return "其他品牌"
 
 
@@ -191,8 +221,61 @@ def existing_urls():
     return seen
 
 
+def parse_result_pages(page, max_pages=12):
+    """从 Bing 结果里取“可能是官网/下载中心”的结果页链接。"""
+    out = []
+    for m in re.finditer(r'<h2[^>]*>\s*<a[^>]*href="([^"]+)"', page, re.I):
+        u = html.unescape(m.group(1))
+        if not u.startswith("http"):
+            continue
+        host = (urllib.parse.urlparse(u).hostname or "").lower()
+        if not host or any(b in host for b in PAGE_SKIP):
+            continue
+        if u not in out:
+            out.append(u)
+        if len(out) >= max_pages:
+            break
+    return out
+
+
+def harvest_pdfs_from_pages(page_urls, deadline, per_page=40):
+    """抓结果页正文里的 PDF 直链（下载中心/产品页通常直接挂 PDF）。"""
+    found, seen = [], set()
+    for pu in page_urls:
+        if time.time() > deadline:
+            break
+        try:
+            req = urllib.request.Request(pu, headers={"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"})
+            with urllib.request.urlopen(req, timeout=18) as r:
+                if "html" not in (r.headers.get("Content-Type") or "").lower():
+                    continue
+                body = r.read(900000).decode("utf-8", "ignore")
+        except Exception:
+            continue
+        hits = 0
+        for m in re.finditer(r'["\']([^"\']+?\.pdf(?:\?[^"\']*)?)["\']', body, re.I):
+            raw = html.unescape(m.group(1))
+            u = urllib.parse.urljoin(pu, raw)
+            if not u.startswith("http") or u in seen:
+                continue
+            seen.add(u)
+            found.append((u, ""))
+            hits += 1
+            if hits >= per_page:
+                break
+    return found
+
+
+LANG_WORD = re.compile(r"\b(ZH|CN|EN|DE|ES|IT|FR|PT|RU|JP|KR|中文|英文|德语|法语|西班牙语|意大利语)\b", re.I)
+
+
+def _title_stem(name):
+    return LANG_WORD.sub("", name).strip(" -_·")
+
+
 def validate(items, limit):
     picked = []
+    picked_stems = {}
     with ThreadPoolExecutor(max_workers=8) as ex:
         futs = {ex.submit(cg.head_pdf, u): (u, t) for u, t in items}
         for fu in as_completed(futs):
@@ -211,6 +294,10 @@ def validate(items, limit):
                 name = re.sub(r"\.pdf$", "", fn, flags=re.I).replace("_", " ").replace("-", " ")
             if len(name) < 4:
                 name = brand + " 产品资料"
+            stem = (brand, _title_stem(name).lower()[:50])
+            if stem in picked_stems and picked_stems[stem] >= 2:
+                continue
+            picked_stems[stem] = picked_stems.get(stem, 0) + 1
             key = "web_" + slug(host)
             picked.append({"key": key, "brand": brand, "host": host,
                            "name": name[:100], "url": u, "size": size})
@@ -232,13 +319,19 @@ def main():
     print("本轮关键词：", "；".join(batch))
 
     found = []
+    deadline = time.time() + 150
     for q in batch:
+        if time.time() > deadline:
+            break
         try:
             page = bing_search(q)
             items = parse_results(page)
-            print("  [%s] 结果PDF %d 个" % (q, len(items)))
+            pages = parse_result_pages(page)
+            deep = harvest_pdfs_from_pages(pages, min(deadline, time.time() + 45))
+            print("  [%s] 直链PDF %d 个；结果页 %d 个，页面内 PDF %d 个" % (q, len(items), len(pages), len(deep)))
             found.extend(items)
-            time.sleep(1.5)
+            found.extend(deep)
+            time.sleep(1.2)
         except Exception as e:
             print("  搜索失败 %s: %s" % (q, e))
 
