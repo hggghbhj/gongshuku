@@ -1,0 +1,696 @@
+[第1页] Technology Create Value
+
+SCM-Link 43 5%
+用于Smart-200PLC
+
+ 
+
+)
+1
+
+完全兼容Smart PLC
+
+新增兼容亿维,JL辰Smart PLC
+
+se Cocis
+
+Http://www.chinacocis.com
+V1.2
+
+[第2页] Cocis Electronics SCM-Link信号板
+
+ 
+
+附录V 更新记录
+
+2023-03-01
+1. SCM-AQ2V, AQ2T, AQ4V, AQ41
+
+2023-05-05
+1.新增SCM-CM01,完全兼容西门子原装SB-CM01功能，且SCM-CM01采用隔离485模组，比原厂
+抗于扰更强。
+
+2024-05-27
+1.新增兼容国产亿维PLC的SCM-CMOTYW和SCM-AQ4VYW(0-10V输出) 。
+2.新增兼容国产汇辰PLC的SCM-CMO1HC和SCM-AQ2A2VHC (2路0-10V输入，2路0-10V输出) 。
+
+ 
+
+02 www.chinacocis.com
+
+[第3页] Cocis Electronics
+
+SCM-Link信号板
+
+ 
+
+ 
+
+ 
+
+ 
+
+@ 完全兼容SB-CM01，
+@ 模拟量输出分别有2路,4路电流或电压型
+
+SB-AQ0O1功能
+
+@ 模拟量答出采用外置电源,故障时确 保不损坏CPU电源
+
+，CM01采用集成隔离方案,优于原矿
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+@ 无需编程，无需安装库程序，直接读取PLC内部寄存器，性能稳定
+国产品介绍
+
+SCM-CM和AQ信号板系列采用西门子PPI协议直接写CPU内部寄存器实现互访，使通讯高效快速稳定 户使用上与
+SB-CM01相同设置方法，本产品具有更高的性价比，能大幅降低用户的使用成本。
+
+技术指标
+
+项目 SCM-AO系列 SCM-CMO1
+
+信号通道数 2路和4路 RS-485, Modbus-RTU
+
+信号类型 电流0(4)-20mA、电压0-10V RS-485
+
+信号范围 0-20mA/0-10V 最大通讯距离100M ，超过100M需加中继器
+
+满量程数值 0-20mA/0-10V:0-10000 /
+
+分辨率 16位(原矿11位) /
+
+模拟信号超量程最大值 mA/V:max1000 /
+
+模拟信号阻抗 mA:max.500ohm,V:min.30kohm /
+
+fara 无 有，隔离电压3500VDC
+
+精度 0.2% 无
+
+接线方式 螺钉式,适用线径UL1007-22#或<0.5mm2 螺钉式,适用线径UL1007-22#或<0.5mm2
+
+工作温湿度 -40~70°C,RH25~90% -40~70°C,RH25~90%
+
+工作电压 DC16~32V,内置短路保护自恢复 DC5V max.50mA，取内部电源
+
+DE DC24V,max.90mA 0.5W
+
+RY Cmm)(WxHxD) 35x 52x16 35x 52x16
+
+ 
+
+ 
+
+ 
+
+ 
+
+03
+
+www.chinacocis.com
+
+[第4页] Cocis Electronics
+
+SCM-Link信号板
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+国西门子PLC选型
+型号 SCM-AQ2A SCM-AO4A SCM-AQ2V SCM-AO4V SCM-AQ2A2V SCM-CMO01
+功能
+电流输出0-20mA 2CH 4CH 无 无 2CH 无
+电压输出0-10V 无 无 2CH 4CH 2CH 无
+RS-485 无 无 无 无 无 1CH
+国亿维PLC选型表
+功能 a SCM-AQ2VYW | SCM-AQ4VYW | SCM-SBO1YW.
+IE
+电流输出0-20mA 无 无 无
+电压输出0-10V 2CH 4CH 无
+RS-485 无 无 1CH
+电压输入0-10V 无 无 无
+MiLiePLCH HR
+功能 本 SCM-AQ2VHC | SCM-2V2VHC | SCM-SB01HC
+IE
+电流输出0-20mA 无 无 无
+电压输出0-10V 2CH 2CH 无
+RS-485 无 无 1CH
+电压输入0-10V 无 2CH 无
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+国PLC编译器系统块设置(适用所有|)
+在系统块中组态为SB CM01，端口默认，类型: RS485，地址: 2，波特率: 9.6Kbps。
+
+BR
+
+(CPU CPU SR20 (AC/DC/Relay)
+
+SB 5B CMO1 (RS485/RS232)
+
+mim!
+一 这
+
+m
+区
+Fo
+
+m
+=
+wo
+
+m
+=
+rs
+
+A fuck WARS
+
+V02.04.01_00.... 10.0
+
+Q0.0
+
+6ES? 288-1SR20-0AA0
+6ES? 288-5CM01-0AA0
+
+ 
+
+ 
+
+端口
+
+回
+esl
+il
+
+类型
+
+地址
+
+2 ¥
+波特率
+
+ 
+
+ 
+
+RS485 v
+
+此设备可组坊为 Rs232 或 Rs485 通信
+
+9.6 Kbps v
+
+see
+aE
+
+A.
+
+ 
+
+04
+
+www.chinacocis.com
+
+[第5页] Cocis Electronics
+
+SCM-Link信号板
+
+ 
+
+MB 1)FSmart-PLC#EF 9 A(CMO is 8 SABE)
+
+ 
+
+ 
+
+ 
+
+q MAIN x
+程序介绍:
+第二步
+
+1 | HAE
+
+SMO.0
+|
+
+ 
+
+ 
+
+Le > PRR | his ie
+$88.0 | NE
+
+BE. RRA SB CMO1. Bti\9.6Kbpse
++ HRs Pea COMENITRA SAAUK: IIE ALD
+
+ 
+
+ 
+
+I
+
+ 
+
+100004
+
+MOW_W
+
+EN ENOo-—J
+
+IN OUTFQW500
+
+ 
+
+ 
+
+oI |
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+寄存器地址 对应通道 数值范围 DRESS
+
+QW500 SOW 0~10000 0-10000=0-20mA,0-10V
+
+QW502 通道O2输出 0~10000 0-10000=0-20mA,0-10V
+
+QW504 通道O3输出 0~10000 0-10000=0-20mA,0-10V
+
+OV506 通道CO4输出 0~10000 0-10000=0-20mA,0-10V
+
+IW500 通讯标志 0~1 通信状态心跳值，0和1交蔡弯化,周期1秒
+
+ 
+
+ 
+
+国亿维&汇辰PLC程序介绍(CM01通信背板不需要)
+
+77 MAIN x | SBR. |_JINT.O |
+
+ 
+
+| 程序注释
+亿维和汇展-SmartPLC程序调用说明
+
+模拟量通道1#寄存器地址=YW500'
+2 模拟量通道2#寄存器地址=YWV502:
+3 模拟量通道3#寄存器地址=YW504:
+4模拟旺通道4寄存器地址=YWY506:
+
+Always™:SMO.0
+L
+
+5.SCM背板通讯心跳包寄存器地址=YW520:
+心跳包工作说明通讯正常时时长1种0”1交车变化，若一直0或1则PLC与通讯背板通信中断，通讯超时30秒所有输出自动清0。
+
+ 
+
+MOV_W
+
+ 
+
+上
+
+EN eNo-—J
+
+50001N OUT PARR” W500
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Movw
+EN ENoh 于
+60004IN OUTF BB”: Vw502
+
+Mov_W
+EN eNoh—
+700041N OUT Hae w504
+Mov_w
+EN eNoh—
+
+ 
+
+ 
+
+8000-JN OUT上模拟量""Yw506
+
+ 
+
+ 
+
+MOV WwW
+
+ 
+
+ 
+
+On
+
+模拟量通道1
+模拟星通道4 YW506
+YW520
+
+EN ENo
+
+ 
+
+ 
+
+AT Yw520 4 IN OUTFYWI10
+
+ 
+
+ 
+
+05
+
+www.chinacocis.com
+
+[第6页] Cocis Electronics
+
+ 
+
+国亿维&汇辰PLC程序寄存器定义
+
+ 
+
+SCM-Link信号板
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+寄存器地址 对应通道 数值范围 功能备;
+VW500 通道O1输入/输出 0~27648 0-27648=0-20mA,0-10V
+VW502 通道02输入/输出 0~27648 0-27648=0-20mA,0-10V
+VW504 通道CQ3输入/输出 0~27648 0-27648=0-20mA,0—10V
+VW506 通道04输入/输出 0~27648 0-27648=0-20mA,0-10V
+VW520 通讯标志 0~1 通信状态心跳值，0和1交替变化,周期1秒
+BAH
+SCM-AQ2A SCM-AQ4A SCM-AQ2V SCM-AQ4V
+24V OV " |2 . 24V OV 4 从 13 14 24V ov . . V1 V2 24V OV Vi V2 V3 V4
+200888 260888 200888 2080868
+pe * pe + oc * 1 pet
+eTIUGoo =] add) = ldodd | == Ldy
+SCM-AQ2A SCM-AQ4A SCM-AQ2V SCM-AQ4V
+SCM-CMO1 SCM-CMO1YW(HC) SCM-AQ4VYW SCM-AQ4VHC
+GND GND A A B B GND GND A A B B 24V Oo VW V2 V3 (V4 VI V2 GND Q1 Q2 GND
+260808 2680868 260868 200808
+SCM-CM01 SCM-CM01YW(HC) tL ou at =
+SCM-AQ4VYW SCM-AQ4VHC
+国外形尺寸(mm)
+SCM-AQ2A
+| 52.00
+24V OV "1 12 | |
+200888
+35.00
+
+ 
+
+ 
+
+ 
+
+ 
+
+06
+
+www.chinacocis.com

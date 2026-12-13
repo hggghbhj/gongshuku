@@ -157,6 +157,7 @@ input{font-family:inherit}
 .ft-hits .ft-title{font-size:13.5px;font-weight:650;color:#1c2a36;text-decoration:none}
 .ft-hits .ft-title:hover{color:#d97706}
 .ft-hits .ft-meta{font-size:11px;color:#8a9aa8;margin-left:8px}
+.ft-hits .ft-ocr{display:inline-block;font-size:9px;font-weight:700;color:#9a6b2f;background:#f6e7cf;border:1px solid #ecd2ae;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
 .ft-hits .ft-snip{margin:4px 0 0;font-size:12px;line-height:1.65;color:#5b6b78}
 .ft-hits .ft-snip em{font-style:normal;background:#fff0c2;color:#7a4a16;border-radius:2px;padding:0 1px}
 .doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;
@@ -1254,12 +1255,14 @@ function renderFtHits(){
   });
   hits.sort(function(a,b){return b.cnt-a.cnt;});
   if(!hits.length){box.style.display='none';return;}
-  var out='<div class="ft-h"><b>正文命中</b><span>站内 PDF 试点 · 共 '+hits.length+' 份</span></div>';
+  var ocrN=window.FT_DOCS.filter(function(x){return x&&x.ocr;}).length;
+  var out='<div class="ft-h"><b>正文命中</b><span>站内 '+window.FT_DOCS.length+' 份 PDF 全文 · 命中 '+hits.length+' 份'+(ocrN?' · 含 OCR '+ocrN+' 份':'')+'</span></div>';
   hits.slice(0,5).forEach(function(h){
     var d=null;
     for(var i=0;i<DOCS.length;i++){if(DOCS[i].pdf===h.x.pdf){d=DOCS[i];break;}}
     var href=d?docHref(d):('doc?pdf='+encodeURIComponent(h.x.pdf));
     out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(h.x.t||'说明书')+'</a>'
+      +(h.x.ocr?'<span class="ft-ocr" title="OCR 识别，可能有个别误差">OCR</span>':'')
       +'<span class="ft-meta">'+esc(h.x.b||'')+' · '+h.cnt+' 处</span>'
       +'<p class="ft-snip">'+hl(h.sn,terms)+'</p></div>';
   });

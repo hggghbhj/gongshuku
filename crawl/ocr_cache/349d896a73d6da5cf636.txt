@@ -1,0 +1,911 @@
+[第1页] Technology Create Value
+
+ENF UBF FETS till ae 有
+
+aa
+
+Cocis
+
+Http://www.chinacocis.com
+E-mail:zhujiea@163.com
+V1.1
+
+[第2页] Cocis Electronics 数字式除霜控制器
+
+ 
+
+ 
+
+ 
+
+产品特点 Features
+
+@@ 基于高性能微处理器 on base of high performance MCU(Microprocessor Control Unit)
+
+@ LED买时显示当前温度值 Led display real-time temperature change
+
+@@ 从温度传感器监控霜冻的结构 Usethetemperature sensor tomonitorthe structure offrost
+@ 除霜模式、周期、时间均可选择 Can selectthe defrostmode cycleandtime
+
+@ 温度传感器开路或短路报警 Open circuitor short circuit warning oftemperature sensor
+
+@ 增加压缩机、风机控制输出 With compressorandfanrelay-controloutput
+
+@ 手动强制除霜按键 Mandatory manual defrost button
+
+@ 抗干扰能力强 (4000V/10kHz) good anti-interference ability (4000V/5kHz)
+
+工作模式 mode
+
+企空调系统或制冷领域中，当转换器的表面温度和冷冻液之间的空气温度也是低的，故表面要结露，从而降低转换效
+率，所以必须反复循环除霜或用加热电阻。 NILMGDPAMS near Linea wa wee
+
+At the air-conditioning system or cooling the area, converter surface temperature and frozen liquid around
+the air temperature is low, so converter surface is beginning to dew, and it will lead to reduce the conversion
+efficiency. Therefore, it must be repeated to cyclely defrost or heat resistor. GDFR defrost relay can be used to
+achieve the best use of Conversion.
+
+产品选型 Product Selection
+
+GDFR - 多 / 四
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+功能配置 Function 工作电压 Voltage
+A] Sensor(ntc3470—5.1k) 220 | AC220V/50-60Hz
+_B|Sensor(ntc3950-10k)
+$B uz & Datasheet
+设置代码 保护功能 Reto 说明& 动作时间
+Code Protection Setting range Description and act time
+cat 除霜温度 defrost Temp. -10~0"C 小于除霜温度后除霜周期开始计时
+tod 除霜退出温度 10~30°C PERE AP URS SLY LER
+Output defrost temp
+cg RIBBED Detrost cycle 1~90min. 当除霜周期计时满足后即开始进入除霜工作
+coy 除霜时间 DefrostTime 1~20min. “SH ARRAY, UVR S SAF COMAWAARIRBNESTIEY
+595 | ee xoRevls) 1~10sec. 当除霜条件满足后进入除霜状态时，压缩机继电器通过除霜延迟时间实现消后工作
+y time
+£06 W2KGYI Dehydration time 1~90sec. 当除霜工作结束后，开始进入酒水状态
+coy | BHARRES 1~60sec. “SLOPE, FOU SEMERI
+eating delay time
+cog 手动除霜 Manual defrost >5sec 当显示H时，按住SET键时间持续大于5种即进入手动除霜模式
+cog BRAG TL Defrost mode 0-1,0-2 可选择0 - 1或0 - 2除霜模式
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+01
+
+[第3页] Cocis Electronics 数字式除霜控制器
+
+ 
+
+技术指标 Specification
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+内 容 Cont B #4 Parameters
+
+工作电压 Voltage 220VAC,50-60Hz
+除霜周期 Defrost cycle 10~90min
+除霜时间 Defrost 1~20min
+bRFBAR401 Defrost Condition 01 -10~0°C
+BRASA402 Defrost Condition 02 Auto
+温度传感器 Temperature sensor Type:ANTC-3470-5.1K Type:B NTC-3950-10K
+温度误差 Temperature tolerance +0.5°C
+温度传感器线长 Temperature sensorline length 2M
+功耗 Capacity <1.5W
+安装方式 Mounting mode DIN导轨固定 Fixed Guideway
+
+除霜继电器 Defrost relay 1-SPST(1a1b) 3A/250VAC BAI fatal Resistive load
+0 Fan relay 1-SPST(1a1b) 3A/250VAC 阻性负荷 Resistive load
+压缩机继电器 Compressor relay 1-SPST(1a1b) 3A/250VAC BAM fafa Resistive load
+电气寿命 Electrical Life 1x 10°
+NURS Mechanical life 20x 10°
+工作环境 Environment -20~60°C Rh93%
+防护等级 Defence class IP20
+外形尺十 Outside dimension 90x35x62
+部电放电。 IEC61000-4-2 Electrostatic discharge -3: 空气中放电Air discharge: 8kv, 端子放电Terminal discharge : 6kv
+电磁幅射干扰“IEC61000-4-3 Radiated electromagnetic field disturbance | -3: 10VM,150MH2和450MHZ，便易式无线电脑发射机Portable radio transmitter
+电磁放电 1IEC61000-4-4 Electromagnetic discharge -3: 2kv, 1分钟 1 minut
+$238 IEC61000-4-5 Surge —3: 150MS, 4KV(0°, 90°, 180°, 270°)
+2.5kHZ脉冲干扰 IEC61000-4-12 2.5kHZ burst -3: 4KV, 5kHZ
+传导发射 ”IEC55011 Conducted emission B级 B-class
+
+ 
+
+出厂默认值 Factory default values
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+设置代码 功能定义 设定范围 说明& 动作时间
+Code Functional meaning Setting range Description and act time
+tai 除霜温度 defrost Temp. -3°C 小于除霜温度后除霜周期开始计时
+5 | en 18°C FRB AT RWSL RI-ECISTE
+tai BRASIGHA Defrost cycle 25min. 当环境温度小于除霜温度持续时间大于除霜周期后即进入除霜
+OY | 除霜时间 pefrostTime 6min. 当进入除霜状态时，如果湿度持续低于C02时那么必须达到除霜时间后才授出
+505 | SARE 5sec. 当进入除霜状态后，压缩机继电器通过除霜延迟时间实现消后工作
+EB | 酒水时间 Denyarationtime 60sec. 当除霜工作结束后，会让系统有个除霜结束后滴水过程，使其水珠不停留在散热器上
+roy | 制下延运时间 10sec. SSDKLORABR, ARGUE IRE D
+eating delay time
+£08 。 | 手动除霜 Manualdefrost >5Sec. 当显示H时，按住SET键时间持续大于5种RD进入手动除霜檬式
+rag BRFSS IL Defrost mode 0-1 可选择0 - 1或0 ~ 2除霜模式
+
+ 
+
+故障代码描述 Fault Code And Description
+
+ 
+
+ 
+
+ 
+
+代码 故障 说 明
+Code Fault Description
+ai 传感器短路 LED显示故障代码
+Sensor Short circuit LED display the fault code
+Ene 传感器开路 LED显示故障代码
+Sensor break LED display the fault code
+
+ 
+
+ 
+
+ 
+
+当发生故障保护时，LED显示屏上会显示出故障代码 ，这就很方便对故障原因进行查找
+
+When GDFR-Relay do protection, the fault code can be displayed on LED, which make customer can find the fault reason conveniently and the fault details
+
+ 
+
+02
+
+[第4页] Cocis Electronics
+
+ 
+
+通过SET键查看设置参数
+1、正常情况下显示当前温度什
+
+2、按下SET键持续3秒就进入参数设置
+3、按下RESET键后就返回到正常状态
+
+Check the set value by pressing SET button:
+1.The normal work, LED is real-time display current temperature
+
+Run >
+Defrost >
+Alarm >
+
+2.By pressing SET button for 3sec., you may glance over all the set value
+
+3.Press RESET button to escape.
+
+ 
+
+PA St BR RIE ll eS
+
+ 
+
+ 
+
+“eu
+
+ 
+
+ 
+
+Real-time temperature
+
+ 
+
+ 
+
+参数设置描述 Data sets describing
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Run >| = Run >|
+Defrost D> ! ) ! Defrost >
+(14
+Alarm )>| Alarm >
+Defrost timer R >
+un a wy
+Defrost > L f |
+Alarm >
+Date condition
+Run >| Run >|
+Defrost > 2 f Defrost >
+Alarm > Alarm >
+Defrost cycle setting
+Run > nm
+Defrost > oe 了 Lf
+Alarm > °
+
+ 
+
+ 
+
+ 
+
+Defrost temperature setting
+
+MME ASERX
+
+ 
+
+| 如按SET键3秒，模式将改变到以下图组
+
+ 
+
+模式 名称
+一| RUN| 运行界面
+9
+Col] seems -!
+9
+Ci2| 除霜退出温度
+
+[sy
+%
+到
+fa
+25
+
+SS- 国。 3-
+
+ 
+
+ 
+
+5 | 。除霜延迟时间
+呈| 滴水时间
+【| 和制涩延展时间
+| 88 |。手动除震
+COG) 除霜模式 D-
+
+ea
+
+设置除霜温度,设置完成后按一下SET表示确认
+
+设置除霜退出温度,完成后按一下SET表示确认
+
+根据需要设置除霜周期,完成后按一下SET表示确认
+
+设置除霜时间,完成成后按一下SET表示确认
+
+设置除霜延迟时间,完成后按一下SET表示确认
+
+设置滴水时间,完成后按一下SET表示确认
+
+设置制热延迟时间,完成后按一下SET表示确认
+
+按住SET键持续5秒,即进入手动除霜状态
+
+设置除霜模式,完成后按一人SET表示确认
+
+ 
+
+3
+
+ 
+
+Defrost working
+
+ 
+
+ 
+
+- 了!
+
+ 
+
+Defrost work over
+
+ 
+
+03
+
+[第5页] Cocis Electronics
+
+ 
+
+数字式除霜控制器
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+除霜继电器运行示意图
+温度
+正党检测环境温度在-20~90度范围内，一般除霜温度设定在-3~-1度” 当温度大于90度以
+范围，除霜周期在25分钟大右。当渴度大于90度时以开路模式报警，
+开路保护(HT) 当湿度低于 - 20度时以短路的形式报警。 开路模式保护
+初始化中 -一 开始进入除霜
+退出温度(OT)
+ORSON |
+ MRSS
+短路保护(LT
+3S 、
+实时检测当前温度,当温度小于 3S 超过短路值3各
+除霜温度目B1为高电平时,除 后答出报警信号| To=t1+t2+t3...
+霜周期开始倒计时
+TEC...
+上电 除霜中
+开机初始化中 正常运转中 除霜周期计时
+在3秒初化中检测传感器 压缩机继电器吸合,风机继电 通 解 当泥度作于除霜温 ，当除霜周期到达后
+是否正常，如异常在初始 器与B1信号实现联动 过 除 度目B]为高 除霜周“,即切换到除霜状态…
+BRS RUE 短 传 期开始计时
+报 器
+= 故
+设 障
+定
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+JE #1248 Normal defrost logic diagram
+
+A
+
+ 
+
+LI
+
+POWER
+
+ 
+
+B1
+
+Defrost output(if:18°C))
+
+ 
+
+ 
+
+ 
+
+Defrost temp -(if:-3°C)|
+
+ 
+
+ 
+
+ 
+
+ 
+
+ON
+(Defrost cycle) @
+OFF
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+| LJ
+
+| | |
+
+Compressor | | |
+| | 1 Td=1omin
+
+ | |
+
+Defrost | i=
+
+| 有
+
+Fan |||
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+= 3% 52484 Manual defrost logic diagram
+
+4
+
+H
+
+pefrostoutputtf18c| 一十一十一才
+| | |
+
+Defrost temp.(if:-3°C)
+
+Manual Defrost a
+
+Defrost
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+|
+上T=5s，
+
+| | | | 7]
+
+Compressor | Food
+|
+
+|
+
+| | |
+
+|
+
+ 
+
+ 
+
+ 
+
+aa
+3
+
+ 
+
+ 
+
+04
+
+T=70s, |
+
+[第6页] Cocis Electronics 数字式除霜控制器
+
+ 
+
+工作状态说明
+
+正常运行: 当压缩机在正常运行时，Run指示灯亮同时买时显示当前温度值
+他 霜: 当空调系统进入除霜时，除霜继电器立即闭合，Defrost指示灯免
+传感器故障 当系统检测到传感器故障时，Alarm指示灯亮
+
+Status description:
+
+Normal operation: When the compressor is running at normal, Run LED is lighted
+
+Defrost: when air-conditioning system is defrosting, defrosting relay is on ,Defrost LED is lighted
+Sensor fault: when system detected the sensor were fault, Alarm LED is lighted
+
+除霜描述 Defrosting Description
+自动除霜
+A、除需模式 0-2
+转换器结霜的可能性由如下图所示的转换器温度变化的3种坡度决定。
+压缩机累积运转时符合以下条件时，除霜模式将被激活。如下必要条件 :
+al) 从参考点温度0"开始计时，压缩机票积运转30分钟到1小时。转换器温度入-85C且持续3分钟且压缩机运转。
+b) 从参考点温度0开始计时，压缩机票积运转1小时到2小时。转换器温度入-4.0%且持续3分钟且压缩机运转。
+c) 从参考点温度0"C开始计时，压缩机票积运转超过2小时。转换器温度大-2.0%且持续3分钟且压缩机运转。
+
+Automatic mode:
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+<全 A. Defrost mode 0-2
+o4 The possibility of converters frost is determined by three kinds of gradient of convertor
+| SA temperature like figure below shows, if compressor cumulative operation comply with
+2 0" 2h the following condition, defrost mode will be activated. Necessary conditions:
+*\ ‘thr time a)lt timed as the reference temperature arrive 0 ?, compressor cumulative operation time is
+4 5 between 30minutes and an hour. Compressor temperature less than —8°C, and Continued to
+6 \ —_ be 3 minutes, and compressor has been running.
+b) It timed as the reference temperature arrive 0°C, compressor cumulative operation time is
+a between an hour and two hours. Compressor temperature less than —-4.0°C, and Continued
+8 机 tobe 3 minutes, and compressor has been running. / / ; ;
+iam ~—-C):—«st timed as the reference temperature arrive O°C, compressor cumulative operation time is
+More than two hours. Compressor temperature less than —2.0°C, and Continued to be 3
+
+ 
+
+minutes, and compressor has been running.
+
+四
+
+、除霜模式 0-1
+当尽的工作时间到达设定T 《Tc=t1+t2+t3.……wee 持续时间确定为大于除霜周期，即进入除
+，除霜停止前即是除霜时间之未或转换器表面温度超过C02。
+
+B. Defrost mode 0-1
+When the total time arrive the set value T(Tc=t1+t2+t3......), at this point the surface temperature of converters is less
+than C01, then system will start to defrost. The defrost time is set to defrostcycle. If convertor surface temperature is
+greater than C02, the system will ending Defrost.
+
+Hy
+wy
+
+FOAM EN
+在系统运行时，如果不想利用软件自动判断除霜条件或在系统初始运行时由于积雪可能过多或传感器故障时 ，需进行强制除
+霜时，可利用手动除霜方式实现强制除霜。
+在C08状态时按住SET键持续5秒即起动除霜,在除霜时间到达之后自动停止或电源线立即切断或传感器线(端子线Z1或22 ) 瞬时
+开路。
+
+Manual defrost
+
+When the system is running, If you do not want to use module for automatically determining the defrosting conditions,
+or there may be excessive snow at the initial run-time, may use manual defrost mode to compulsory defrost.
+
+It begins to defrost when holding on SET key 5 seconds continuously. it will automatically stop after defrost time, or
+Immediately cut off the power, or sensor been open circuit. (Terminal Z1 or Z2)
+
+an
+传感器的表面温度 > + 90"C且持续3秒认定为传感器断路 ，若传感器的表面温度<-20"C且持续3秒认定为传感器短路。
+
+Sensorfault alarm
+
+When the surface temperature of sensor is less than >+90°C, and it continued to be 3 seconds, that thinks to be sensor
+open circuit. If the surface temperature of sensor is greater than <—20°C, and it continued to be 3 seconds, that thinks to be
+sensor short circuit.
+
+ 
+
+05
+
+[第7页] Cocis Electronics
+
+ 
+
+典型接线图 & 端子介绍图Typical connecting
+
+&terminal ntroductive diagram
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+C7 i Fi%88 Terminals description
+
+5
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Al, A2
+
+B1
+
+Th.
+
+Z1, 22
+
+11, 12, 14
+21, 22, 24
+96, 96, 98
+R-D
+
+R-F
+
+R-C
+
+vvvvvvvvvyv
+
+控制电源 Power
+
+压缩机运行同步信号 Compressor running synchronous signal
+压缩机热保护器 Compressorthermal-protection device
+温度传感器Temperature Sensor
+
+压缩机继电器 Compressor relay
+
+除霜继电器 Defrost Relay
+
+风机继电器 Fan relay
+
+除霜继电器 Defrost relay
+
+风机继器器 Fan relay
+
+压缩机继电器“Compressor relay
+
+数字式除霜控制器
+
+外形尺寸Outside dimensions(mm)
+
+ 
+
+ 
+
+ 
+
+Cocis Digital Defrost Relay
+
+ie
+Gen
+
+Coics Electronics
+
+ 
+
+ 
+
+ 
+
+SGGGSGQSGSSSSQSSGS
+
+11.12 14 21 22 24 95 96 98 Z1 22
+
+ 
+
+92.00
+
+ 
+
+[一|
+
+Loe N «© Bie «© «© ee。 。
+GCKKKKQNggggs a
+| ~
+Coci S Digital Defrost Relay | A2 11 95
+Run| ~ —-— ~~ Cc |
+Defrost! —_ 1
+mi--32 | TB os R-C R-D R-F
+| a Manual --— 一一 一
+ H
+®@@e@ : mat bee be Oem
+Coies Electronics |
+1
+GQSGSSS Ss Pe
+1112 14 21 22 24 96 96 98 21 22
+
+ 
+
+ 
+
+GDFR-A/220V _ Digital Defrost Relay
+
+Defrost temperature: -10~0°C
+Defrosting time:1—20min.
+
+Temperature tolerance: +0.5°C
+
+Power Volt: 220VAC 50/60Hz
+
+Output control:5A/250VAC resistive load
+
+Cc . Wuxi Cocis Electronics Technology Co.,Ltd.
+ocis Http://ww.chinacocis.com MADE IN CHINA
+
+LL
+
+ 
+
+ 
+
+ 
+
+i) S
+
+ 
+
+61.00
+
+ 
+
+06

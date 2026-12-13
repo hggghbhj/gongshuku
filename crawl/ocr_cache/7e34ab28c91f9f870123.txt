@@ -1,0 +1,885 @@
+[第1页] SIT信号隔离栅
+
+Signal Isolation Transmitter
+
+ 
+
+nis SSE K HV.
+
+温度传感器参数设置
+传感器类型: PT100 ~
+
+量程下限: | -2
+Hetm: [dc
+ae BA
+串口设置
+
+usB-st v| @XmRoO
+
+调试信息
+
+ 
+
+ 
+
+Cocis
+
+ 
+
+温度偏移量修正
+
+=n. ©
+i ©
+输出信号偏移量和分频因子
++-一 [
+ae:
+
+分频因子: >|
+
+FER: 5A 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 SD +
+WE: 5A 03 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5E
+读取: 54 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 SD
+Ht: 54 03 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5E
+HFHY: 5A 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 SD
+HZ: 5A 03 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5E
+HQ: 5A 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5D
+
+- 8
+串口已打开: VSB-SERIAL CH340 《COMB)
+
+ 
+
+SIT-Link
+通讯转换器
+50只起订免费赠送SIT-Linkl
+
+ 
+ 
+
+Http://www.chinacocis.com
+V1.2
+
+[第2页] Cocis Electronics SIT-Series 信号隔离栅
+
+ 
+
+ 
+
+ 
+
+@ BF SDR 0/7 ADC (BAS S11 207) + MCUAH
+
+@ 高速高隔离数字隔离器(速率250kbps，AC3500Vrms)，低功耗抗干扰，长期不衰减
+@ 全系无电解电容设计、符合本安型要求
+
+@ 最多可5分频,解决电流型1拖多分压问题,降低客户成本
+
+@ 通过免费调试软件支持现场各种参数设置和监控
+
+@ CE，FCC认证
+
+国产品介绍
+
+SIT信号隔离栅《〈简称隔离栅) 用于现场需要对信号输入输出进行电气隅离要求，隅离栅自带输出电源给输入信号变
+送器供电，也可以由外部开关电源对输入变送器供电。隔离栅通过低功耗(0.55mA)数字隔离器将输入与输出以高速高隔离
+方式无损传输，MCU在采集输入信号后经过中低频滤波算法去除干扰分量将有效值通过数字隔离器进行比例得出 ，从而买
+现高隔离高可靠要求。比传统光耘隔离、磁隔离有着明显的优势，不存在光衰和消磁传输能力递减现象，数字隔离器长期
+不衰减，符合安贡CQOC、VDE、UL、CSA认证。产品广泛应用于: 电力仪表、石油化工、冶金、医药、现代农业、上暖通等。
+
+Bs
+ 输入信号类型: mA、V、Pt100、Pt1000、K、E、J、N、B、T、R、S、RS-485(422);
+ 输出信号: 4~20mA,0~10V,0~20mA,1-5V,0-5V,RS-485(422);
+4 三方隔离: 电源磁隔离，信号数字隔离;
+@ BE: <0.1%F.S (Bit, BAR), <0.25%F.S (8);
+ 工作电源: DC16~32Y,max<200mA;
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+围规格及技术指标
+工作电源 DC16~32V max.200mA
+传感器类型 mA, Vy Pt100, Pt1000, K, E, J, Nv By TL RL S
+电流信号模拟量输入 最大允许电流50mA,内部负载电阻200Q
+电压信号模拟量输入 最大允许电压20V,内部负载电阻100KQ
+温度信号输入 击穿电压10VDC
+模拟量输出mA 0(4)-20mA，最大带载能力500Q .有短路保护功能
+模拟量输出V 0-5(10V),最小带载能力10KQ .有短路保护功能
+输出纹波 <10mV P-P
+精度 <0.1%F.S(Biwt, BA), S0.25%F.S (iB)
+ime +25°C;25PPM
+响应时间 <30ms
+隔离电压 输入-输出-电源: 3000VDC,1min.
+绝缘 >100MQ,500VDC
+工作环境 -30~+70°C,5~95 % RHA eS
+接线方式 插拔式螺纹接线端子,适用线径0.3~1.5mm2
+安装方式 DIN导轨安装
+防护等级&材质 IP20,PA66-UL94-V0,ROHS
+外形尺才 13T x 125H x 110W(mm)
+EMC&LVD标准 EMC EN61000;LVD EN60730-1, EN60730-2-9
+污染等级 3级
+认证 CE,FCC
+
+ 
+
+ 
+
+ 
+
+01
+
+[第3页] Cocis Electronics
+
+ 
+
+SIT-Series 信
+
+号隔离栅
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+转选型表--1
+功能 型号 SIT SIT SIT SIT SIT SIT SIT SIT SIT SIT SIT | SIT
+WES O1AA 02AA O1AV 02AV 01VA 02VA 01VV_ | 02VV O1PV 02PV 01N 02N
+输入信号 mA mA mA mA V V V V Pt100/Pt1000 |Pt100/Pt1000 | RS-485 | RS-485
+输出信号 mA mA V V mA mA V V V V RS-485 | RS-485
+通道数 1 2 1 2 1 2 1 2 1 2 1 2
+转选型表--2
+功能 型号 SIT SIT SIT SIT SIT SIT SIT SIT SIT SIT
+WES O1KA 02KA O1KV O2KV O1PA 02PA 21AA 21VV 22AA 22VV
+输入信号 ABB | ABB 热电偶 7B IB | Pt100/Pt1000 | Pt100/Pt1000 mA V mA V
+输出信号 mA mA V V mA mA mA V mA V
+通道数 1 2 1 2 1 2 1进3出“| 1进3出 2进2出 2进2出
+注: 1.mA:电流型4-20mA，V: 电压型: 0-10V;
+2.Pt100/Pt1000量程:-200~550"C;
+3 .热电偶全量程:E、K、J、N、T、S、B、PR:
+4 .其他规格可定制;
+国外设1O功能定义
+项 目 端子标号 容 功能
+工作电源 9-10 工作电源 DC16-32V Max.200mA
+信号给入 1-2 模拟信号或温度信号输入| 0(4)-20mA,0-5(10V),Pt100/1000,K,E,J,T,B,R,N,S,NTC
+SS ii om < < 、 a <
+2-3 言号接入变送器电源 20-24VDC(取决于输入电源),Max.100mA
+售号答出 5-6 1#僻离信号输出通道 0(4)-20mA;0-5(10)V,以具体型号设置为准
+aS Hl ope Sey
+7-8 2#隅离信号输出通道 0(4)-20mA;0-5(10)V,以具体型号设置为准
+PW 电源指示
+LED状态指示 CH1 电流 型输出断线告
+Ch2 电流型输出断线告
+Micoro USB 用于与上位机软件通信 ， 靖度侈正、 量程设置及状态监控等
+国上位机软件编程设置
+Cais 2222 国功能定义:
+seen ee
+y ; i Weise 设置各种输入温度传感器类型和量程
+温度传感器参数设置 温度偏移量修正 在线监控 eee ae er
+: J. - — _ dete “00 2S eS BSE:
+iia 主变量: 0.0| 1a IM: |_0.00] 只 FES. ENR ARRU TM,
+5 BA = * - -电流值: 0.00 其他规格忽略。
+量程下限: 100) c 5%: 0.0] “co 2-电流什 | 2M, ENROR ARR Say aOR
+量程上限: 200] °c Eee 1电压值: | 0-00) ， NSUESMERIOMOS.
+输出信号偏移量和分频因子 2-电压值: 0.00] ¥ PEE. HHA SIC CSE
+读取 写入 = | - 2-偏移量: 对2#痊出信号线性校准。
+= 1- he: 0| 温度值: 0.0) BROS, MRASRER AME
+， | vaaue 一一 置，如输入电流型共享3个SIT则分频因
+串口设置 2-偏移量: 0| 冷端温度: | 0.0) Pia, Sue ST aN
+: 一 4 在线监控:
+» @TFRO 分频因子: v 口 启动监控 当先中“启动监控”时，可在线监控各
+本 个输入变量信息。
+调试信息
+
+ 
+
+Cocis
+
+串口已关闭
+
+www. chinacocis. com
+
+免费上位机配置软件
+
+国操作方法:
+
+1.当参数选择结束后，需按1次“写入”
+键后上位机才会发现写操作指令 ，在调
+试信息框中能看到写入和接收信息，只
+要有接收信息则表示变送器已成功接收
+指令同时已写入相关参数。
+
+2.当打开局监控后，写入功能失效。变
+器会约间隔1秒向上位机发送信息。
+
+ 
+
+02
+
+[第4页] Cocis Electronics
+
+SIT-Series 信号隔离栅
+
+ 
+
+B24
+
+SIT-01AA (AV)
+
+Power:16-32VDC max.200mA
+Input:O~20mA 200o0hm
+Output:0~20mA max.5000hm
+Accuracy class: +0.1%
+
+ 
+ 
+ 
+
+, 6
+Input
++ + 1 Output
+F 3tine 站> 四 L
+2Line le! m |
+we | 二2
+NU —
+= + 24V
+
+ 
+
+SIT-01VV(VAI)
+
+Power:16-32VDC max.200mA
+Input:0~10V 100kohm
+Output:0~10V min.100kohm
+Accuracy class: +0.1%
+
+Input ‘
+
+> 3Line ro ~ +
+
+2Line “ey v o
+
+wy St + 一 t
+co + 24V
+
+ 
+
+ 
+
+SIT-01PA(PV)
+
+Power:16-32VDC max.200mA
+Input:Pt100,Pt1000
+Output:4~20mA max.5000hm
+Accuracy class: 士0.3%
+
+a
+[10
+! Output_1
+— 5
+
+ 
+ 
+
+Input
+A
+
+ef, |
+[
+
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+
+SIT-02AA(AV)
+
+Power:16-32VDC max.200mA
+Input:0O~20mA 200ohm
+Output:0~20mA max.5000hm
+Accuracy class: +0,1%
+
+ 
+
+1 + 6
+Input [+
+t '
+tine Output_1
+二 ©
+2Line tes mo, ' 5
+(IFN =f 二> 一一 一-一一
+人 = 1 4g
+= + 2ay °
+一 Output_2
+| i=,
+: 7
+
+ 
+
+SIT-02VV(VA)
+
+Power:16-32VDC max.200mA
+Input:0~10V 100kohm
+Output:0~10V min.100kohm
+Accuracy class: +0.1%
+
+ 
+
+. 6
+Input p+
+auine 十 i | Output_1
+2Line (yp v ' 5
+dN =f s+ 一 > 一-一
+= |: 24V
+
+ 
+
+ + 8
+
+1 Output_2
+FL =-。
+
+| 7
+
+SIT-02PA(PV)
+
+Power:16-32VDC max.200mA
+Input:Pt100,Pt1000
+Output:4~20mA max.5000hm
+Accuracy class: 0.3%
+
+146
+上-一o
+' Output_1
+— 5
+
+| —
+
+1 | Output_2
+ 六-o
+
+ 7
+
+ 
+
+Input
+A
+
+ni
+[
+
+ 
+
+ 
+
+03
+
+[第5页] Cocis Electronics
+
+SIT-Series 信号隔离栅
+
+ 
+
+围接线图
+SIT-01KA(KV)
+
+Power:16-32VDC max.100mA
+Input:S,R,B,K,N,J,E,T
+Output:4~20mA max.5000hm
+Accuracy class: +0.2% F.S
+
+ 
+ 
+
+ 
+
+' 6
+i+
+Input [10
+1 ! 1 Output_t
+Temp Sensor 1 六-一5
+ |
+Cold Temp. 1 !
+Sensor : 1
+
+SIT-01N
+
+Power:16-32VDC
+max.100mA
+Input:RS-485
+Output:RS-485
+
+ 
+
+1 6 Output
+Input —— Al
+A | RS-485 Slave
+Master RS-486 pe
+B 1
+}i_ty
+pi _8,
+
+ 
+
+ 
+
+.
+C oc 1 S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis.com Made in China
+
+Signal Isolation
+Transmitter
+
+SIT-21AA
+
+Power:16-32VDC,max.100mA
+Input:O~20mA 200ohm
+Output:0~20mA max.5000hm
+Accuracy class: +0.1%
+
+ 
+
+ 
+
+Input ‘| Output_t
+31 + > ry? -
+> 3 站“ > '
+2tne | YP []ma_ t—to9
+ep =f, + Us Ho yo Ouput2
+) —
+= Ls 2ay toy
+一一 Lito 1
+Output_3
+=o 12
+13,
+Power
+
+ 
+
+a
+Coc | S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis.com Made in China
+
+SIT-02KA(KV)
+
+Power:16-32VDC max.100mA
+
+Input:S,R,B,K,N,J,E,T
+Output:4~20mA max.5000hm Cé FEC
+Accuracy class: +0.2% F.S
+
+1 1 6
+Input 1 pio
+: 1 } 1 Output_1
+Temp.Sensor «<7 | 上一5
+
+ 
+
+ 
+ 
+
+ 
+
+Cold Temp
+Sensor
+
+ 
+
+ 
+
+ 
+
+SIT-02N
+
+Power:16-32VDC
+
+max.100mA
+Input:RS-485
+Output:RS-485
+Output
+Input 1
+A RS-485 Slave
+Master RS-485 B1
+B
+Output
+AZ
+RS-485 Slave
+
+B2
+
+ 
+
+9
+
+Power
+
+ 
+
+.
+C oc 1 S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis.com Made in China
+
+Signal Isolation
+Transmitter
+
+SIT-21VV
+
+Power:16-32VDC,max.100mA
+Input:O~10V 100Kohm
+
+Output:0~10V min.50Kohm cE FC
+Accuracy class: +0.1%
+
+ 
+
+ 
+
+| FF。
+Input | output_1
+> Blin ro > |
+2Line ry [| v | | 9
+ry had L. 二 >。2 ， 1 Output_2
+人 | 10
+=-+ 24v | ，
+' | Output_3
+1 =o 12
+
+ 
+
+|
+Coc 1 S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis.com Made in China
+
+ 
+
+04
+
+[第6页] Cocis Electronics
+
+SIT-Series 信号隔离栅
+
+ 
+
+B24
+
+SIT-22AA Signal Isolation
+
+Transmitter
+Power:16-32VDC,max.100mA
+Input:0一20mA 200ohm
+
+Output:0~20mA max.5000hm Ccé FE
+
+Accuracy class: 士0.1%
+
+ 
+
+ 
+
+.
+Coc 1 S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis,com Made in China
+
+SIT-22VV Signal Isolation
+
+Transmitter
+Power:16-32VDC,max.100mA
+Input:O~10V 100Kohm
+
+Output:0~10V min.50Kohm Ccé FE
+
+Accuracy class: 士0.1%
+
+ 
+
+ 
+
+ 
+
+.
+Coc 1 S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis.com Made in China
+
+ 
+
+04
+
+[第7页] Cocis Electronics SIT-Series 信号隔离栅
+
+ 
+
+ 
+
+ 
+
+ 
+
+国外型尺寸mm)
+se] A 4
+se
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+
+Signal Isolation
+
+SIT-02A Transmitter
+
+Power:16-32VDC max.200mA
+Input:0一20mA 200ohm
+Output:0~20mA
+
+ 
+
+max.5000hm —_—
+
+‘put ' t
+3 2 wu |
+三 = Pron ae, Jee tee|
+OS |
+= 2ay ot
+
+ 
+
+ 
+
+ 
+
+.
+Coc I S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis.com Made in China
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+110. 0: Pp
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+
+Signal Isolation
+
+SIT-21AA Transmitter
+
+Power:16-32VDC max.200mA
+Input:O~20mA 200ohm
+Output:0~20mA cE FC
+
+max.5000hm ee
+
+ 
+
+o oS > 3uine =
+
+° ry 2Line ela 09
+
+= = ) -| 1
+
+三 三 Cy 下 i jg OupuLz
+
+ 
+
+= 2 st Loy
+: 1 Output_3
+: 912
+
+Coc j S Wuxi Cocis Electronics Technology Co.,Ltd.
+
+www.chinacocis.com Made in China
+
+ 
+
+ 
+
+ 
+
+ 
+
+110. 0 >
+
+ 
+
+ 
+
+ 
+
+05
