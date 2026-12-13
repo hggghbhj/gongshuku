@@ -69,8 +69,8 @@ def main():
                 except Exception:
                     pass
     print('封面：总计', total, '成功', ok, '跳过', skipped, '失败', failed)
-    if ok == 0:
-        raise SystemExit('没有生成任何封面')
+    if ok == 0 and failed:
+        raise SystemExit('没有生成任何封面，且存在生成失败')
 
 
 if __name__ == '__main__':

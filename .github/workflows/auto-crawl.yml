@@ -140,12 +140,12 @@ jobs:
         run: python crawl/compress_large.py
         continue-on-error: true
 
+      - name: 回填部署所需站内PDF
+        run: python crawl/fetch_online_pdfs.py
+
       - name: 生成站内PDF封面
         run: python crawl/gen_covers.py
         continue-on-error: true
-
-      - name: 回填部署所需站内PDF
-        run: python crawl/fetch_online_pdfs.py
 
       - name: 生成站内PDF正文索引
         run: python crawl/build_fulltext.py
