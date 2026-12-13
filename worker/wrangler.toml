@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 
 [triggers]
-crons = ["23 */3 * * *"]
+crons = ["23 * * * *"]
 
 [vars]
 REPO = "hggghbhj/gongshuku"
