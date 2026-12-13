@@ -125,7 +125,15 @@ jobs:
         run: python -m playwright install --with-deps chromium
 
       - name: 云端采集
-        run: rm -f dist/data/stats.json && python crawl/cloud_crawl.py
+        run: |
+          # 冒烟部署必须保留 stats.json，否则无法继承上次全量采集的 last_run，
+          # 会把真正的定时全量采集误判为“刚跑过”而饿死 2.5 小时。
+          if [ "$GSK_SMOKE" = "1" ] && [ -f dist/data/stats.json ]; then
+            echo "冒烟模式：保留 stats.json，仅验证链路"
+            python crawl/cloud_crawl.py
+          else
+            rm -f dist/data/stats.json && python crawl/cloud_crawl.py
+          fi
         continue-on-error: true
 
       - name: 复制PDF到部署目录
