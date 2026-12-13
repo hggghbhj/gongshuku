@@ -1371,9 +1371,10 @@ function onSug(v,where){
     for(const d of DOCS){
       if(items.length+out.length>=24)break;
       if(!exactOnly&&useBrand&&brand&&d.b!==brand)continue;
-      const ok=exactOnly?d._sx.includes(qn):(modelTerms.length?modelTerms.every(t=>d._sx.includes(t)||brandHit(d,t)):d._sx.includes(qn));
+      const sx=d._sx||norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '))||'';
+      const ok=exactOnly?sx.includes(qn):(modelTerms.length?modelTerms.every(t=>sx.includes(t)||brandHit(d,t)):sx.includes(qn));
       if(ok){
-        const key=d.t.slice(0,30);
+        const key=String(d.t||'').slice(0,30);
         if(!seen.has(key)){seen.add(key);out.push({k:'d',label:d.t,meta:d.b||'',d:d});}
       }
     }
