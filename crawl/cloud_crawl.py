@@ -343,6 +343,17 @@ def main():
         "duration_sec": round(time.time() - t_start),
         "workers": workers,
     }
+    # 冒烟部署只验证链路，不能刷新 last_run，否则会把真正的全量采集饿死 2.5 小时。
+    if smoke:
+        try:
+            old = json.load(open("../dist/data/stats.json", encoding="utf-8"))
+            stats["last_run"] = old.get("last_run") or stats.get("last_run")
+            stats["last_new"] = old.get("last_new", 0)
+            stats["new_by_brand"] = old.get("new_by_brand", {})
+            stats["smoke_at"] = bj_now()
+            stats["smoke_new"] = total_new
+        except Exception:
+            pass
     os.makedirs("../dist/data", exist_ok=True)
     _save_json("../dist/data/stats.json", stats)
     _save_json("cloud_crawl_state.json", {
