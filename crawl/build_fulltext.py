@@ -177,6 +177,17 @@ def main():
         f.write(';\n')
     os.replace(tmp, OUT)
     ocr_n = sum(1 for r in rows if r.get('ocr'))
+    meta = {
+        'docs': len(rows),
+        'ocr': ocr_n,
+        'chars': sum(len(r.get('text') or '') for r in rows),
+        'bytes': os.path.getsize(OUT),
+        'source': 'dist/pdfs referenced by docs',
+    }
+    meta_fp = os.path.join(DIST, 'data', 'fulltext_meta.json')
+    with open(meta_fp + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(meta_fp + '.tmp', meta_fp)
     print('正文索引:', len(rows), '份，其中 OCR', ocr_n, '份，', len(body), '字符')
 
 

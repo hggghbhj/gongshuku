@@ -339,9 +339,10 @@
       jget('/data/stats.json?cb='+Date.now()),
       jget('/data/bad_links.json?cb='+Date.now()),
       jget('/data/link_audit.json?cb='+Date.now()),
-      jget('/data/health_report.json?cb='+Date.now())
+      jget('/data/health_report.json?cb='+Date.now()),
+      jget('/data/fulltext_meta.json?cb='+Date.now())
     ]).then(function(res){
-      var status=res[0]||{}, stats=res[1]||{}, badMap=res[2]||{}, audit=res[3]||{}, report=res[4]||{};
+      var status=res[0]||{}, stats=res[1]||{}, badMap=res[2]||{}, audit=res[3]||{}, report=res[4]||{}, ft=res[5]||{};
       var steps=stats.steps||{}, ok=0, skip=0, fail=0, failItems=[], allItems=[];
       Object.keys(steps).forEach(function(k){
         var v=String(steps[k]||'');
@@ -363,7 +364,8 @@
         '<div class="crawl-stat"><b>'+preview+'</b><span>可在线预览</span></div>'+
         '<div class="crawl-stat"><b>'+newCount+'</b><span>本次新增</span></div>'+
         '<div class="crawl-stat"><b style="color:'+(fail?'var(--red)':'var(--green)')+'">'+ok+' / '+fail+'</b><span>自动品牌正常 / 异常</span></div>'+
-        '<div class="crawl-stat"><b style="color:'+(badCount?'var(--red)':'var(--green)')+'">'+badCount.toLocaleString('zh-CN')+'</b><span>确认坏链</span></div>';
+        '<div class="crawl-stat"><b style="color:'+(badCount?'var(--red)':'var(--green)')+'">'+badCount.toLocaleString('zh-CN')+'</b><span>确认坏链</span></div>'+
+        '<div class="crawl-stat"><b>'+Number(ft.docs||0).toLocaleString('zh-CN')+'</b><span>正文索引 / OCR '+Number(ft.ocr||0).toLocaleString('zh-CN')+'</span></div>';
       var failHtml=failItems.length?('<div class="crawl-chips">'+failItems.slice(0,40).map(function(x){return '<span class="crawl-chip fail"><i></i>'+esc(x.k)+' · '+esc(x.v)+'</span>'}).join('')+'</div>'):'';
       var allHtml=allItems.map(function(x){return '<span class="crawl-chip '+x.cls+'"><i></i>'+esc(x.k)+' · '+esc(x.v)+'</span>'}).join('');
       stepsEl.innerHTML='<div class="status '+(fail?'err':'ok')+'">自动采集品牌：正常 '+ok+' 个，跳过 '+skip+' 个，异常 '+fail+' 个</div>'+failHtml+
