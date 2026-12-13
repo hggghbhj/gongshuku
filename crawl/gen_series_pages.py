@@ -66,6 +66,26 @@ def slug_for(token):
     return s or "series"
 
 
+BLOCK_TOKENS = {
+    "RS232C", "RS485", "RS422", "R410A", "R134A", "R32", "R22", "R404A",
+    "ISO9001", "ISO14001", "IEC", "CE", "UL", "IP65", "IP67", "24VDC",
+    "220V", "380V", "GENERATION2009", "MODBUS", "PROFINET", "PROFIBUS",
+    "ETHERNET", "CANOPEN", "TCPIP", "USB", "PT100", "PT1000", "NTC", "PTC",
+}
+
+
+def good_token(token):
+    if token in BLOCK_TOKENS:
+        return False
+    if not re.fullmatch(r"[A-Z0-9-]{5,%d}" % MAX_LEN, token):
+        return False
+    if not re.search(r"[A-Z]", token) or not re.search(r"\d", token):
+        return False
+    if token.isdigit() or re.fullmatch(r"(19|20)\d{2}", token):
+        return False
+    return True
+
+
 def load_rows():
     by_token = {}
     for fp in sorted(glob.glob(os.path.join(DIST, "data", "related-*.json"))):
@@ -75,11 +95,7 @@ def load_rows():
             print("读取失败", fp, e)
             continue
         for token, rows in data.items():
-            if not re.fullmatch(r"[A-Z0-9-]{5,%d}" % MAX_LEN, token):
-                continue
-            if not re.search(r"[A-Z]", token) or not re.search(r"\d", token):
-                continue
-            if token.isdigit() or re.fullmatch(r"(19|20)\d{2}", token):
+            if not good_token(token):
                 continue
             clean = [r for r in rows if r and r[0] and r[1]]
             if len(clean) >= MIN_DOCS:
@@ -230,6 +246,8 @@ def main():
     items = []
     for token, rows in sorted(data.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         rows = unique_rows(rows)
+        if len(rows) < MIN_DOCS:
+            continue
         with open(os.path.join(OUT, slug_for(token) + ".html"), "w", encoding="utf-8") as f:
             f.write(render_page(token, rows, brand_slugs))
         brands = {}
