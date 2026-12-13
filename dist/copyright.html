@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>版权与下架申请 · 工书库</title>
+<meta name="description" content="工书库版权说明与资料下架申请入口。资料均来自厂商官网或公开渠道，版权归原厂商所有。">
+<style>
+:root{--ink:#14202b;--mut:#64748b;--line:#e3edf8;--brand:#0b5cad;--orange:#f97316;--bg:#f4f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.logo{font-weight:900;font-size:20px;letter-spacing:.5px;color:#0b3b67}.logo span{color:var(--orange)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 26px rgba(15,40,70,.06)}
+h1{font-size:22px;margin:0 0 8px}p{margin:8px 0;color:#3d4d5e}.hint{font-size:13px;color:var(--mut)}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;border:1px solid #cbd9e8;border-radius:10px;padding:11px 12px;font:inherit;background:#fbfdff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#6fa8dc;box-shadow:0 0 0 3px rgba(11,92,173,.08)}
+textarea{min-height:110px;resize:vertical}
+button{margin-top:16px;border:0;border-radius:10px;background:var(--brand);color:#fff;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}.msg{margin-top:10px;font-size:13px}
+.foot{margin-top:20px;font-size:12px;color:var(--mut);line-height:1.8}
+@media(max-width:520px){.wrap{padding:14px 12px 32px}.card{padding:16px}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="logo" href="/">工书库<span>.</span></a><a href="/" style="font-size:13px">返回首页</a></header>
+  <main class="card">
+    <h1>版权与下架申请</h1>
+    <p>工书库只做工业说明书的技术资料索引，文档直链由各厂商官网或公开下载中心提供，并在页面标注来源；文档本体版权归原厂商所有。</p>
+    <p class="hint">如果你是权利人或授权代表，认为某条资料不应被索引，请提交下方申请。我们会核对链接、来源和权利证明，确认后及时隐藏或下架相关入口。</p>
+    <form id="form">
+      <label>涉及页面或 PDF 链接 <span style="color:#b42318">*</span></label>
+      <input name="url" id="url" maxlength="2000" placeholder="粘贴工书库详情页链接，或对应的 PDF 直链" required>
+      <label>资料标题 / 型号（选填）</label>
+      <input name="title" id="title" maxlength="160" placeholder="例如：某某型号说明书">
+      <label>申请类型</label>
+      <select name="reason"><option>版权/下架申请</option><option>侵权投诉</option><option>链接失效 / 内容有误</option></select>
+      <label>说明与权利证明（选填）</label>
+      <textarea name="note" maxlength="800" placeholder="请说明权利归属、请求下架的范围，或提供可核验的证明链接"></textarea>
+      <label>联系方式（选填）</label>
+      <input name="contact" maxlength="120" placeholder="邮箱或电话，便于核对后回复">
+      <button type="submit" id="btn">提交申请</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </main>
+  <div class="foot">提交后会生成受理编号，可在后台“纠错反馈”队列中处理。工书库不会存储文档本体；外链失效时也会自动隐藏预览和下载入口。</div>
+</div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('url'))document.getElementById('url').value=q.get('url');
+  if(q.get('title'))document.getElementById('title').value=q.get('title');
+  var f=document.getElementById('form'), b=document.getElementById('btn'), m=document.getElementById('msg');
+  f.onsubmit=function(e){
+    e.preventDefault();
+    var d={url:f.url.value.trim(),title:f.title.value.trim(),reason:f.reason.value,note:f.note.value.trim(),contact:f.contact.value.trim()};
+    if(!/^https?:\/\//i.test(d.url)){m.style.color='#b42318';m.textContent='请填写以 http:// 或 https:// 开头的页面链接。';return;}
+    b.disabled=true;m.style.color='#64748b';m.textContent='提交中…';
+    fetch('/api/correct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.ok){m.style.color='#0f766e';m.textContent='已收到，受理编号 '+j.id+'。核对后会处理并更新相关入口。';f.reset();}
+        else{m.style.color='#b42318';m.textContent='提交失败，请稍后再试。';}
+      })
+      .catch(function(){m.style.color='#b42318';m.textContent='网络异常，请稍后再试。';})
+      .finally(function(){b.disabled=false;});
+  };
+})();
+</script>
+</body>
+</html>
