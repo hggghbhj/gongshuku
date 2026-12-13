@@ -95,6 +95,17 @@
   pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.js?v=20260923-01';
   var P=new URLSearchParams(location.search);
   var RAW=P.get('pdf')||'', TITLE=P.get('title')||'说明书', RET=P.get('ret')||'';
+  // 匿名浏览计数：同一标签页同一份文档只记一次（阅读器可能从首页点入）
+  try{
+    var _statPdf=P.get('pdf')||RAW;
+    var _sv='gsk_seen_v:'+_statPdf;
+    if(_statPdf&&!sessionStorage.getItem(_sv)){
+      sessionStorage.setItem(_sv,'1');
+      var _sb=JSON.stringify({action:'view',pdf:_statPdf,title:TITLE,brand:P.get('brand')||''});
+      if(navigator.sendBeacon)navigator.sendBeacon('/api/docstats',new Blob([_sb],{type:'application/json'}));
+      else fetch('/api/docstats',{method:'POST',headers:{'Content-Type':'application/json'},body:_sb,keepalive:true}).catch(function(){});
+    }
+  }catch(e){}
   // 少数重点/慢源站手册已镜像到站内，阅读器直接走 /pdfs/，不再回源
   var MIRROR={'42ec1668906f41d2b7125e13ae9f7c0e':'/assets/acs510.pdf'};
   try{

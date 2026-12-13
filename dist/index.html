@@ -826,6 +826,10 @@ function prepDocIndex(){
   DOCS.forEach(d=>{
     d._sx=norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '));
     d._title=norm(d.t);
+    var st=DOC_STATS[d.pdf]||null;
+    d._views=st?(Number(st.views)||0):0;
+    d._downloads=st?(Number(st.downloads)||0):0;
+    d._heat=d._views+(d._downloads*3);
     d._dl=(d.hit||d.h||0);
   });
 }
@@ -977,7 +981,7 @@ function searchDocs(q){
   if(window.BAD_URLS)res=res.filter(function(r){return !isDeadUrl(r.d.pdf);});
   if(S.sort==='rel')res.sort((a,b)=>b.sc-a.sc||(b.d.pdf?1:0)-(a.d.pdf?1:0)||(b.d.d>a.d.d?1:-1));
   else if(S.sort==='date')res.sort((a,b)=>b.d.d<a.d.d?-1:1);
-  else res.sort((a,b)=>(b.d._dl||0)-(a.d._dl||0));
+  else res.sort((a,b)=>(b.d._heat||0)-(a.d._heat||0)||(b.d._dl||0)-(a.d._dl||0));
   return res.map(r=>r.d);
 }
 
@@ -1018,6 +1022,38 @@ const ICON={
   size:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>',
   hit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12s-3-7-10-7-10 7-10 7 3 7 10 7 10-7 10-7z"/><circle cx="12" cy="12" r="3"/></svg>'
 };
+/* ===== 匿名热度：浏览/下载只做聚合，用于“热度”排序和后台复盘 ===== */
+var DOC_STATS=Object.create(null);
+function trackDoc(action,pdf,title,brand){
+  try{
+    if(!pdf)return;
+    if(action==='view'){
+      var seen='gsk_seen_v:'+pdf;
+      if(sessionStorage.getItem(seen))return;
+      sessionStorage.setItem(seen,'1');
+    }
+    var body=JSON.stringify({action:action,pdf:pdf,title:title||'',brand:brand||''});
+    if(navigator.sendBeacon){
+      if(navigator.sendBeacon('/api/docstats',new Blob([body],{type:'application/json'})))return;
+    }
+    fetch('/api/docstats',{method:'POST',headers:{'Content-Type':'application/json'},body:body,keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+function loadDocStats(){
+  return new Promise(function(resolve){
+    var done=false, tm;
+    function fin(){if(done)return;done=true;clearTimeout(tm);resolve();}
+    tm=setTimeout(fin,900);
+    fetch('/api/docstats?top=1&limit=500',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      (j&&j.docs||[]).forEach(function(s){if(s&&s.pdf)DOC_STATS[s.pdf]=s;});
+    }).catch(function(){}).finally(fin);
+  });
+}
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('[data-track]'):null;
+  if(!a)return;
+  trackDoc(a.getAttribute('data-track'),a.getAttribute('data-pdf'),a.getAttribute('data-title'),a.getAttribute('data-brand'));
+},true);
 function canPreviewUrl(u){u=String(u||'');if(!(/^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u)))return false;return !(window.BAD_URLS&&window.BAD_URLS[u]);}
 /* 只把明确 404/410/失效的链接从搜索结果里去掉；403/WAF 仍保留，避免误伤可打开的官网资料 */
 function isDeadUrl(u){
@@ -1063,19 +1099,23 @@ function docCard(d,terms){
   if(d.pages)meta.push('<span>'+ICON.page+esc(d.pages)+' 页</span>');
   if(d.d)meta.push('<span>'+ICON.date+d.d+'</span>');
   if(d.size)meta.push('<span>'+ICON.size+esc((String(d.size).replace(/\D/g,'').length>=5&&!canPreviewUrl(d.pdf))?'官网页面':d.size)+'</span>');
-  if(d._dl)meta.push('<span>'+ICON.hit+d._dl+'</span>');
+  if(d._views||d._downloads){
+    meta.push('<span>'+ICON.hit+(d._views||0)+' 浏览'+(d._downloads?' · '+d._downloads+' 下载':'')+'</span>');
+  }else if(d._dl)meta.push('<span>'+ICON.hit+d._dl+'</span>');
   meta.push('<span>来源：'+esc(d.src)+'</span>');
   let acts='';
   if(direct){
     if(isPdf){
       const rdHref='reader?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t)+'&brand='+encodeURIComponent(d.b||'')+'&ret='+encodeURIComponent(location.href);
-      acts+='<a class="btn btn-pdf" onclick="try{saveListState();sessionStorage.setItem(\'gsk_return\',location.href)}catch(e){}" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
+      const trackBase=' data-pdf="'+esc(d.pdf)+'" data-title="'+esc(d.t)+'" data-brand="'+esc(d.b||'')+'"';
+      acts+='<a class="btn btn-pdf" data-track="view"'+trackBase+' onclick="try{saveListState();sessionStorage.setItem(\'gsk_return\',location.href)}catch(e){}" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
       const dlHref=/^https?:/i.test(d.pdf)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(d.pdf)):d.pdf;
-      acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(dlHref)+'">'+ICON.dl+'下载</a>';
+      acts+='<a class="btn btn-dl" data-track="download"'+trackBase+' target="_blank" rel="noopener" href="'+esc(dlHref)+'">'+ICON.dl+'下载</a>';
 
     }else{
       const lab=isArc?'下载压缩包':(isDoc?'下载文档':'前往官网下载');
-      acts+='<a class="btn btn-dl" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+lab+((isArc||isDoc)&&fm?' · '+fm.toUpperCase():'')+'</a>';
+      const trackBase=' data-pdf="'+esc(d.pdf)+'" data-title="'+esc(d.t)+'" data-brand="'+esc(d.b||'')+'"';
+      acts+='<a class="btn btn-dl" data-track="download"'+trackBase+' target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+lab+((isArc||isDoc)&&fm?' · '+fm.toUpperCase():'')+'</a>';
     }
   }else{
     acts+='<span class="btn btn-page" style="opacity:.55;cursor:default">'+ICON.page+'暂未找到免费直链</span>';
@@ -1085,7 +1125,7 @@ function docCard(d,terms){
     +(cv?'<img loading="lazy" decoding="async" src="'+esc(cv)+'" alt="" onerror="this.remove()">':'')
     +'<i>'+(isPdf?'PDF':(fm?fm.toUpperCase():'资料'))+'</i></div>';
   return '<div class="doc '+(isPdf?'direct':'')+'">'
-    +'<div class="doc-l">'+cover+'<div class="doc-info"><div class="doc-title"><a href="'+esc(docHref(d))+'">'+hl(d.t,terms)+'</a></div>'
+    +'<div class="doc-l">'+cover+'<div class="doc-info"><div class="doc-title"><a data-track="view" data-pdf="'+esc(d.pdf)+'" data-title="'+esc(d.t)+'" data-brand="'+esc(d.b||'')+'" href="'+esc(docHref(d))+'">'+hl(d.t,terms)+'</a></div>'
     +'<div class="doc-tags">'+tags.join('')+'</div>'
     +(d.sum?'<div class="doc-sum">'+(function(){var sm=canPreviewUrl(d.pdf)?d.sum:String(d.sum).replace('支持在线预览与下载','可前往官网下载页面获取').replace('支持在线预览','可前往官网获取');return hl(sm,terms||[]);})()+'</div>':'')
     +'<div class="doc-meta">'+meta.join('')+'</div></div></div>'
@@ -1522,9 +1562,17 @@ function moveSug(dir,e){
 }
 
 /* ===== 首屏渲染：defer 数据脚本执行完（DOMContentLoaded）后再启动 ===== */
-var _bootTries=0;
+var _bootTries=0,_statsTried=false;
 function bootWithData(){
   if((typeof DOCS==='undefined' || !DOCS.length) && _bootTries++<80){ return setTimeout(bootWithData,200); }
+  if(!_statsTried){
+    _statsTried=true;
+    loadDocStats().then(startHome);
+    return;
+  }
+  startHome();
+}
+function startHome(){
   try{prepDocIndex();prepCounts();}catch(e){console.error('prep error:',e);}
   try{renderHome();}catch(e){console.error('renderHome init error:',e);}
 }
