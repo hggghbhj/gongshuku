@@ -826,12 +826,9 @@ function prepDocIndex(){
   DOCS.forEach(d=>{
     d._sx=norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '));
     d._title=norm(d.t);
-    var st=DOC_STATS[d.pdf]||null;
-    d._views=st?(Number(st.views)||0):0;
-    d._downloads=st?(Number(st.downloads)||0):0;
-    d._heat=d._views+(d._downloads*3);
     d._dl=(d.hit||d.h||0);
   });
+  applyDocStats();
 }
 
 /* ===== 状态 ===== */
@@ -1042,11 +1039,26 @@ function trackDoc(action,pdf,title,brand){
 function loadDocStats(){
   return new Promise(function(resolve){
     var done=false, tm;
-    function fin(){if(done)return;done=true;clearTimeout(tm);resolve();}
+    function fin(){
+      if(done)return;done=true;clearTimeout(tm);
+      applyDocStats();
+      resolve();
+    }
     tm=setTimeout(fin,900);
     fetch('/api/docstats?top=1&limit=500',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
       (j&&j.docs||[]).forEach(function(s){if(s&&s.pdf)DOC_STATS[s.pdf]=s;});
+      applyDocStats();
+      if(window.__homeBooted){try{rerender();}catch(e){}}
     }).catch(function(){}).finally(fin);
+  });
+}
+function applyDocStats(){
+  if(typeof DOCS==='undefined'||!DOCS.length)return;
+  DOCS.forEach(function(d){
+    var st=DOC_STATS[d.pdf]||null;
+    d._views=st?(Number(st.views)||0):0;
+    d._downloads=st?(Number(st.downloads)||0):0;
+    d._heat=d._views+(d._downloads*3);
   });
 }
 document.addEventListener('click',function(e){
@@ -1567,14 +1579,22 @@ function bootWithData(){
   if((typeof DOCS==='undefined' || !DOCS.length) && _bootTries++<80){ return setTimeout(bootWithData,200); }
   if(!_statsTried){
     _statsTried=true;
-    loadDocStats().then(startHome);
+    loadDocStats().then(startHome,startHome);
     return;
   }
   startHome();
 }
 function startHome(){
+  window.__homeBooted=true;
   try{prepDocIndex();prepCounts();}catch(e){console.error('prep error:',e);}
   try{renderHome();}catch(e){console.error('renderHome init error:',e);}
+  // 首屏统计可能被后面的数字动画按 0 覆盖，这里按真实值重新起一次
+  try{
+    var hd=document.getElementById('h-doc'),hp=document.getElementById('h-pdf'),hb=document.getElementById('h-brand');
+    if(hd)countUp(hd,parseInt(hd.textContent)||0,800);
+    if(hp)countUp(hp,parseInt(hp.textContent)||0,800);
+    if(hb)countUp(hb,parseInt(hb.textContent)||0,800);
+  }catch(e){}
 }
 // 键盘：/ 聚焦搜索，Esc 退出输入
 document.addEventListener('keydown',function(e){
@@ -2542,8 +2562,9 @@ function boot(){
   cloudSync();
   healthSync();
   updateFab();
-  // 数字滚动
+  // 数字滚动：等首页数据渲染完成再滚，避免把真实值覆盖成 0
   setTimeout(function(){
+    if(!window.__homeBooted)return;
     countUp(document.getElementById('h-doc'),parseInt(document.getElementById('h-doc').textContent)||0,800);
     countUp(document.getElementById('h-pdf'),parseInt(document.getElementById('h-pdf').textContent)||0,800);
     countUp(document.getElementById('h-brand'),parseInt(document.getElementById('h-brand').textContent)||0,800);
