@@ -4,8 +4,8 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["23 */3 * * *"]
 
 [vars]
 REPO = "hggghbhj/gongshuku"
-THRESHOLD_HOURS = "0.1"
+THRESHOLD_HOURS = "2.5"
