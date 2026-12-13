@@ -1081,6 +1081,9 @@ function docCard(d,terms){
   if(d.latest)tags.push('<span class="tag latest">最新版</span>');
   if(d.l==='英文')tags.push('<span class="tag lang">EN</span>');
   else if(d.l==='中文')tags.push('<span class="tag lang">中</span>');
+  else if(d.l==='日文')tags.push('<span class="tag lang">日</span>');
+  else if(d.l==='韩文')tags.push('<span class="tag lang">韩</span>');
+  else if(d.l==='中英')tags.push('<span class="tag lang">中英</span>');
   if(direct&&fm&&!isPdf)tags.push('<span class="tag fmt">'+fm.toUpperCase()+'</span>');
   const meta=[];
   if(d.pages)meta.push('<span>'+ICON.page+esc(d.pages)+' 页</span>');

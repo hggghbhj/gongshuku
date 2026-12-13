@@ -21,6 +21,8 @@ const TOTAL_BUDGET_MS = 16000;   // 单份文件上限，防止被当成免费�
 // 代理会因 MAX_BYTES 直接 413，手机端表现为“几十页 PDF 根本打不开”。
 // 把开放式/超大 Range 收敛为 256KB 分块，让 PDF.js 按需继续取后续分块。
 const RANGE_CHUNK = 256 * 1024;
+const DOWNLOAD_DAILY_LIMIT = 300;
+
 function capRange(raw){
   const m = /^bytes=(\d+)-(\d*)$/i.exec(String(raw || '').trim());
   if(!m) return raw;
@@ -30,6 +32,42 @@ function capRange(raw){
   if(!isFinite(end) || end < start) return raw;
   if(end - start + 1 > RANGE_CHUNK) end = start + RANGE_CHUNK - 1;
   return 'bytes=' + start + '-' + end;
+}
+
+// 匿名下载限流：只限制 dl=1 的整包下载，不影响在线预览的 Range 分块。
+// KV 未绑定或读写失败时 fail-open，不能因为限流把正常下载挡掉。
+async function downloadQuotaResponse(context) {
+  const url = new URL(context.request.url);
+  if (url.searchParams.get('dl') !== '1') return null;
+  const kv = context.env && context.env.GSK_KV;
+  if (!kv) return null;
+  const ip = context.request.headers.get('CF-Connecting-IP') || '';
+  if (!ip) return null;
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gsk-dl:' + ip));
+    const id = Array.from(new Uint8Array(digest)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+    // 强制按北京时间切日，避免用户本地时区不同导致额度重置时间混乱。
+    const bj = new Date(Date.now() + 8 * 3600 * 1000);
+    const day = bj.toISOString().slice(0, 10);
+    const key = 'dl:' + day + ':' + id;
+    const used = parseInt(await kv.get(key) || '0', 10) || 0;
+    if (used >= DOWNLOAD_DAILY_LIMIT) {
+      const next = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate() + 1) - 8 * 3600 * 1000;
+      return new Response('今日下载次数已达上限（' + DOWNLOAD_DAILY_LIMIT + ' 次），请明天再试或直接到品牌官网下载。', {
+        status: 429,
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Retry-After': String(Math.max(60, Math.ceil((next - Date.now()) / 1000))),
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+    await kv.put(key, String(used + 1), { expirationTtl: 2 * 86400 });
+  } catch (e) {
+    // 限流是保护措施，不是可用性前提；KV 异常时继续放行。
+  }
+  return null;
 }
 
 function hostAllowed(h){
@@ -85,6 +123,11 @@ async function proxy(context, headOnly) {
 
   if(!hostAllowed(host)) {
     return new Response('该来源不在允许代理的名单内', { status: 403, headers: {'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'} });
+  }
+
+  if (!headOnly) {
+    const quota = await downloadQuotaResponse(context);
+    if (quota) return quota;
   }
 
   // 已镜像到 R2 的大文件优先走对象存储，支持 Range/HEAD；未命中再回源。
