@@ -777,6 +777,29 @@ try:
 except Exception as _e:
     print("读取 size_map 失败:",_e)
 
+# 补齐缺失页数：由 enrich_pages.py 实际读取 PDF 后缓存在 pages_map.json。
+try:
+    _pages_map=json.load(open("pages_map.json",encoding="utf-8"))
+    _filled=0
+    for _r in uniq:
+        if _r.get("pages"):
+            continue
+        _pv=_pages_map.get(_r.get("pdf") or "")
+        try:_pv=int(_pv)
+        except Exception:_pv=0
+        if _pv>0:
+            _r["pages"]=_pv
+            _filled+=1
+            _b=_r.get("b") or "";_ty=_r.get("ty") or "说明书";_u=_r.get("pdf") or ""
+            if _u.lower().split("?")[0].endswith(".pdf"):
+                _r["sum"]="%s %s（共%d页），来源品牌官网，支持在线预览与下载。"%(_b,_ty,_pv)
+            else:
+                _r["sum"]="%s %s（共%d页），来源品牌官网，可前往官网下载页面获取。"%(_b,_ty,_pv)
+    if _filled:
+        print("补齐页数:",_filled,"条")
+except Exception as _e:
+    print("读取 pages_map 失败:",_e)
+
 SUFFIXES = ["a","b","c","d"]
 chunks = _pack(uniq, len(SUFFIXES))
 total_size = 0
