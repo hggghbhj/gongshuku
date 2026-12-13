@@ -909,7 +909,7 @@ function brandHit(d,term){
 
 /* ===== 相关度打分 ===== */
 function scoreDoc(d,terms){
-  const title=d._title, sx=d._sx; let sc=0;
+  const title=d._title||norm(d.t||''), sx=d._sx||norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' ')); let sc=0;
   for(const t of terms){
     if(!t)continue;
     const isModel=/\d/.test(t);
@@ -927,7 +927,7 @@ function countDocs(q){
   const terms=smartTerms(q);
   if(!terms.length)return 0;
   let n=0;
-  for(const d of DOCS){if(terms.every(t=>d._sx.includes(t)||brandHit(d,t)))n++;}
+  for(const d of DOCS){const sx=d._sx||'';if(terms.every(t=>sx.includes(t)||brandHit(d,t)))n++;}
   return n;
 }
 /* P1 搜索纠错：只处理型号里常见的 0/O、1/I/L、5/S、8/B 误输，避免做重型模糊匹配 */
@@ -958,10 +958,12 @@ function correctQuery(q){
 }
 function searchDocs(q){
   const raw=(q||'').trim();
+  // 数据分片可能晚于首屏到达；搜索前补一次索引，避免个别文档 _sx 为空导致报错
+  if(typeof DOCS!=='undefined'&&DOCS.some(d=>!d._sx)){try{prepDocIndex();}catch(e){}}
   const terms=smartTerms(raw);
   let res=DOCS.map(d=>({d,sc:terms.length?scoreDoc(d,terms):0}));
   if(terms.length){
-    res=res.filter(r=>terms.every(t=>r.d._sx.includes(t)||brandHit(r.d,t)));
+    res=res.filter(r=>{const sx=r.d._sx||'';return terms.every(t=>sx.includes(t)||brandHit(r.d,t))});
   }
   if(S.types.size)res=res.filter(r=>S.types.has(r.d.ty));
   if(S.langs.size)res=res.filter(r=>S.langs.has(r.d.l));
