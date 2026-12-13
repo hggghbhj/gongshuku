@@ -119,6 +119,19 @@ def unique_rows(rows):
     return list(uniq.values())
 
 
+def filter_brand_outliers(rows):
+    """同一型号 token 偶尔会误抓其他品牌的关键词；去掉明显是噪声的少数品牌。"""
+    counts = {}
+    for r in rows:
+        brand = str(r[2] or "").strip()
+        if brand:
+            counts[brand] = counts.get(brand, 0) + 1
+    if len(counts) <= 1:
+        return rows
+    threshold = max(3, int(len(rows) * 0.2))
+    return [r for r in rows if not str(r[2] or "").strip() or counts.get(str(r[2]).strip(), 0) >= threshold]
+
+
 def render_page(token, rows, brand_slugs):
     rows = sorted(rows, key=lambda r: (str(r[6] or ""), str(r[1] or "")), reverse=True)
     # 同一标题/版本/语言/日期的重复文件只展示一份，避免系列页看起来全是重复卡片
@@ -130,11 +143,18 @@ def render_page(token, rows, brand_slugs):
         groups.setdefault(key, []).append(r)
     ordered = sorted(groups.values(), key=lambda g: (-len(g), str(g[0][6] or "")))
     head_of = {k: g[0][1] for k, g in groups.items()}
-    shown = []
-    for g in ordered:
-        if len(shown) >= MAX_ROWS:
+    multi_groups = [g for g in ordered if len(g) >= 2]
+    singles = [g[0] for g in ordered if len(g) == 1]
+    selected = []
+    used = 0
+    for g in multi_groups:
+        if used >= MAX_ROWS:
             break
-        shown.extend(g[:max(1, MAX_ROWS - len(shown))])
+        take = g[:MAX_ROWS - used]
+        if take:
+            selected.append(take)
+            used += len(take)
+    show_singles = singles[:max(0, MAX_ROWS - used)]
 
     brands = {}
     types = {}
@@ -145,16 +165,8 @@ def render_page(token, rows, brand_slugs):
             types[r[3]] = types.get(r[3], 0) + 1
     brand_txt = " / ".join("%s %d" % (k, v) for k, v in sorted(brands.items(), key=lambda kv: -kv[1])[:5])
     type_txt = " / ".join("%s %d" % (k, v) for k, v in sorted(types.items(), key=lambda kv: -kv[1])[:5])
-    cards = []
-    last_base = None
-    for r in shown:
-        base = r[8] or token
-        if base != last_base:
-            if last_base is not None:
-                cards.append("</div>")
-            cards.append('<div class="group"><div class="group-h">%s <span>%d 份</span></div><div class="group-body">' % (
-                esc(display_base(head_of.get(base, "")) or "同系列文档"), len(groups[base])))
-            last_base = base
+
+    def doc_card(r):
         badges = []
         if r[4]:
             badges.append('<i class="v">%s</i>' % esc(r[4]))
@@ -165,15 +177,22 @@ def render_page(token, rows, brand_slugs):
         if r[2]:
             badges.append('<i class="b">%s</i>' % esc(r[2]))
         badges.append('<i class="src">%s</i>' % esc(host_label(r[0])))
-        cards.append(
-            '<a class="doc" href="%s"><b>%s</b><span>%s%s</span><em>%s</em></a>' % (
-                esc(doc_url(r)), esc(r[1]),
-                esc(r[3] or "资料"),
-                (" · " + esc(r[6])) if r[6] else "",
-                "".join(badges),
-            )
+        return '<a class="doc" href="%s"><b>%s</b><span>%s%s</span><em>%s</em></a>' % (
+            esc(doc_url(r)), esc(r[1]),
+            esc(r[3] or "资料"),
+            (" · " + esc(r[6])) if r[6] else "",
+            "".join(badges),
         )
-    if last_base is not None:
+
+    cards = []
+    for g in selected:
+        cards.append('<div class="group"><div class="group-h">%s <span>%d 份</span></div><div class="group-body">' % (
+            esc(display_base(g[0][1]) or "同系列文档"), len(g)))
+        cards.extend(doc_card(r) for r in g)
+        cards.append("</div></div>")
+    if show_singles:
+        cards.append('<div class="group"><div class="group-h">其他同系列资料 <span>%d 份</span></div><div class="group-body">' % len(show_singles))
+        cards.extend(doc_card(r) for r in show_singles)
         cards.append("</div></div>")
 
     title = "%s 系列说明书 PDF 下载_工书库" % token
@@ -245,7 +264,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     items = []
     for token, rows in sorted(data.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-        rows = unique_rows(rows)
+        rows = filter_brand_outliers(unique_rows(rows))
         if len(rows) < MIN_DOCS:
             continue
         with open(os.path.join(OUT, slug_for(token) + ".html"), "w", encoding="utf-8") as f:
