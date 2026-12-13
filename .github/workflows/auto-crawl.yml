@@ -167,7 +167,7 @@ jobs:
         continue-on-error: true
 
       - name: 补齐缺失页数（实际读取小PDF）
-        run: python crawl/enrich_pages.py --limit 150 --workers 8
+        run: python crawl/enrich_pages.py --limit 400 --workers 16 --max-mb 15
         continue-on-error: true
 
       - name: 重建数据分片（统一外链+代理，不匹配本地路径）

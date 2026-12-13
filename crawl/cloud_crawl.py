@@ -89,7 +89,6 @@ STEPS=[
  # 开放式发现：Bing filetype:pdf 按品类滚雪球，自动识别新品牌/新文档
  ("搜索发现",["python3","crawler_web_pdf.py","--queries","6","--limit","20"]),
  # 通用采集：自动扫描 BRAND_SITES 中所有品牌官网，发现新说明书
- ("通用采集",["python3","generic_crawl.py","--max-pages","3"]),
  # Playwright采集：处理JS动态渲染的困难品牌（台达/欧姆龙/SMC等）
  ("Playwright采集",["python3","generic_pw_crawl.py"]),
 ]
@@ -110,13 +109,13 @@ def count_manifests():
     return counts
 
 # 发现类步骤放在品牌采集之后单独跑；品牌采集则并行，避免 70 多个源站串行拖到 70 分钟。
-DISCOVERY_NAMES={"自动发现品牌","搜索发现","通用采集","Playwright采集"}
+DISCOVERY_NAMES={"自动发现品牌","搜索发现","Playwright采集"}
 DEFAULT_TIMEOUT=180
 STEP_TIMEOUTS={
     "西门子":300,"汇川":300,"施耐德":300,"台达电子":300,
     "固纬电子":240,"德力西变频器":240,"金升阳":240,"鸣志":240,
     "海为":240,"汇辰":240,
-    "自动发现品牌":420,"搜索发现":240,"通用采集":300,"Playwright采集":360,
+    "自动发现品牌":420,"搜索发现":240,"Playwright采集":360,
     "金田链接":180,
 }
 def _run_cmd(cmd, timeout):

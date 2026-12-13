@@ -95,6 +95,33 @@ def page_one(url, max_bytes, timeout=(5, 15)):
     except Exception as e:
         return 0, type(e).__name__
 
+    # 快路径：只取前 1.5MB 解析页树 /Count（线性化 PDF 的目录通常在文件头），
+    # 避免为了一行页数把整本 10MB 手册拉下来。
+    try:
+        fast_headers = {"User-Agent": UA, "Accept": "application/pdf,*/*",
+                        "Referer": headers.get("Referer", ""), "Range": "bytes=0-1572863"}
+        r = requests.get(url, headers=fast_headers, timeout=timeout, stream=True, allow_redirects=True)
+        try:
+            if r.status_code in (200, 206):
+                part = bytearray()
+                for chunk in r.iter_content(64 * 1024):
+                    part.extend(chunk)
+                    if len(part) > 1600000:
+                        break
+                raw = bytes(part)
+                if raw.startswith(b"%PDF"):
+                    m = re.search(rb"/Type\s*/Pages[^>]{0,300}?/Count\s+(\d+)", raw, re.S)
+                    if not m:
+                        m = re.search(rb"/Count\s+(\d+)[^>]{0,300}?/Type\s*/Pages", raw, re.S)
+                    if m:
+                        n = int(m.group(1))
+                        if 0 < n < 20000:
+                            return n, "range-ok"
+        finally:
+            r.close()
+    except Exception:
+        pass
+
     # 探测通过后下载整包；设置硬上限，防止服务端忽略 Range 或长度不准
     try:
         r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/pdf,*/*",
@@ -125,8 +152,8 @@ def page_one(url, max_bytes, timeout=(5, 15)):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=300, help="本轮最多处理多少条；0=全部")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--limit", type=int, default=400, help="本轮最多处理多少条；0=全部")
+    ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--max-mb", type=float, default=12)
     args = ap.parse_args()
     max_bytes = int(args.max_mb * 1024 * 1024)
