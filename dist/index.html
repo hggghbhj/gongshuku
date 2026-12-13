@@ -1224,6 +1224,13 @@ function loadFulltext(){
   s.onerror=function(){_ftLoading=false;};
   document.head.appendChild(s);
 }
+function ftPageAt(x,at){
+  var pg=x&&x.pg;
+  if(!pg||!pg.length)return 0;
+  var lo=0,hi=pg.length-1;
+  while(lo<hi){var mid=(lo+hi+1)>>1;if(pg[mid][0]<=at)lo=mid;else hi=mid-1;}
+  return pg[lo][1]||0;
+}
 function renderFtHits(){
   var box=document.getElementById('ftHits');
   if(!box)return;
@@ -1251,7 +1258,8 @@ function renderFtHits(){
     var at=low.indexOf(terms[0]);
     var st=Math.max(0,at-45), en=Math.min(x.text.length,at+190);
     var sn=(st>0?'…':'')+x.text.slice(st,en)+(en<x.text.length?'…':'');
-    hits.push({x:x,cnt:cnt,sn:sn});
+    sn=sn.replace(/\[第\d+页\]\s*/g,'');
+    hits.push({x:x,cnt:cnt,sn:sn,pg:ftPageAt(x,at)});
   });
   hits.sort(function(a,b){return b.cnt-a.cnt;});
   if(!hits.length){box.style.display='none';return;}
@@ -1263,7 +1271,7 @@ function renderFtHits(){
     var href=d?docHref(d):('doc?pdf='+encodeURIComponent(h.x.pdf));
     out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(h.x.t||'说明书')+'</a>'
       +(h.x.ocr?'<span class="ft-ocr" title="OCR 识别，可能有个别误差">OCR</span>':'')
-      +'<span class="ft-meta">'+esc(h.x.b||'')+' · '+h.cnt+' 处</span>'
+      +'<span class="ft-meta">'+esc(h.x.b||'')+(h.pg?' · 第'+h.pg+'页':'')+' · '+h.cnt+' 处</span>'
       +'<p class="ft-snip">'+hl(h.sn,terms)+'</p></div>';
   });
   box.innerHTML=out;
