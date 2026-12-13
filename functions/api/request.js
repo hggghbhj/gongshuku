@@ -115,7 +115,22 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-export async function onRequestPost({ request, env }) {
+async function notifyRequest(env, payload, waitUntil) {
+  const hook = env.REQ_WEBHOOK || '';
+  if (!hook || !/^https?:\/\//.test(hook)) return;
+  const text = '新求书工单 ' + payload.ticket + '\n品牌：' + (payload.brand || '-') +
+    '\n型号：' + (payload.model || '-') + '\n说明：' + (payload.note || '-').slice(0, 300);
+  const body = (env.REQ_WEBHOOK_TYPE || 'generic') === 'feishu'
+    ? { msg_type: 'text', content: { text } }
+    : { source: 'gongshuku', type: 'request.created', ...payload };
+  const task = fetch(hook, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  }).catch(() => {});
+  if (waitUntil) waitUntil(task);
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.DB) return out({ ok: false, error: 'backend_not_configured' }, 503);
   const cl = Number(request.headers.get('content-length') || 0);
   if (cl > 12000) return out({ ok: false, error: 'too_large' }, 413);
@@ -175,6 +190,7 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       'INSERT INTO requests (id, created_at, updated_at, brand, model, title, note, contact, status, ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)'
     ).bind(ticket, now.toISOString(), now.toISOString(), brand, model, finalTitle, note, contact, 'pending', ipHash).run();
+    await notifyRequest(env, { ticket, brand, model, title: finalTitle, note, at: now.toISOString() }, waitUntil);
     return out({ ok: true, ticket, status: 'pending' });
   } catch (e) {
     return out({ ok: false, error: 'db_error' }, 503);
