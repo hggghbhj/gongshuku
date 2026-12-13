@@ -108,7 +108,11 @@ def main():
 
     # 数据分片使用内容哈希作为版本号，避免部署后浏览器/边缘缓存继续用旧文档。
     h = hashlib.sha256()
-    for fp in sorted(glob.glob(os.path.join(out, "data", "docs-*.js"))):
+    data_files = sorted(glob.glob(os.path.join(out, "data", "docs-*.js")))
+    ft_file = os.path.join(out, "data", "fulltext.js")
+    if os.path.isfile(ft_file):
+        data_files.append(ft_file)
+    for fp in data_files:
         h.update(os.path.basename(fp).encode())
         with open(fp, "rb") as f:
             h.update(f.read())
@@ -116,6 +120,7 @@ def main():
     for fp in glob.glob(os.path.join(out, "*.html")):
         txt = open(fp, encoding="utf-8").read()
         new = re.sub(r'(data/docs-[0-9a-z]+\.js\?v=)[0-9A-Za-z._-]+', r'\g<1>' + data_version, txt)
+        new = re.sub(r'(data/fulltext\.js\?v=)[0-9A-Za-z._-]+', r'\g<1>' + data_version, new)
         if new != txt:
             open(fp, "w", encoding="utf-8").write(new)
     print("数据版本:", data_version)

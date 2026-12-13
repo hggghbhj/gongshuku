@@ -147,6 +147,10 @@ jobs:
       - name: 回填部署所需站内PDF
         run: python crawl/fetch_online_pdfs.py
 
+      - name: 生成站内PDF正文索引
+        run: python crawl/build_fulltext.py
+        continue-on-error: true
+
       - name: 确保stats.json存在
         run: python crawl/ensure_stats.py
 

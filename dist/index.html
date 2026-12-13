@@ -148,6 +148,17 @@ input{font-family:inherit}
 
 /* 文档卡片 */
 .doclist{display:flex;flex-direction:column;gap:12px}
+.ft-hits{margin:0 0 16px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,246,235,.95),rgba(255,255,255,.98));border:1px solid #f0dcc2;border-radius:14px}
+.ft-hits .ft-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.ft-hits .ft-h b{font-size:14px;color:#7a4a16}
+.ft-hits .ft-h span{font-size:11px;color:#a88763}
+.ft-hits .ft-item{padding:8px 0;border-top:1px dashed #efe1d0}
+.ft-hits .ft-item:first-of-type{border-top:0}
+.ft-hits .ft-title{font-size:13.5px;font-weight:650;color:#1c2a36;text-decoration:none}
+.ft-hits .ft-title:hover{color:#d97706}
+.ft-hits .ft-meta{font-size:11px;color:#8a9aa8;margin-left:8px}
+.ft-hits .ft-snip{margin:4px 0 0;font-size:12px;line-height:1.65;color:#5b6b78}
+.ft-hits .ft-snip em{font-style:normal;background:#fff0c2;color:#7a4a16;border-radius:2px;padding:0 1px}
 .doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;
   display:grid;grid-template-columns:1fr auto;gap:8px 16px;transition:.2s;position:relative;overflow:hidden;
   backdrop-filter:blur(10px);animation:fadeInUp .4s ease both}
@@ -708,6 +719,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
           <button data-s="dl" onclick="setSort('dl')">热度</button>
         </div>
       </div>
+      <div id="ftHits" class="ft-hits" style="display:none"></div>
       <div class="doclist" id="docList"></div>
       <div class="pager" id="pager"></div>
     </main>
@@ -1083,6 +1095,14 @@ function docHref(d){
   p.set('pdf',d.pdf||'');p.set('t',d.t||'');p.set('b',d.b||'');p.set('ty',d.ty||'');p.set('d',d.d||'');p.set('size',d.size||'');p.set('l',d.l||'');p.set('v',d.v||'');p.set('src',d.src||'');p.set('pages',d.pages||'');p.set('sum',(d.sum||'').slice(0,300));
   return 'doc?'+p.toString();
 }
+function fmtSizeText(v){
+  var raw=String(v==null?'':v).trim();
+  if(!raw||/[a-z]/i.test(raw))return raw;
+  var n=Number(raw);if(!isFinite(n)||n<=0)return raw;
+  if(n>=1024*1024)return (n/1024/1024).toFixed(n>=10*1024*1024?0:1)+' MB';
+  if(n>=1024)return Math.round(n/1024)+' KB';
+  return n+' B';
+}
 function hueOf(s){var h=0;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360;}
 function coverOf(d){
   if(d.cover)return d.cover;
@@ -1112,7 +1132,7 @@ function docCard(d,terms){
   const meta=[];
   if(d.pages)meta.push('<span>'+ICON.page+esc(d.pages)+' 页</span>');
   if(d.d)meta.push('<span>'+ICON.date+d.d+'</span>');
-  if(d.size)meta.push('<span>'+ICON.size+esc((String(d.size).replace(/\D/g,'').length>=5&&!canPreviewUrl(d.pdf))?'官网页面':d.size)+'</span>');
+  if(d.size)meta.push('<span>'+ICON.size+esc(fmtSizeText(d.size))+'</span>');
   if(d._views||d._downloads){
     meta.push('<span>'+ICON.hit+(d._views||0)+' 浏览'+(d._downloads?' · '+d._downloads+' 下载':'')+'</span>');
   }else if(d._dl)meta.push('<span>'+ICON.hit+d._dl+'</span>');
@@ -1168,6 +1188,8 @@ function runSearch(){
   renderCrumb();
   renderDocs(terms);
   go('list');
+  if(q&&q.trim().length>=2)loadFulltext();
+  renderFtHits();
 }
 /* 列表状态暂存：从阅读器后退/返回时恢复筛选、页码和滚动位置 */
 function saveListState(){
@@ -1187,6 +1209,62 @@ function restoreListState(){
     setTimeout(function(){try{scrollTo(0,st.y||0);}catch(e){}},120);
     return true;
   }catch(e){return false;}
+}
+/* ===== 站内 PDF 正文检索（试点，索引按需加载） ===== */
+var _ftLoading=false;
+function loadFulltext(){
+  if(window.FT_DOCS){return;}
+  if(_ftLoading)return;
+  _ftLoading=true;
+  var s=document.createElement('script');
+  s.src='data/fulltext.js?v=20261213';
+  s.async=true;
+  s.onload=function(){_ftLoading=false;try{renderFtHits();}catch(e){}};
+  s.onerror=function(){_ftLoading=false;};
+  document.head.appendChild(s);
+}
+function renderFtHits(){
+  var box=document.getElementById('ftHits');
+  if(!box)return;
+  if(!S.q||!window.FT_DOCS||!Array.isArray(window.FT_DOCS)){
+    box.style.display='none';return;
+  }
+  var terms=String(S.q).trim().toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+  if(!terms.length){box.style.display='none';return;}
+  var allowed=null;
+  try{
+    var hasFilter=S.types.size||S.langs.size||S.brands.size||S.years.size||S.pages.size||S.pdfOnly||S.latestOnly;
+    if(hasFilter)allowed=new Set((S.cur||[]).map(function(d){return d.pdf;}));
+  }catch(e){}
+  var hits=[];
+  window.FT_DOCS.forEach(function(x){
+    if(!x||!x.text)return;
+    if(allowed&&!allowed.has(x.pdf))return;
+    var low=x.text.toLowerCase(), cnt=0, ok=true;
+    for(var i=0;i<terms.length;i++){
+      var n=low.split(terms[i]).length-1;
+      if(!n){ok=false;break;}
+      cnt+=n;
+    }
+    if(!ok)return;
+    var at=low.indexOf(terms[0]);
+    var st=Math.max(0,at-45), en=Math.min(x.text.length,at+190);
+    var sn=(st>0?'…':'')+x.text.slice(st,en)+(en<x.text.length?'…':'');
+    hits.push({x:x,cnt:cnt,sn:sn});
+  });
+  hits.sort(function(a,b){return b.cnt-a.cnt;});
+  if(!hits.length){box.style.display='none';return;}
+  var out='<div class="ft-h"><b>正文命中</b><span>站内 PDF 试点 · 共 '+hits.length+' 份</span></div>';
+  hits.slice(0,5).forEach(function(h){
+    var d=null;
+    for(var i=0;i<DOCS.length;i++){if(DOCS[i].pdf===h.x.pdf){d=DOCS[i];break;}}
+    var href=d?docHref(d):('doc?pdf='+encodeURIComponent(h.x.pdf));
+    out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(h.x.t||'说明书')+'</a>'
+      +'<span class="ft-meta">'+esc(h.x.b||'')+' · '+h.cnt+' 处</span>'
+      +'<p class="ft-snip">'+hl(h.sn,terms)+'</p></div>';
+  });
+  box.innerHTML=out;
+  box.style.display='block';
 }
 function renderDocs(terms){
   const list=document.getElementById('docList');
@@ -1403,6 +1481,7 @@ function go(v){
     if(el)el.style.display=(x===v?'block':'none');
   });
   if(v==='home'){
+    var _ft=document.getElementById('ftHits');if(_ft)_ft.style.display='none';
     // 清除搜索状态，确保hero正常显示
     S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;S.cur=[];
     ['qtop','qhome'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
