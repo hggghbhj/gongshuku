@@ -462,7 +462,8 @@
       loading.style.display='none';
       makeSheets(); observe();
       try{
-        var saved=parseInt(localStorage.getItem('gsk_page:'+RAW)||'0',10);
+        var want=parseInt(P.get('page')||'0',10);
+        var saved=want>1?want:parseInt(localStorage.getItem('gsk_page:'+RAW)||'0',10);
         if(saved>1&&saved<=total&&sheets[saved-1]){
           curPage=saved; setTimeout(function(){sheets[saved-1].scrollIntoView({block:'start'});},120);
         }

@@ -123,6 +123,7 @@ body{background:#eef1f5;color:#17212b}
 <script>
 const P=new URLSearchParams(location.search);
 const RAW=P.get('pdf')||'';
+const WANT_PAGE=parseInt(P.get('page')||'0',10);
 const TITLE=P.get('title')||'说明书';
 // 匿名浏览计数：同一标签页同一份文档只记一次
 try{
@@ -218,7 +219,9 @@ function nativeFallback(){
     loadingEl.style.display='none'; errEl.style.display='none';
     pagesEl.innerHTML='<div class="native-tip">浏览器原生预览，加载更快、支持缩放与翻页；若空白请点右上角“新窗口”</div>';
     var f=document.createElement('iframe');
-    f.src=loadUrl(RAW); f.className='native-frame'; f.setAttribute('title',TITLE);
+    var src=loadUrl(RAW);
+    if(WANT_PAGE>0&&src.indexOf('#')<0)src+='#page='+WANT_PAGE;
+    f.src=src; f.className='native-frame'; f.setAttribute('title',TITLE);
     pagesEl.appendChild(f);
     pginfo.textContent='原生预览';
   }catch(e){}
@@ -232,7 +235,9 @@ function openCompat(){
     tip.innerHTML='兼容模式：直接用你的网络打开厂家原文件。若下方空白，点右上角“新窗口”。';
     pagesEl.appendChild(tip);
     var f=document.createElement('iframe');
-    f.src=RAW; f.className='compat-frame'; f.setAttribute('referrerpolicy','no-referrer');
+    var src=RAW;
+    if(WANT_PAGE>0&&src.indexOf('#')<0)src+='#page='+WANT_PAGE;
+    f.src=src; f.className='compat-frame'; f.setAttribute('referrerpolicy','no-referrer');
     pagesEl.appendChild(f);
     pginfo.textContent='兼容模式';
   }catch(e){}
@@ -386,6 +391,12 @@ async function openWith(url,mode){
   sheets.forEach(function(s,i){s.setAttribute('data-n',String(i+1));});
   renderVisible();
   setTimeout(renderVisible,300);
+  try{
+    var want=parseInt(P.get('page')||'0',10);
+    if(want>1&&want<=total&&sheets[want-1]){
+      setTimeout(function(){sheets[want-1].scrollIntoView({block:'start'});renderVisible();},120);
+    }
+  }catch(e){}
 }
 async function isMirrored(u){
   try{
