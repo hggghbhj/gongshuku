@@ -157,6 +157,8 @@ input{font-family:inherit}
 .ft-hits .ft-title{font-size:13.5px;font-weight:650;color:#1c2a36;text-decoration:none}
 .ft-hits .ft-title:hover{color:#d97706}
 .ft-hits .ft-meta{font-size:11px;color:#8a9aa8;margin-left:8px}
+.ft-hits .ft-more{display:inline-block;margin:10px 0 0;padding:7px 14px;border:1px solid #e6c9a5;background:#fffaf2;color:#8a531b;border-radius:8px;font-size:12px;cursor:pointer}
+.ft-hits .ft-more:hover{background:#fff1dc}
 .ft-hits .ft-page{color:#a15c1f;text-decoration:none;border-bottom:1px dashed #d6a15a}
 .ft-hits .ft-ocr{display:inline-block;font-size:9px;font-weight:700;color:#9a6b2f;background:#f6e7cf;border:1px solid #ecd2ae;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
 .ft-hits .ft-snip{margin:4px 0 0;font-size:12px;line-height:1.65;color:#5b6b78}
@@ -1232,7 +1234,7 @@ function ftPageAt(x,at){
   while(lo<hi){var mid=(lo+hi+1)>>1;if(pg[mid][0]<=at)lo=mid;else hi=mid-1;}
   return pg[lo][1]||0;
 }
-function renderFtHits(){
+function renderFtHits(showAll){
   var box=document.getElementById('ftHits');
   if(!box)return;
   if(!S.q||!window.FT_DOCS||!Array.isArray(window.FT_DOCS)){
@@ -1266,7 +1268,8 @@ function renderFtHits(){
   if(!hits.length){box.style.display='none';return;}
   var ocrN=window.FT_DOCS.filter(function(x){return x&&x.ocr;}).length;
   var out='<div class="ft-h"><b>正文命中</b><span>站内 '+window.FT_DOCS.length+' 份 PDF 全文 · 命中 '+hits.length+' 份'+(ocrN?' · 含 OCR '+ocrN+' 份':'')+'</span></div>';
-  hits.slice(0,5).forEach(function(h){
+  var limit=showAll?hits.length:5;
+  hits.slice(0,limit).forEach(function(h){
     var d=null;
     for(var i=0;i<DOCS.length;i++){if(DOCS[i].pdf===h.x.pdf){d=DOCS[i];break;}}
     var href=d?docHref(d):('doc?pdf='+encodeURIComponent(h.x.pdf));
@@ -1277,6 +1280,9 @@ function renderFtHits(){
       +'<span class="ft-meta">'+esc(h.x.b||'')+(h.pg?' · <a class="ft-page" href="'+esc(pageHref)+'">第'+h.pg+'页</a>':'')+' · '+h.cnt+' 处</span>'
       +'<p class="ft-snip">'+hl(h.sn,terms)+'</p></div>';
   });
+  if(hits.length>5&&!showAll){
+    out+='<button class="ft-more" type="button" onclick="renderFtHits(true)">展开全部 '+hits.length+' 份正文命中</button>';
+  }
   box.innerHTML=out;
   box.style.display='block';
   // 标题/型号没命中、但正文命中时，避免空结果页继续显示“暂未收录”造成误解
@@ -1288,6 +1294,8 @@ function renderFtHits(){
         if(h)h.textContent='标题未命中，正文找到相关资料';
         if(p)p.textContent='已在上方列出正文命中的说明书，可直接点页码打开；也可以继续用下方入口查找同型号资料。';
       }
+      var lc=document.getElementById('listCount');
+      if(lc)lc.textContent='标题 0 份 · 正文 '+hits.length+' 份';
     }
   }catch(e){}
 }
