@@ -1,9 +1,10 @@
 name: 工书库健康告警
 
 # 每 2 小时检查一次云端状态；只有明确异常才让任务失败，触发 GitHub 通知。
+# 错开整点高峰，降低 GitHub schedule 延迟/漏跑概率。
 on:
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '17 */2 * * *'
   workflow_dispatch: {}
 
 permissions:
