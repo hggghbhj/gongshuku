@@ -125,6 +125,7 @@
   var dl=document.getElementById('dl');
   dl.href=isExternal?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(RAW)):RAW;
   var pginfo=document.getElementById('pginfo');
+  function paintPage(){if(total)pginfo.textContent=curPage+'/'+total+' 页';}
   pginfo.title='点击跳页';
   pginfo.onclick=function(){
     if(!total)return;
@@ -271,7 +272,7 @@
   }
   function goToPage(n,mark){
     if(!n||n<1||n>total||!sheets[n-1])return;
-    curPage=n;savePage(n);markThumb(n);
+    curPage=n;savePage(n);markThumb(n);paintPage();
     sheets[n-1].scrollIntoView({block:'start'});
     schedule(n);
     if(mark){
@@ -371,7 +372,7 @@
       s.innerHTML='<div class="ph"><span class="spin"></span><span>第 '+i+' 页</span></div>';
       pagesEl.appendChild(s); sheets.push(s);
     }
-    document.getElementById('pginfo').textContent='共 '+total+' 页';
+    paintPage();
   }
 
   function schedule(i){
@@ -399,8 +400,7 @@
       ctx.setTransform(dpr,0,0,dpr,0,0);
       return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
         s.innerHTML=''; s.appendChild(cv); s.style.minHeight='auto';
-        rendered[i]=1; var n=Object.keys(rendered).length;
-        document.getElementById('pginfo').textContent=''+n+'/'+total+' 页';
+        rendered[i]=1; paintPage();
       }).catch(function(e){throw e;});
     });
   }
@@ -420,7 +420,7 @@
     var io=new IntersectionObserver(function(es){
       es.forEach(function(e){
         var n=parseInt(e.target.dataset.n,10);
-        if(e.isIntersecting){ if(n!==curPage){curPage=n;savePage(n);markThumb(n);} schedule(n); }
+        if(e.isIntersecting){ if(n!==curPage){curPage=n;savePage(n);markThumb(n);paintPage();} schedule(n); }
         else if(rendered[n] && Math.abs(n-curPage)>6){ clearSheet(n); }
       });
     },{rootMargin:'700px 0px'});
