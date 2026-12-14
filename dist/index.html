@@ -613,6 +613,14 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
 #myReqBadge.on{display:inline-block}
 @media(max-width:560px){.req-card{padding:20px 16px;border-radius:16px}.req-card h3{font-size:17px}}
 </style>
+<style>
+/* 账号入口强调：页头实心按钮 + 页脚胶囊 */
+.top-acct{background:linear-gradient(135deg,#0ea5c6,#0b5fa5)!important;color:#fff!important;border:0!important;font-weight:800!important;box-shadow:0 6px 16px rgba(11,95,165,.28);padding:9px 16px!important}
+.top-acct:hover{background:linear-gradient(135deg,#0fb7d8,#0c6cb8)!important;box-shadow:0 8px 22px rgba(11,95,165,.36)}
+#acctTopTxt{color:#fff!important}
+.acct-foot{display:inline-flex;align-items:center;padding:5px 12px;margin:0 4px;border:1px solid rgba(34,211,238,.55);border-radius:999px;color:#67e8f9!important;font-weight:700;font-size:11.5px!important;opacity:1!important;text-decoration:none}
+.acct-foot:hover{background:rgba(34,211,238,.12);color:#fff!important}
+</style>
 </head>
 <body>
 <!-- ===== 顶栏 ===== -->
@@ -867,7 +875,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/hot/" style="font-size:11px;opacity:.6">品类专题</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="javascript:void(0)" id="acctLink" onclick="openAcct()" style="font-size:11px;opacity:.6">登录/账号</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
+  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/hot/" style="font-size:11px;opacity:.6">品类专题</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="javascript:void(0)" id="acctLink" class="acct-foot" onclick="openAcct()">账号登录</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
 </footer>
 
 <script>
@@ -3078,9 +3086,11 @@ function acctScheduleSave(){
 }
 function acctPaint(){
   var link=$('acctLink');
-  if(link)link.textContent=ACCT.user?('账号 · '+ACCT.user.name):'登录/账号';
+  if(link)link.textContent=ACCT.user?('账号 · '+ACCT.user.name):'账号登录';
   var tt=$('acctTopTxt');
   if(tt)tt.textContent=ACCT.user?ACCT.user.name:'登录';
+  var top=$('acctTop');
+  if(top)top.title=ACCT.user?('已登录：'+ACCT.user.name+'，点击管理账号'):'登录后收藏与搜索历史自动同步';
   var g=$('acctGuest'),m=$('acctMe');
   if(g)g.style.display=ACCT.user?'none':'block';
   if(m)m.style.display=ACCT.user?'block':'none';
