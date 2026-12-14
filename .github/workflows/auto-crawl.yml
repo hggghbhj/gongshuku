@@ -185,6 +185,7 @@ jobs:
         run: python crawl/dedupe_docs.py --apply
 
       - name: 重建首屏轻量索引（4 秒内可打开）
+        continue-on-error: true
         run: |
           python scripts/build_lite.py
           python scripts/build_head.py

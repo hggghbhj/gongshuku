@@ -2,7 +2,7 @@ import json, os
 
 FIELDS = json.load(open('/tmp/fields.json')) if os.path.exists('/tmp/fields.json') else None
 
-src = open('dist/data/docs-lite.js', encoding='utf-8').read()
+src = open('dist/data/idx-lite.js', encoding='utf-8').read()
 i = src.index('window.DOCS_RAW=') + len('window.DOCS_RAW=')
 j = src.rindex(';')
 rows = json.loads(src[i:j])
