@@ -219,6 +219,10 @@ jobs:
       - name: 生成 sitemap（按品牌）
         run: python crawl/gen_sitemap.py
 
+      - name: 推送新增文档到 IndexNow（必应/Yandex）
+        continue-on-error: true
+        run: python crawl/indexnow_push.py
+
       - name: 坏链轮转巡检（每轮 300 条，优先 PDF）
         if: env.GSK_SMOKE != '1'
         run: python crawl/audit_links.py --limit 300 --previewable --timeout 12
