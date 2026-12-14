@@ -605,5 +605,17 @@
   })();
 })();
 </script>
+<script>
+/* 百度搜索自动推送：新页面被访问时通知百度抓取 */
+(function(){
+  try{
+    var bp=document.createElement('script');
+    bp.src=(location.protocol==='https:'?'https://zz.bdstatic.com/linksubmit/push.js':'http://push.zhanzhang.baidu.com/push.js');
+    bp.async=true;
+    var s=document.getElementsByTagName('script')[0];
+    s.parentNode.insertBefore(bp,s);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

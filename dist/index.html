@@ -3323,5 +3323,17 @@ window.openMyReqs=function(){if(!READY)return;openReq();setTimeout(function(){va
 // 从「我的收藏」等页面带 ?acct=1 回来时自动打开账号面板
 try{if(new URLSearchParams(location.search).get('acct')==='1'&&typeof acctEntry==='function')setTimeout(acctEntry,200);}catch(e){}
 </script>
+<script>
+/* 百度搜索自动推送：新页面被访问时通知百度抓取 */
+(function(){
+  try{
+    var bp=document.createElement('script');
+    bp.src=(location.protocol==='https:'?'https://zz.bdstatic.com/linksubmit/push.js':'http://push.zhanzhang.baidu.com/push.js');
+    bp.async=true;
+    var s=document.getElementsByTagName('script')[0];
+    s.parentNode.insertBefore(bp,s);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
