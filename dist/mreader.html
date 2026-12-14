@@ -215,6 +215,7 @@
     rot=(rot+90)%360;
     try{localStorage.setItem('gsk_rot',String(rot));}catch(e){}
     paintRot();
+    renderGen++;
     Object.keys(rendered).forEach(function(k){clearSheet(parseInt(k,10));});
     if(curPage&&sheets[curPage-1])schedule(curPage);
     toastMsg('页面已旋转 '+(rot===0?'回正向':rot+'°'));
@@ -225,6 +226,7 @@
     var base=Math.min(Math.max(window.innerWidth-16,320),920);
     var w=Math.round(base*zoom);
     pagesEl.style.width=w+'px'; pagesEl.style.maxWidth='none';
+    renderGen++;
     Object.keys(rendered).forEach(function(k){clearSheet(parseInt(k,10));});
     zlabel.textContent=Math.round(zoom*100)+'%';
     if(curPage&&sheets[curPage-1]) schedule(curPage);
@@ -422,13 +424,14 @@
   document.getElementById('twoBtn').onclick=function(){
     two=!two;try{localStorage.setItem('gsk_two',two?'1':'0');}catch(e){}
     paintTwo();
+    renderGen++;
     Object.keys(rendered).forEach(function(k){clearSheet(parseInt(k,10));});
     queue=[];
     if(curPage&&sheets[curPage-1])schedule(curPage);
     if(two&&curPage+1<=total)schedule(curPage+1);
     toastMsg(two?'已开启双页模式':'已关闭双页模式');
   };
-  var pdfDoc=null, sheets=[], rendered={}, active=0, queue=[], total=0, curPage=1;
+  var pdfDoc=null, sheets=[], rendered={}, active=0, queue=[], total=0, curPage=1, renderGen=0;
 
   function fail(msg){
     loading.style.display='none';
@@ -493,6 +496,7 @@
 
   function renderPage(i){
     var s=sheets[i-1]; if(!s) return Promise.resolve();
+    var gen=renderGen;
     return pdfDoc.getPage(i).then(function(pg){
       var base=pg.getViewport({scale:1});
       var baseW=Math.max(120,(s.clientWidth||pagesEl.clientWidth)-(two?4:16));
@@ -508,6 +512,7 @@
       var ctx=cv.getContext('2d');
       ctx.setTransform(dpr,0,0,dpr,0,0);
       return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
+        if(gen!==renderGen)return;
         s.innerHTML=''; s.style.minHeight='auto';
         if(side){
           var box=document.createElement('div');box.className='rotbox';box.style.height=Math.round(cw)+'px';
