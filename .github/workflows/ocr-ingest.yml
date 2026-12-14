@@ -1,0 +1,83 @@
+name: 扫描版OCR索引
+
+# B 阶段：把 ft_queue 里没有文字层的扫描版 PDF 做 OCR，写入同一套 D1 全文索引。
+# 手动触发，和 ft-ingest 共用 concurrency，避免同时写 D1。
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '本轮 OCR 文档数'
+        required: false
+        default: '40'
+        type: string
+      pages:
+        description: '每份最多 OCR 前几页'
+        required: false
+        default: '12'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ft-ingest
+  cancel-in-progress: false
+
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      LIMIT: ${{ inputs.limit }}
+      PAGES: ${{ inputs.pages }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 OCR 与 PDF 工具
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-chi-sim
+
+      - name: 建表
+        run: npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file=crawl/ft_schema.sql
+
+      - name: 读取待 OCR 队列
+        run: |
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --json \
+            --command "SELECT pdf FROM ft_queue WHERE status='no_text' ORDER BY ts ASC LIMIT $LIMIT" \
+            > /tmp/ocr_queue.json
+          python3 - <<'PY'
+          import json
+          j=json.load(open('/tmp/ocr_queue.json'))
+          def walk(x):
+              if isinstance(x,dict):
+                  return [v for k,v in x.items() if k=='pdf']+sum((walk(v) for k,v in x.items() if k!='pdf'),[])
+              if isinstance(x,list): return sum((walk(v) for v in x),[])
+              return []
+          print('待 OCR 文档',len(walk(j)))
+          PY
+
+      - name: OCR 并生成 SQL
+        run: python3 crawl/ocr_batch.py --queue /tmp/ocr_queue.json --limit "$LIMIT" --pages "$PAGES" --out /tmp/ocr_batch.sql
+
+      - name: 按完整语句分片
+        run: python3 crawl/split_sql.py /tmp/ocr_batch.sql /tmp/ocr_parts 20
+
+      - name: 写入 D1
+        run: |
+          set -e
+          if ! ls /tmp/ocr_parts/ftpart-*.sql >/dev/null 2>&1; then
+            echo "没有可写入的 OCR SQL（队列为空或全部失败）"
+            exit 0
+          fi
+          for f in /tmp/ocr_parts/ftpart-*.sql; do
+            echo "写入 $f"
+            npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file="$f"
+          done
+
+      - name: 统计
+        run: |
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --json \
+            --command "SELECT count(*) AS docs, sum(chars) AS chars FROM ft_docs WHERE ocr=1" | tail -20
