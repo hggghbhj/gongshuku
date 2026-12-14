@@ -425,6 +425,7 @@
     Object.keys(rendered).forEach(function(k){clearSheet(parseInt(k,10));});
     queue=[];
     if(curPage&&sheets[curPage-1])schedule(curPage);
+    if(two&&curPage+1<=total)schedule(curPage+1);
     toastMsg(two?'已开启双页模式':'已关闭双页模式');
   };
   var pdfDoc=null, sheets=[], rendered={}, active=0, queue=[], total=0, curPage=1;
@@ -525,7 +526,7 @@
   function clearSheet(n){
     var s=sheets[n-1]; if(!s) return;
     s.innerHTML='<div class="ph"><span class="spin"></span><span>第 '+n+' 页</span></div>';
-    s.style.minHeight=Math.round((pagesEl.clientWidth-16)*1.35)+'px';
+    s.style.minHeight=Math.round(((pagesEl.clientWidth/(two?2:1))-12)*1.35)+'px';
     delete rendered[n];
   }
 
