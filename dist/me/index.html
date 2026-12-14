@@ -57,6 +57,9 @@
     <a href="/?acct=1">登录 / 注册</a>
   </div>
 
+  <h2 style="display:flex">最近下载 <small>只保存在本机，不上传</small></h2>
+  <div id="dls" class="list"></div>
+
   <div id="view" style="display:none">
     <div class="hero">
       <div class="avatar" id="avatar">工</div>
@@ -127,12 +130,26 @@
       };
     });
   }
+  function renderDownloads(){
+    var box=$('dls');var h=[];
+    try{h=JSON.parse(localStorage.getItem('gsk_dls')||'[]').filter(Boolean);}catch(e){h=[];}
+    if(!h.length){box.innerHTML='<div class="empty"><b>还没有下载记录</b>在详情页点“下载 PDF”，这里会记下最近 50 份。<a href="/">去找说明书</a></div>';return;}
+    box.innerHTML=h.map(function(x){
+      var q=new URLSearchParams({pdf:x.pdf||'',t:x.t||'说明书',b:x.b||'',ty:x.ty||''});
+      return '<div class="item"><div class="main"><div class="tt">'+esc(x.t||'说明书')+'</div><div class="mt">'
+        +(x.b?'<span class="tag b">'+esc(x.b)+'</span>':'')
+        +(x.ty?'<span class="tag">'+esc(x.ty)+'</span>':'')
+        +(x.at?'<span class="tag">'+esc(x.at)+'</span>':'')
+        +'</div></div><div class="acts"><a href="/doc?'+q.toString()+'">打开</a></div></div>';
+    }).join('');
+  }
   function renderHistory(){
     var h=state.history||[];
     $('nHis').textContent=h.length;
     $('history').innerHTML=h.length?h.map(function(q){return '<a class="chip" href="/?q='+encodeURIComponent(q)+'">'+esc(q)+'</a>';}).join(''):'<span style="color:#7b8b9b;font-size:12px">还没有搜索记录</span>';
   }
   async function init(){
+    renderDownloads();
     try{
       var j=await fetch('/api/auth',{credentials:'same-origin'}).then(function(r){return r.json();});
       if(!j||!j.ok||!j.user){$('loading').style.display='none';$('guest').style.display='block';return;}

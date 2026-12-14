@@ -218,7 +218,7 @@
       if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');trackDoc('view');didView=true;}
     }catch(e){}
     var dls=document.querySelectorAll('#main [data-dl]');
-    for(var i=0;i<dls.length;i++)dls[i].addEventListener('click',function(){trackDoc('download');});
+    for(var i=0;i<dls.length;i++)dls[i].addEventListener('click',function(){trackDoc('download');rememberDownload();});
     function paint(){
       fetch('/api/docstats?pdf='+encodeURIComponent(pdf),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
         var d=j&&j.doc;if(!d)return;
@@ -231,6 +231,15 @@
       }).catch(function(){});
     }
     paint();if(didView)setTimeout(paint,900);
+  }
+  function rememberDownload(){
+    try{
+      var item={pdf:pdf,t:meta.t||'说明书',b:meta.b||'',ty:meta.ty||'',at:new Date().toISOString().slice(0,10)};
+      var h=JSON.parse(localStorage.getItem('gsk_dls')||'[]');
+      h=h.filter(function(x){return x&&x.pdf!==pdf;});
+      h.unshift(item);h=h.slice(0,50);
+      localStorage.setItem('gsk_dls',JSON.stringify(h));
+    }catch(e){}
   }
   function bindFix(){
     var f=document.getElementById('fixForm');if(!f)return;
