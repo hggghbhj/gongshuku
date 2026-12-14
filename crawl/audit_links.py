@@ -97,7 +97,12 @@ def check_one(url, timeout=(6, 14), direct=False):
             if "application/pdf" in ct and clen > 200:
                 return True, status, ct, "pdf-ct"
             # 不是 .pdf 的地址可能本来就是官网下载页，HTML 不代表坏链
-            return (False if previewable(url) else None), status, ct, ("notpdf" if previewable(url) else "landing")
+            if previewable(url):
+                html = body.decode("utf-8", "ignore")
+                if re.search(r"登录|登陆|login|sign\s*in|会员|注册后", html, re.I):
+                    return False, status, ct, "need-login"
+                return False, status, ct, "notpdf"
+            return None, status, ct, "landing"
         if status == 400 and previewable(url) and not direct:
             # 少数源站不接受 Range，回退整包 GET 再判一次，避免把正常 PDF 误判为坏链
             try:

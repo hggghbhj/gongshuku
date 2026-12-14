@@ -196,6 +196,7 @@ input{font-family:inherit}
 .doc-title a:hover{color:var(--brand)}
 .doc-sum em{font-style:normal;color:#c2410c;background:rgba(255,140,66,.18);border-radius:3px;padding:0 1px}
 .doc-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag-nl{background:#fff4e5;color:#a15c00;border:1px solid #f0d3a8}
 .tag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;line-height:1.5;white-space:nowrap;letter-spacing:.3px}
 .tag.fav{cursor:pointer;background:#eef3f8;color:#8b9bb0;font-size:14px;padding:1px 8px;user-select:none}
 .tag.fav:hover{background:#e2ecf7;color:#c77700}
@@ -1227,6 +1228,7 @@ document.addEventListener('click',function(e){
 },true);
 function canPreviewUrl(u){u=String(u||'');if(!(/^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u)))return false;return !(window.BAD_URLS&&window.BAD_URLS[u]);}
 /* 只把明确 404/410/失效的链接从搜索结果里去掉；403/WAF 仍保留，避免误伤可打开的官网资料 */
+function needLogin(u){return !!(window.BAD_URLS&&window.BAD_URLS[u]==='need-login');}
 function isDeadUrl(u){
   var v=window.BAD_URLS&&window.BAD_URLS[u];
   if(!v)return false;
@@ -1305,7 +1307,7 @@ function docCard(d,terms){
     +'<i>'+(isPdf?'PDF':(fm?fm.toUpperCase():'资料'))+'</i></div>';
   return '<div class="doc '+(isPdf?'direct':'')+'">'
     +'<div class="doc-l">'+cover+'<div class="doc-info"><div class="doc-title"><a data-track="view" data-pdf="'+esc(d.pdf)+'" data-title="'+esc(d.t)+'" data-brand="'+esc(d.b||'')+'" href="'+esc(docHref(d))+'">'+hl(d.t,terms)+'</a></div>'
-    +'<div class="doc-tags">'+tags.join('')+'</div>'
+    +'<div class="doc-tags">'+tags.join('')+(needLogin(d.pdf)?'<span class="tag tag-nl">需登录</span>':'')+'</div>'
     +(d.sum?'<div class="doc-sum">'+(function(){var sm=canPreviewUrl(d.pdf)?d.sum:String(d.sum).replace('支持在线预览与下载','可前往官网下载页面获取').replace('支持在线预览','可前往官网获取');return hl(sm,terms||[]);})()+'</div>':'')
     +'<div class="doc-meta">'+meta.join('')+'</div></div></div>'
     +'<div class="doc-r">'+acts+'</div>'
