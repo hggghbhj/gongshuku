@@ -35,17 +35,4 @@ json.dump({"total": total, "pdf": pdfn, "brands": brands},
 print("head", len(head), os.path.getsize('dist/data/docs-head.js'),
       "| total", total, "pdf", pdfn, "brands", brands)
 
-# 更新 index.html 中的索引版本号（内容变化后强制刷新）
-import hashlib, re
-def _h(fn):
-    return hashlib.md5(open(fn, 'rb').read()).hexdigest()[:8]
-
-try:
-    idx = 'dist/index.html'
-    t = open(idx, encoding='utf-8').read()
-    t = re.sub(r'data/docs-head\.js\?v=[^"]*', 'data/docs-head.js?v=' + _h('dist/data/docs-head.js'), t)
-    t = re.sub(r'data/docs-lite\.js\?v=[^"]*', 'data/docs-lite.js?v=' + _h('dist/data/docs-lite.js'), t)
-    open(idx, 'w', encoding='utf-8').write(t)
-    print('version bumped')
-except Exception as e:
-    print('bump skipped', e)
+# 版本号由部署流程统一注入（refresh_data_version），此处不再改写，避免误伤 HTML
