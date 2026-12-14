@@ -147,16 +147,17 @@
         acts+='<span class="btn ghost" style="opacity:.65;cursor:default">链接异常，已隐藏</span>';
       }else{
         acts+='<a class="btn p" href="reader?pdf='+encodeURIComponent(safe)+'&title='+encodeURIComponent(meta.t||'说明书')+'&brand='+encodeURIComponent(meta.b||'')+'">在线预览</a>';
-        acts+='<a class="btn d" target="_blank" rel="noopener" href="'+(/^https?:/i.test(safe)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(safe)):esc(safe))+'">下载 PDF</a>';
+        acts+='<a class="btn d" data-dl="1" target="_blank" rel="noopener" href="'+(/^https?:/i.test(safe)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(safe)):esc(safe))+'">下载 PDF</a>';
       }
     }else{
-      acts+='<a class="btn d" target="_blank" rel="noopener" href="'+esc(safe)+'">前往官网下载</a>';
+      acts+='<a class="btn d" data-dl="1" target="_blank" rel="noopener" href="'+esc(safe)+'">前往官网下载</a>';
     }
     acts+='<a class="btn ghost" href="/?q='+encodeURIComponent(meta.t||meta.b||'')+'">搜索同类</a>';
     if(meta.b)acts+='<a class="btn ghost" href="/?q='+encodeURIComponent(meta.b)+'">同品牌资料</a>';
+    acts+='<a class="btn ghost" id="shareBtn" href="javascript:void(0)">分享 / 复制链接</a>';
     main.innerHTML='<div class="hero"><h1>'+esc(titleLong)+'</h1><div class="tags">'+tags+'</div>'
       +(meta.sum?'<div class="sum">'+esc(meta.sum)+'</div>':'')
-      +'<div class="meta">'+(ms.join('')||'<div>资料信息以厂商页面为准</div>')+'</div>'
+      +'<div class="meta">'+(ms.join('')||'<div>资料信息以厂商页面为准</div>')+'<div id="docHeat" style="display:none"></div></div>'
       +'<div class="acts">'+acts+'</div>'
       +'<div class="notice" id="wn">该链接为外部官网地址，若打不开可能需要登录厂商账号或链接已调整，可返回搜索同类资料。</div>'
       +'<details class="fix"><summary>链接失效 / 内容有误？点此报错纠错</summary>'
@@ -169,6 +170,8 @@
     if(meta.bad){var w2=document.getElementById('wn');if(w2){w2.textContent='该资料链接已确认失效，已隐藏预览和下载入口，可搜索同类资料。';w2.style.display='block';}}
     addJsonLd(title,meta,canonical);
     bindFix();
+    bindShare();
+    initHeat();
   }
   var TAG_MAP_CACHE=null,TAG_REQ=false;
   function renderTagChips(){
@@ -188,6 +191,41 @@
       var a=document.createElement('a');a.className='tag t';a.href='/tags/'+encodeURIComponent(it[0]);a.textContent=it[1];
       box.appendChild(a);
     });
+  }
+  function trackDoc(action){
+    try{
+      var body=JSON.stringify({action:action,pdf:pdf,title:meta.t||'',brand:meta.b||''});
+      if(navigator.sendBeacon){navigator.sendBeacon('/api/docstats',new Blob([body],{type:'application/json'}));return;}
+      fetch('/api/docstats',{method:'POST',headers:{'Content-Type':'application/json'},body:body,keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  function bindShare(){
+    var b=document.getElementById('shareBtn');if(!b)return;
+    b.onclick=function(){
+      var url=CANONICAL||location.href.split('#')[0];
+      if(navigator.share){navigator.share({title:document.title,url:url}).catch(function(){});return;}
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url);}
+        else{var t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
+        var old=b.textContent;b.textContent='已复制链接';setTimeout(function(){b.textContent=old;},1600);
+      }catch(e){prompt('复制链接',url);}
+    };
+  }
+  function initHeat(){
+    try{
+      var k='gsk_docview:'+pdf;
+      if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');trackDoc('view');}
+    }catch(e){}
+    var dls=document.querySelectorAll('#main [data-dl]');
+    for(var i=0;i<dls.length;i++)dls[i].addEventListener('click',function(){trackDoc('download');});
+    fetch('/api/docstats?pdf='+encodeURIComponent(pdf),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var d=j&&j.doc;if(!d)return;
+      var n=(Number(d.views)||0),m=(Number(d.downloads)||0);
+      if(!n&&!m)return;
+      var el=document.getElementById('docHeat');if(!el)return;
+      el.innerHTML='<b>热度</b>浏览 '+n.toLocaleString('zh-CN')+' · 下载 '+m.toLocaleString('zh-CN');
+      el.style.display='block';
+    }).catch(function(){});
   }
   function bindFix(){
     var f=document.getElementById('fixForm');if(!f)return;
