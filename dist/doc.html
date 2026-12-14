@@ -100,7 +100,7 @@
 </style>
 </head>
 <body>
-<div class="top"><a class="back" id="back" href="/" aria-label="返回">‹</a><a class="home" href="/">工书库</a><span class="sp"></span><span class="brand">说明书详情</span></div>
+<div class="top"><a class="back" id="back" href="/" aria-label="返回" onclick="return goBack(event)">‹</a><a class="home" href="/">工书库</a><span class="sp"></span><span class="brand">说明书详情</span></div>
 <div class="wrap">
   <div class="crumb" id="crumb"><a href="/">首页</a> / <span id="cb">说明书</span></div>
   <div id="main"><div class="card">正在读取说明书信息…</div></div>
@@ -110,6 +110,11 @@
   <div class="foot">资料均来自厂商官网或公开渠道，版权归原厂商所有；如链接失效或内容有误，可在本页下方报错纠错。<br><a href="/brands/">全部品牌聚合页</a> · <a href="/copyright">版权/下架申请</a></div>
 </div>
 <script>
+function goBack(e){
+  try{ if(history.length>1){ if(e)e.preventDefault(); history.back(); return false; } }catch(err){}
+  return true;
+}
+
 (function(){
   window.DOCS=window.DOCS||[];
   var P=new URLSearchParams(location.search);

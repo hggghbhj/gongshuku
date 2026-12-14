@@ -37,13 +37,9 @@
 
 # HTML 页面：始终重新校验，保证用户拿到最新代码
 /
-  Cache-Control: no-cache, no-store, must-revalidate
-  Pragma: no-cache
-  Expires: 0
+  Cache-Control: no-cache
 /index.html
-  Cache-Control: no-cache, no-store, must-revalidate
-  Pragma: no-cache
-  Expires: 0
+  Cache-Control: no-cache
 /reader
   Cache-Control: no-cache
 /reader.html
@@ -53,25 +49,25 @@
 /viewer.html
   Cache-Control: no-cache
 /lookup
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /me
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /me/
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /me/index.html
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /lookup/
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /lookup/index.html
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /mreader
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /mreader.html
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /doc
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /doc.html
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
 
