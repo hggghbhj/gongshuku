@@ -530,7 +530,9 @@ for _bk,_info in BRANDS.items():
         _d=x.get("d") or x.get("date") or ""
         _ty=x.get("cat") or x.get("category") or x.get("type") or _info.get("ty_default","说明书")
         _pg=x.get("pages") or 0
-        out.append(rec(_info["b"],_info["page"],_ty,_t,_d,"",_u,x.get("size",""),_pg,_ty))
+        _rec=rec(_info["b"],_info["page"],_ty,_t,_d,"",_u,x.get("size",""),_pg,_ty)
+        if x.get("at"): _rec["at"]=x.get("at")
+        out.append(_rec)
 
 # 去重（按 pdf URL）+ 采集时间继承
 # 读取旧docs-3.js，已有文档保持原ct，新增文档ct设为当前时间
