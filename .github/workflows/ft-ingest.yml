@@ -1,14 +1,19 @@
 name: 全站正文索引
 
-# 手动分批跑：每批抓取 N 份外链 PDF，抽文字层写入 D1 FTS5。
+# 手动分批跑：一次触发可连续跑多批，每批抓取外链 PDF、抽文字层写入 D1 FTS5。
 # 不设定时器，由人工/主流程按批触发；B 阶段 OCR 复用同一张队列表。
 on:
   workflow_dispatch:
     inputs:
       limit:
-        description: '本批处理文档数'
+        description: '每批处理文档数'
         required: false
         default: '600'
+        type: string
+      batches:
+        description: '本次连续跑几批'
+        required: false
+        default: '1'
         type: string
 
 permissions:
@@ -22,6 +27,11 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      LIMIT: ${{ inputs.limit }}
+      BATCHES: ${{ inputs.batches }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,38 +39,28 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: 建表
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file=crawl/ft_schema.sql
 
-      - name: 读取已入索引/永久失败清单
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: 连续抓取并写入
         run: |
-          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --json \
-            --command "SELECT pdf FROM ft_docs UNION SELECT pdf FROM ft_queue WHERE status IN ('no_text','too_big','not_pdf','http_404') OR ts > strftime('%s','now')-86400" \
-            > /tmp/ft_existing.json
-
-      - name: 抓取并生成 SQL
-        run: python3 crawl/ft_batch.py --limit "${{ inputs.limit }}" --existing /tmp/ft_existing.json --out /tmp/ft_batch.sql --workers 8
-
-      - name: 分批写入 D1
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          cd /tmp && rm -f ftpart-* && split -b 25m -a 3 ft_batch.sql ftpart-
-          for f in ftpart-*; do
-            echo "写入 $f"
-            npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file="/tmp/$f"
+          set -e
+          for i in $(seq 1 "$BATCHES"); do
+            echo "===== 第 $i/$BATCHES 批 $(date -u '+%F %T') ====="
+            npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --json \
+              --command "SELECT pdf FROM ft_docs UNION SELECT pdf FROM ft_queue WHERE status IN ('no_text','too_big','not_pdf','http_404') OR ts > strftime('%s','now')-86400" \
+              > /tmp/ft_existing.json
+            python3 crawl/ft_batch.py --limit "$LIMIT" --existing /tmp/ft_existing.json --out /tmp/ft_batch.sql --workers 8
+            rm -rf /tmp/ftparts && python3 crawl/split_sql.py /tmp/ft_batch.sql /tmp/ftparts 20
+            for f in /tmp/ftparts/*.sql; do
+              echo "写入 $(basename "$f")"
+              npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --file="$f"
+            done
+            rm -f /tmp/ft_batch.sql
           done
 
       - name: 统计索引规模
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --json \
             --command "SELECT count(*) AS docs, sum(chars) AS chars FROM ft_docs"
+          npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --json \
+            --command "SELECT status, count(*) AS n FROM ft_queue GROUP BY status ORDER BY n DESC"

@@ -92,6 +92,9 @@ input{font-family:inherit}
 .top-stats{margin-left:auto;flex-shrink:0;text-align:right;line-height:1.25}
 .top-stats b{font-family:var(--mono);font-size:18px;color:var(--cyan);font-weight:700;text-shadow:0 0 10px rgba(34,211,238,.4)}
 .top-stats span{display:block;font-size:10.5px;color:var(--mut);letter-spacing:.5px}
+.top-acct{margin-left:10px;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(34,211,238,.10);color:#e8edf5;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s;flex:none}
+.top-acct:hover{background:rgba(34,211,238,.20);border-color:var(--cyan)}
+@media(max-width:640px){.top-acct{padding:7px 10px;font-size:12px;margin-left:auto}.top-acct span{max-width:70px;overflow:hidden;text-overflow:ellipsis}.top-acct svg{display:none}}
 .suggest{position:absolute;top:56px;left:0;right:0;background:var(--card-solid);border:1px solid var(--line2);
   border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.05);overflow:hidden;display:none;z-index:500;
   backdrop-filter:blur(20px)}
@@ -641,6 +644,10 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       <div class="suggest" id="sug-top"></div>
     </div>
     <div class="top-stats"><b id="statDocs">—</b><span>收录说明书 / 文档</span></div>
+    <button class="top-acct" id="acctTop" type="button" onclick="openAcct()" title="登录后收藏与搜索历史自动同步">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex:none"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-4 3.4-6 7.5-6s6.9 2 7.5 6"/></svg>
+      <span id="acctTopTxt">登录</span>
+    </button>
   </div>
 </header>
 
@@ -3070,6 +3077,8 @@ function acctScheduleSave(){
 function acctPaint(){
   var link=$('acctLink');
   if(link)link.textContent=ACCT.user?('账号 · '+ACCT.user.name):'登录/账号';
+  var tt=$('acctTopTxt');
+  if(tt)tt.textContent=ACCT.user?ACCT.user.name:'登录';
   var g=$('acctGuest'),m=$('acctMe');
   if(g)g.style.display=ACCT.user?'none':'block';
   if(m)m.style.display=ACCT.user?'block':'none';
