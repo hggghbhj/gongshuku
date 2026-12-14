@@ -212,20 +212,25 @@
     };
   }
   function initHeat(){
+    var didView=false;
     try{
       var k='gsk_docview:'+pdf;
-      if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');trackDoc('view');}
+      if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');trackDoc('view');didView=true;}
     }catch(e){}
     var dls=document.querySelectorAll('#main [data-dl]');
     for(var i=0;i<dls.length;i++)dls[i].addEventListener('click',function(){trackDoc('download');});
-    fetch('/api/docstats?pdf='+encodeURIComponent(pdf),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-      var d=j&&j.doc;if(!d)return;
-      var n=(Number(d.views)||0),m=(Number(d.downloads)||0);
-      if(!n&&!m)return;
-      var el=document.getElementById('docHeat');if(!el)return;
-      el.innerHTML='<b>热度</b>浏览 '+n.toLocaleString('zh-CN')+' · 下载 '+m.toLocaleString('zh-CN');
-      el.style.display='block';
-    }).catch(function(){});
+    function paint(){
+      fetch('/api/docstats?pdf='+encodeURIComponent(pdf),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        var d=j&&j.doc;if(!d)return;
+        var n=(Number(d.views)||0),m=(Number(d.downloads)||0);
+        if(didView&&!n)n=1;
+        if(!n&&!m)return;
+        var el=document.getElementById('docHeat');if(!el)return;
+        el.innerHTML='<b>热度</b>浏览 '+n.toLocaleString('zh-CN')+' · 下载 '+m.toLocaleString('zh-CN');
+        el.style.display='block';
+      }).catch(function(){});
+    }
+    paint();if(didView)setTimeout(paint,900);
   }
   function bindFix(){
     var f=document.getElementById('fixForm');if(!f)return;
