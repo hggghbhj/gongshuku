@@ -3185,7 +3185,7 @@ function acctDoReset(){
     }
   }).catch(function(){});
 })();
-window.openAcct=openAcct;window.closeAcct=closeAcct;window.acctTab=acctTab;window.acctSubmit=acctSubmit;window.acctLogout=acctLogout;window.acctImport=acctImport;window.acctResetToggle=acctResetToggle;window.acctDoReset=acctDoReset;window.acctScheduleSave=acctScheduleSave;
+window.openAcct=openAcct;window.acctEntry=acctEntry;window.closeAcct=closeAcct;window.acctTab=acctTab;window.acctSubmit=acctSubmit;window.acctLogout=acctLogout;window.acctImport=acctImport;window.acctResetToggle=acctResetToggle;window.acctDoReset=acctDoReset;window.acctScheduleSave=acctScheduleSave;
 
 window.openMyReqs=function(){if(!READY)return;openReq();setTimeout(function(){var w=$('myReqWrap');if(w)w.scrollIntoView({behavior:'smooth',block:'center'});renderMyReqs(true);},100);};
   window.clearMyReqs=function(){try{localStorage.removeItem(MY_KEY);}catch(e){}renderMyReqs(false);note('已清空本机求书记录');};
