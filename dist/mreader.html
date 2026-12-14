@@ -18,6 +18,7 @@
   .sheet{position:relative;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(15,40,70,.12);margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:240px;scroll-margin-top:56px}
   .sheet.hit{outline:3px solid #f59e0b;outline-offset:2px;box-shadow:0 0 0 5px rgba(245,158,11,.16)}
   .sheet canvas{display:block;width:100%;height:auto}
+  .rotbox{position:relative;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
   .ph{display:flex;flex-direction:column;align-items:center;gap:8px;color:#8a9aa8;font-size:12px}
   .spin{width:22px;height:22px;border:2px solid #d5e0ea;border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -78,7 +79,7 @@
 <div id="err"></div>
 <div id="wrap"><div id="pages"></div></div>
 <div id="tools" aria-label="阅读工具">
-  <button id="zo" title="缩小" aria-label="缩小">−</button><span id="zlabel">100%</span><button id="zi" title="放大" aria-label="放大">+</button><button id="find" title="查找文字" aria-label="查找文字">⌕</button><button id="fs" title="全屏" aria-label="全屏">⛶</button><button id="thumbs" title="页面缩略图" aria-label="页面缩略图">▦</button><button id="toc" title="目录" aria-label="目录">☰</button><button id="sharePage" title="分享当前页" aria-label="分享当前页">↗</button>
+  <button id="zo" title="缩小" aria-label="缩小">−</button><span id="zlabel">100%</span><button id="zi" title="放大" aria-label="放大">+</button><button id="find" title="查找文字" aria-label="查找文字">⌕</button><button id="fs" title="全屏" aria-label="全屏">⛶</button><button id="thumbs" title="页面缩略图" aria-label="页面缩略图">▦</button><button id="toc" title="目录" aria-label="目录">☰</button><button id="sharePage" title="分享当前页" aria-label="分享当前页">↗</button><button id="rot" title="旋转页面" aria-label="旋转页面">⟳</button>
 </div>
 <div id="findPanel" aria-label="查找文字">
   <div id="findHead"><span>查找文字</span><button id="findClose" aria-label="关闭">×</button></div>
@@ -137,6 +138,19 @@
   function savePage(n){try{if(RAW)localStorage.setItem('gsk_page:'+RAW,String(n));}catch(e){}}
 
   var zoom=1, zlabel=document.getElementById('zlabel');
+  var rot=0;try{rot=parseInt(localStorage.getItem('gsk_rot')||'0',10)||0;}catch(e){rot=0;}
+  rot=((rot%360)+360)%360;
+  function paintRot(){var b=document.getElementById('rot');if(b)b.title='旋转页面（当前 '+(rot===0?'正向':rot+'°')+'）';}
+  paintRot();
+  function applyRotation(){
+    rot=(rot+90)%360;
+    try{localStorage.setItem('gsk_rot',String(rot));}catch(e){}
+    paintRot();
+    Object.keys(rendered).forEach(function(k){clearSheet(parseInt(k,10));});
+    if(curPage&&sheets[curPage-1])schedule(curPage);
+    toastMsg('页面已旋转 '+(rot===0?'回正向':rot+'°'));
+  }
+  document.getElementById('rot').onclick=applyRotation;
   function applyZoom(next){
     zoom=Math.max(0.7,Math.min(2.2,next));
     var base=Math.min(Math.max(window.innerWidth-16,320),920);
@@ -402,14 +416,26 @@
       var base=pg.getViewport({scale:1});
       var cssW=Math.min(pagesEl.clientWidth-16,900);
       var dpr=total>40?1:Math.min(window.devicePixelRatio||1,2);
-      var vp=pg.getViewport({scale:cssW/base.width});
+      var side=rot%180!==0;
+      var cw=side?Math.max(100,cssW*(base.width/base.height)):cssW;
+      var ch=side?cssW:cssW*(base.height/base.width);
+      var vp=pg.getViewport({scale:cw/base.width});
       var cv=document.createElement('canvas');
       cv.width=Math.floor(vp.width*dpr); cv.height=Math.floor(vp.height*dpr);
-      cv.style.width='100%';
+      cv.style.width=Math.round(cw)+'px'; cv.style.height=Math.round(ch)+'px';
       var ctx=cv.getContext('2d');
       ctx.setTransform(dpr,0,0,dpr,0,0);
       return pg.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
-        s.innerHTML=''; s.appendChild(cv); s.style.minHeight='auto';
+        s.innerHTML=''; s.style.minHeight='auto';
+        if(side){
+          var box=document.createElement('div');box.className='rotbox';box.style.height=Math.round(cw)+'px';
+          cv.style.position='absolute';cv.style.left='50%';cv.style.top='50%';
+          cv.style.transform='translate(-50%,-50%) rotate('+rot+'deg)';
+          box.appendChild(cv);s.appendChild(box);
+        }else{
+          if(rot===180)cv.style.transform='rotate(180deg)';
+          s.appendChild(cv);
+        }
         rendered[i]=1; paintPage();
       }).catch(function(e){throw e;});
     });
