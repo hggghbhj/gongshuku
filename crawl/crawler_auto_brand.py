@@ -126,6 +126,11 @@ def _start_urls(home, cfg):
     for pth in (
         "/download", "/downloads", "/download.html",
         "/support", "/service", "/resources", "/资料下载",
+        # 中文站常见栏目（不少站点首页导航直接写“资料下载/服务与支持”）
+        "/cn/download", "/cn/downloads", "/zh/download", "/zh-cn/download",
+        "/zh-cn/downloads", "/support/download", "/service/download",
+        "/download-center", "/downloadcenter", "/literature", "/documentation",
+        "/media", "/media-center", "/news/download", "/technical-documentation",
     ):
         seeds.append(root + pth)
     seen, out = set(), []
@@ -136,7 +141,7 @@ def _start_urls(home, cfg):
     return out
 
 
-def discover_html(start_urls, allow, max_pages=18, max_pdfs=110, deadline=None):
+def discover_html(start_urls, allow, max_pages=26, max_pdfs=160, deadline=None):
     found, seen, queue = [], set(), [(u, 0) for u in start_urls]
     pages = 0
     while queue and pages < max_pages and len(found) < max_pdfs:
@@ -265,12 +270,12 @@ def playwright_pdf_urls(start_urls, allow, deadline=None, max_pages=2):
             browser = p.chromium.launch(headless=True, executable_path=chromium_path(),
                                         args=["--no-sandbox"])
             page = browser.new_page(user_agent=UA)
-            page.set_default_timeout(9000)
+            page.set_default_timeout(16000)
             for url in start_urls[:max_pages]:
                 if deadline and time.time() > deadline:
                     break
                 try:
-                    page.goto(url, wait_until="domcontentloaded", timeout=9000)
+                    page.goto(url, wait_until="domcontentloaded", timeout=16000)
                     page.wait_for_timeout(1800)
                     text = page.content()
                 except Exception as e:
@@ -437,7 +442,9 @@ def main():
         last = st.get("ts", 0)
         # 正常 3 天冷却；连续空结果 7 天后再试；异常 1 天后再试。
         if st.get("status") == "empty":
-            cool = 7 * 86400
+            # 空结果多来自单品牌时间不足或站点临时拦截，2 天即可重试，
+            # 不再一次性冷却 7 天，否则候选轮转看起来像“永远不动”。
+            cool = 2 * 86400
         elif st.get("status") == "error":
             cool = 1 * 86400
         else:
