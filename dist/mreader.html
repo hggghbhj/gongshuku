@@ -78,7 +78,7 @@
 <div id="err"></div>
 <div id="wrap"><div id="pages"></div></div>
 <div id="tools" aria-label="阅读工具">
-  <button id="zo" title="缩小" aria-label="缩小">−</button><span id="zlabel">100%</span><button id="zi" title="放大" aria-label="放大">+</button><button id="find" title="查找文字" aria-label="查找文字">⌕</button><button id="fs" title="全屏" aria-label="全屏">⛶</button><button id="thumbs" title="页面缩略图" aria-label="页面缩略图">▦</button><button id="toc" title="目录" aria-label="目录">☰</button>
+  <button id="zo" title="缩小" aria-label="缩小">−</button><span id="zlabel">100%</span><button id="zi" title="放大" aria-label="放大">+</button><button id="find" title="查找文字" aria-label="查找文字">⌕</button><button id="fs" title="全屏" aria-label="全屏">⛶</button><button id="thumbs" title="页面缩略图" aria-label="页面缩略图">▦</button><button id="toc" title="目录" aria-label="目录">☰</button><button id="sharePage" title="分享当前页" aria-label="分享当前页">↗</button>
 </div>
 <div id="findPanel" aria-label="查找文字">
   <div id="findHead"><span>查找文字</span><button id="findClose" aria-label="关闭">×</button></div>
@@ -288,6 +288,16 @@
     setTimeout(function(){try{findInput.focus();}catch(e){}},80);
   }
   document.getElementById('find').onclick=openFind;
+  document.getElementById('sharePage').onclick=function(){
+    var u=location.href;
+    try{var x=new URL(u);x.searchParams.set('page',String(curPage||1));u=x.toString();}catch(e){}
+    if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});return;}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u);
+      else{var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
+      toastMsg('已复制当前页链接');
+    }catch(e){prompt('复制当前页链接',u);}
+  };
   document.getElementById('findClose').onclick=function(){findToken++;findPanel.classList.remove('show');};
   document.getElementById('findGo').onclick=function(){searchText();};
   document.getElementById('findNext').onclick=function(){stepFind(1);};
