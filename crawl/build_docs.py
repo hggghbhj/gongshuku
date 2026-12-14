@@ -745,19 +745,24 @@ except Exception as _e:
 # 入库时间：与上一版分片比对，新出现的 URL 标记 at（首页“最新入库”按它排序）
 try:
     import glob as _glob, datetime as _dt
-    _prev=set()
+    _prev={}
     for _fp in _glob.glob(os.path.join("..","dist","data","docs-3*.js"))+_glob.glob("docs-3*.js"):
         try:
             _t=open(_fp,encoding="utf-8").read();_i=_t.find("[");_j=_t.rfind("]")
             if _i<0: continue
             for _d in _json.loads(_t[_i:_j+1]):
-                if _d.get("pdf"): _prev.add(_d["pdf"])
+                if _d.get("pdf"): _prev[_d["pdf"]]=_d.get("at")
         except Exception: pass
     _today=_dt.datetime.now().strftime("%Y-%m-%d")
     _newcnt=0
     for _r in uniq:
-        if _r.get("pdf") and _r["pdf"] not in _prev:
+        _u=_r.get("pdf") or ""
+        if not _u: continue
+        if _u not in _prev:
             _r["at"]=_today; _newcnt+=1
+        elif not _r.get("at") and _prev.get(_u):
+            # 老文档继承上一版真实入库时间，避免每次重建把 at 丢掉
+            _r["at"]=_prev[_u]
     print("标记入库时间: %d 条为 %s" % (_newcnt,_today))
 except Exception as _e:
     print("标记入库时间失败:",_e)
