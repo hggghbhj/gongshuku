@@ -163,7 +163,7 @@
     if(meta.b)acts+='<a class="btn ghost" href="/?q='+encodeURIComponent(meta.b)+'">同品牌资料</a>';
     acts+='<a class="btn ghost" id="shareBtn" href="javascript:void(0)">分享 / 复制链接</a>';
     acts+='<a class="btn ghost" id="copyBtn" href="javascript:void(0)">复制标题/型号</a>';
-    acts+='<a class="btn ghost" id="zipBtn" href="javascript:void(0)" style="display:none">打包同型号</a>';
+    acts+='<a class="btn ghost" id="zipBtn" href="javascript:void(0)" style="display:none">打包下载</a>';
     main.innerHTML='<div class="hero"><h1>'+esc(titleLong)+'</h1><div class="tags">'+tags+'</div>'
       +(meta.sum?'<div class="sum">'+esc(meta.sum)+'</div>':'')
       +'<div class="meta">'+(ms.join('')||'<div>资料信息以厂商页面为准</div>')+'<div id="docHeat" style="display:none"></div></div>'
@@ -399,6 +399,12 @@
       if(!el)return;
       var allHref=BRAND_URL?BRAND_URL.replace('https://gongshuku.pages.dev',''):('/?q='+encodeURIComponent(meta.b));
       renderPager(all[meta.b]||[]);
+      if(!ZIP_ROWS.length){
+        var fb=[[pdf,meta.t||'说明书',meta.b||'',meta.ty||'','','',meta.d||'',meta.pages||'']];
+        rows.forEach(function(x){ if(x&&x.pdf&&x.pdf!==pdf) fb.push([x.pdf,x.t||'说明书',meta.b||'',x.ty||'','','',x.d||'',0]); });
+        ZIP_ROWS=fb.slice(0,7);
+        var zb2=document.getElementById('zipBtn');if(zb2&&ZIP_ROWS.length>1)zb2.style.display='';
+      }
       el.innerHTML='<div class="rel-h"><b>同品牌资料</b><a href="'+allHref+'">查看全部 ›</a></div><div class="rel-grid">'+rows.map(function(x){
         var q=new URLSearchParams({pdf:x.pdf,t:x.t||'说明书',b:meta.b,ty:x.ty||'',d:x.d||'',size:x.size||''});
         return '<a class="rel-card" href="doc?'+q.toString()+'"><div class="rt">'+esc(x.t||'说明书')+'</div><div class="rm">'+esc(x.ty||'说明书')+(x.d?' · '+esc(x.d):'')+'</div></a>';
