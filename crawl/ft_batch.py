@@ -126,7 +126,10 @@ def seg_cjk(s):
 
 
 def sqlq(s):
-    return "'" + str(s).replace("'", "''") + "'"
+    # 单条 INSERT 必须保持一行：正文里的换行会让 split_sql 按行切断语句，
+    # 触发 near "xxx": syntax error。搜索展示不需要保留原始换行。
+    s = str(s).replace('\x00', ' ').replace('\r', ' ').replace('\n', ' ')
+    return "'" + s.replace("'", "''") + "'"
 
 
 def work(doc):
