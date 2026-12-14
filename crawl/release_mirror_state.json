@@ -1,7 +1,7 @@
 {
   "release": "pdf-mirror",
   "threshold_mb": 45.0,
-  "updated_at": "2026-12-12T07:48:27+00:00",
+  "updated_at": "2026-12-14T08:22:41+00:00",
   "objects": {
     "http://www.szalpha.cn/uploadfiles/2020/06/20200611163920142.pdf": {
       "key": "3ecb8d5b4c6bf275c42881debfce92eeeae7b3103ca1c106db2c164ec2d3a1a9",
@@ -429,6 +429,27 @@
       "title": "828D_应用_828D简明调试手册_V5.25 SP1_2025",
       "brand": "西门子",
       "uploaded_at": "2026-12-12T07:48:27+00:00"
+    },
+    "https://www.inovance.com/filevault-ext/ProdDoc/SC/19012377-SC/A00/19012377-SC_A00 Medium-sized PLC Instructions User Guide-EN.pdf": {
+      "key": "34cb893d7597c1d3e412ac34362c92ac6455ce84006a15ab842a4b105718cb1c",
+      "bytes": 52029962,
+      "title": "中型PLC指令手册-英文",
+      "brand": "汇川技术",
+      "uploaded_at": "2026-12-14T08:22:07+00:00"
+    },
+    "https://assets.phoenixcontact.com/file/324d6744-f4f1-4742-bb78-c14e1fe400e4/media/original?52007057_EN_MSR-Anwenderhandbuch_LoRes.pdf": {
+      "key": "d4df71d93a3b5c75ff9514aec7dd248938426e6e247735be1c3751d77fa2cd77",
+      "bytes": 73395242,
+      "title": "菲尼克斯 MSR 应用手册（52007057 EN，LoRes）",
+      "brand": "菲尼克斯",
+      "uploaded_at": "2026-12-14T08:22:12+00:00"
+    },
+    "https://www.inovance.com/filevault-ext/ProdDoc/SC/19010215-SC/C06/19010215-SC_C06《IS620P系列伺服设计维护使用手册》.pdf": {
+      "key": "d71500d0362ae63fce28efe089725b10021cf5f690d4be3ae52808fd15920f43",
+      "bytes": 67233314,
+      "title": "IS620P系列伺服设计维护使用手册",
+      "brand": "汇川技术",
+      "uploaded_at": "2026-12-14T08:22:41+00:00"
     }
   },
   "failed": {
