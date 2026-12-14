@@ -121,6 +121,7 @@
     box.querySelectorAll('.del').forEach(function(b){
       b.onclick=async function(){
         var u=b.dataset.u;state.favs=state.favs.filter(function(x){return x!==u;});
+        try{localStorage.setItem('gsk_favs',JSON.stringify(state.favs));}catch(e){}
         renderFavs();$('nFav').textContent=state.favs.length;
         try{await fetch('/api/auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',favs:state.favs,history:state.history})});}catch(e){}
       };
