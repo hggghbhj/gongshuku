@@ -1614,6 +1614,16 @@ function historyPick(q){
   doSearch(el&&el.id==='qtop'?'top':'home');
 }
 function quickSearch(term){var q=document.getElementById('qhome');if(q)q.value=term;doSearch('home');}
+function logSearchTerm(q){
+  q=String(q||'').trim();
+  if(q.length<2)return;
+  try{var k='gsk_slog:'+q;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
+  try{
+    var body=JSON.stringify({q:q});
+    if(navigator.sendBeacon){navigator.sendBeacon('/api/searchlog',new Blob([body],{type:'application/json'}));return;}
+    fetch('/api/searchlog',{method:'POST',headers:{'Content-Type':'application/json'},body:body,keepalive:true}).catch(function(){});
+  }catch(e){}
+}
 function doSearch(where){
   try{
     const el=document.getElementById('q'+(where==='home'?'home':'top'));
@@ -1624,6 +1634,7 @@ function doSearch(where){
     if(swp)swp.className='sw';if(swl)swl.className='sw';if(swf)swf.className='sw';
     S.favOnly=false;
     saveHistory(S.q);
+    logSearchTerm(S.q);
     hideSug();
     // 先同步地址栏，再渲染卡片：卡片里的 ret 参数要用带 q 的地址，
     // 否则从阅读器返回时只能回到首页。

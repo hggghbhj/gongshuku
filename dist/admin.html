@@ -118,6 +118,15 @@
 
   <section class="panel">
     <div class="toolbar">
+      <h2 style="margin:0">热门搜索</h2>
+      <span class="hint" id="hotTermsMeta">只统计关键词，不记录 IP</span>
+    </div>
+    <p class="hint">用户搜了什么、搜了多少次；用来指导补资料和求书优先级。</p>
+    <div id="hotTerms" class="empty">加载中…</div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
       <h2 style="margin:0">求书工单</h2>
       <div class="filter">
         <select id="statusFilter">
@@ -385,11 +394,29 @@
       stepsEl.innerHTML='<div class="status err">无法读取采集状态，请稍后刷新或检查 /api/status。</div>';
     });
   }
+  function loadHotTerms(){
+    api('/api/searchlog?top=1&limit=30').then(function(x){
+      var box=$('hotTerms'),meta=$('hotTermsMeta');
+      if(!x.ok||!x.j||!x.j.ok){
+        var msg=x.status===401||x.status===403?'登录后可见':'读取失败';
+        box.innerHTML='<div class="empty">'+msg+'</div>';if(meta)meta.textContent=msg;return;
+      }
+      var rows=x.j.terms||[];
+      if(meta)meta.textContent='最近 '+rows.length+' 个关键词 · 只统计关键词';
+      if(!rows.length){box.innerHTML='<div class="empty">还没有搜索记录</div>';return;}
+      box.innerHTML=rows.map(function(r){
+        return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef2f7">'+
+          '<span style="flex:1;font-size:13px;color:#1f2d3d;word-break:break-all">'+esc(r.term)+'</span>'+
+          '<b style="font-family:ui-monospace,monospace;color:#0b63ce;font-size:13px">'+Number(r.hits||0)+' 次</b>'+
+          '<span style="font-size:11px;color:#8a9aa8;min-width:72px;text-align:right">'+fmt(r.last_at)+'</span></div>';
+      }).join('');
+    }).catch(function(){var b=$('hotTerms');if(b)b.innerHTML='<div class="empty">网络异常</div>';});
+  }
   $('crawlRefresh').onclick=loadCrawl;
   $('refresh').onclick=load;
   $('statusFilter').onchange=load;
   $('list').addEventListener('click',function(e){var b=e.target.closest('[data-act=save]');if(b)save(b.closest('.ticket-card'))});
-  loadCrawl();load();loadFix();loadHealth();
+  loadCrawl();load();loadFix();loadHealth();loadHotTerms();
 })();
 </script>
 </body>
