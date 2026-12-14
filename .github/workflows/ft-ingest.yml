@@ -40,7 +40,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npx -y wrangler@4.136.0 d1 execute gongshuku-requests --remote --json \
-            --command "SELECT pdf FROM ft_docs UNION SELECT pdf FROM ft_queue WHERE status IN ('no_text','too_big','not_pdf','http_404')" \
+            --command "SELECT pdf FROM ft_docs UNION SELECT pdf FROM ft_queue WHERE status IN ('no_text','too_big','not_pdf','http_404') OR ts > strftime('%s','now')-86400" \
             > /tmp/ft_existing.json
 
       - name: 抓取并生成 SQL
