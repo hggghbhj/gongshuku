@@ -238,14 +238,24 @@ jobs:
           print('data version ->',v)
           PY
 
-      - name: 同步主分支最新健康报告与后台安全文件
+      - name: 同步主分支最新前端与后台文件（避免长任务用旧页面覆盖线上）
         run: |
           git fetch origin main --depth=1 || true
+          git checkout origin/main -- dist/index.html dist/doc.html dist/mreader.html dist/admin.html dist/_headers 2>/dev/null || true
+          git checkout origin/main -- dist/lookup dist/me functions 2>/dev/null || true
           git show origin/main:dist/data/health_report.json > dist/data/health_report.json || true
-          git show origin/main:dist/_headers > dist/_headers || true
-          git show origin/main:dist/admin.html > dist/admin.html || true
-          git show origin/main:functions/_middleware.js > functions/_middleware.js || true
-          echo "已同步主分支健康报告/后台文件"
+          echo "已同步主分支前端/后台/健康报告"
+      - name: 再次刷新数据分片版本号
+        run: |
+          python - <<'PY'
+          import re,time
+          p='dist/index.html'
+          s=open(p,encoding='utf-8').read()
+          v=time.strftime('%Y%m%d-%H%M')
+          s=re.sub(r'docs-([0-9a-d]+)\.js\?v=[0-9-]+', r'docs-\1.js?v='+v, s)
+          open(p,'w',encoding='utf-8').write(s)
+          print('data version ->',v)
+          PY
 
       - name: 部署到Cloudflare Pages
         env:
