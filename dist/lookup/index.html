@@ -140,6 +140,45 @@
         +'<div class="go">打开阅读器'+(h.pg?'第 '+esc(h.pg)+' 页':'')+' →</div></a>';
     }).join('');
   }
+  var titleP=null;
+  function loadTitles(){
+    if(!titleP) titleP=fetch('/data/title-index.json',{cache:'force-cache'}).then(function(r){if(!r.ok)throw new Error('title index '+r.status);return r.json();});
+    return titleP;
+  }
+  function titleHref(r){
+    var u=new URLSearchParams({pdf:r[0],t:r[1]||'说明书',b:r[2]||'',ty:r[3]||'',pages:String(r[4]||0),d:r[5]||''});
+    return '/doc?'+u.toString();
+  }
+  function renderTitles(q,rows){
+    statusEl.innerHTML='全文索引暂未覆盖，标题库找到 <b>'+rows.length+'</b> 份相关文档';
+    cardsEl.innerHTML=rows.map(function(r){
+      return '<a class="card" href="'+esc(titleHref(r))+'">'
+        +'<div class="ct">'+esc(r[1]||'说明书')+'</div>'
+        +'<div class="meta">'+(r[2]?'<span class="tag b">'+esc(r[2])+'</span>':'')
+        +(r[3]?'<span class="tag">'+esc(r[3])+'</span>':'')
+        +(r[4]?'<span class="tag p">'+esc(r[4])+' 页</span>':'')
+        +'<span class="tag o">标题命中</span></div>'
+        +'<div class="go">查看详情与在线预览 →</div></a>';
+    }).join('');
+  }
+  async function titleFallback(q){
+    statusEl.textContent='全文索引暂未覆盖，正在查标题库…';
+    try{
+      var rows=await loadTitles();
+      var toks=q.toLowerCase().split(/\s+/).filter(Boolean);
+      var nq=q.toLowerCase().replace(/\s+/g,'');
+      var hits=rows.filter(function(r){
+        var s=(String(r[1]||'')+' '+String(r[2]||'')+' '+String(r[3]||'')).toLowerCase();
+        return toks.every(function(t){return s.indexOf(t)>=0;})||s.replace(/\s+/g,'').indexOf(nq)>=0;
+      }).slice(0,24);
+      if(!hits.length){
+        statusEl.textContent='没有找到「'+q+'」';
+        cardsEl.innerHTML='<div class="empty"><b>全文索引和标题库都没有命中「'+esc(q)+'」</b>可以回首页用品牌/型号继续搜，或登记求书。<div class="acts"><a href="/?q='+encodeURIComponent(q)+'">回首页搜索</a><a href="/">登记求书</a></div></div>';
+        return true;
+      }
+      renderTitles(q,hits); return true;
+    }catch(e){ return false; }
+  }
   var seq=0, timer=0;
   async function search(q){
     q=(q||'').trim();
@@ -150,12 +189,14 @@
       var r=await fetch('/api/ft?q='+encodeURIComponent(q)+'&limit=24',{headers:{'Accept':'application/json'}});
       var j=await r.json();
       if(my!==seq) return;
-      if(!j.ready){statusEl.textContent='全文索引正在建立，先用标题搜索。';cardsEl.innerHTML='<div class="empty"><b>全文索引尚未就绪</b><div class="acts"><a href="/?q='+encodeURIComponent(q)+'">站内标题搜索</a></div></div>';return;}
-      render(q,j.hits||[]);
+      if(!j.ready){await titleFallback(q);return;}
+      var hits=j.hits||[];
+      if(!hits.length){await titleFallback(q);return;}
+      render(q,hits);
     }catch(e){
       if(my!==seq) return;
-      statusEl.textContent='检索失败，请稍后再试。';
-      cardsEl.innerHTML='<div class="empty"><b>网络或服务暂时不可用</b><div class="acts"><a href="/?q='+encodeURIComponent(q)+'">改用站内标题搜索</a></div></div>';
+      var ok=await titleFallback(q);
+      if(!ok){statusEl.textContent='检索失败，请稍后再试。';cardsEl.innerHTML='<div class="empty"><b>网络或服务暂时不可用</b><div class="acts"><a href="/?q='+encodeURIComponent(q)+'">改用站内标题搜索</a></div></div>';}
     }finally{ if(my===seq) goEl.disabled=false; }
   }
   function setMode(m){
