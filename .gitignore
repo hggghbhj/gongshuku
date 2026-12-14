@@ -16,3 +16,8 @@ dist/pdfs/
 crawl/pdfs_large_backup/
 
 .deploy-dist/
+
+__pycache__/
+*.pyc
+crawl/ft_cache/
+crawl/ft_state.json
