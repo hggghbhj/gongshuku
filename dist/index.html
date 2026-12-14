@@ -905,7 +905,7 @@ function __expandHead(){
   window.__headCount=window.DOCS.length;
 }
 </script>
-<script defer src="data/docs-head.js?v=20261214b" onload="__expandHead()"></script>
+<script defer src="data/idx-head.js?v=20261214b" onload="__expandHead()"></script>
 <script defer>
 /* 全量索引延后到首屏渲染后再下载，避免 12MB 阻塞打开 */
 (function(){
@@ -913,7 +913,7 @@ function __expandHead(){
     if(window.__fullLoading||window.__fullLoaded)return;
     window.__fullLoading=true;
     var s=document.createElement('script');
-    s.src='data/docs-lite.js?v=20261214b';
+    s.src='data/idx-lite.js?v=20261214b';
     s.onload=function(){window.__fullReady&&window.__fullReady();};
     document.head.appendChild(s);
   }

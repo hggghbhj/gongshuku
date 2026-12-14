@@ -21,7 +21,7 @@ for f in files:
             seen.add(pdf)
         rows.append([d.get(k) for k in FIELDS])
 
-out = "dist/data/docs-lite.js"
+out = "dist/data/idx-lite.js"
 with open(out, "w", encoding="utf-8") as fh:
     fh.write("/* 工书库轻量索引（字段数组，运行时展开） */window.DOCS_FIELDS=%s;window.DOCS_RAW=%s;"
              % (json.dumps(FIELDS, ensure_ascii=False), json.dumps(rows, ensure_ascii=False, separators=(",", ":"))))

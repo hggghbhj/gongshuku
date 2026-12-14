@@ -19,7 +19,7 @@ def key(r):
 rows_sorted = sorted(rows, key=key, reverse=True)
 head = rows_sorted[:400]
 
-with open('dist/data/docs-head.js', 'w', encoding='utf-8') as fh:
+with open('dist/data/idx-head.js', 'w', encoding='utf-8') as fh:
     fh.write("window.DOCS_FIELDS=%s;window.DOCS_RAW=%s;"
              % (json.dumps(fields, ensure_ascii=False),
                 json.dumps(head, ensure_ascii=False, separators=(",", ":"))))
@@ -32,7 +32,7 @@ brands = len({r[1] for r in rows if r[1]})
 json.dump({"total": total, "pdf": pdfn, "brands": brands},
           open('dist/data/quick-stats.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
-print("head", len(head), os.path.getsize('dist/data/docs-head.js'),
+print("head", len(head), os.path.getsize('dist/data/idx-head.js'),
       "| total", total, "pdf", pdfn, "brands", brands)
 
 # 版本号由部署流程统一注入（refresh_data_version），此处不再改写，避免误伤 HTML
