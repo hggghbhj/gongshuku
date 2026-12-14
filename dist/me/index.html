@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f33">
+<title>我的工书库 · 收藏与搜索历史</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{--bg:#f3f6f9;--card:#fff;--ink:#16222e;--sub:#647484;--line:#dde5ec;--brand:#0b63ce;--dark:#0b1f33}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--brand);text-decoration:none}
+  header{background:linear-gradient(135deg,#0b1f33,#123b5c 55%,#0e4f6e);color:#fff;padding:14px 18px}
+  .bar{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .logo{font-weight:800;font-size:20px}.logo small{font-size:10px;opacity:.55;letter-spacing:1.5px;margin-left:6px}
+  .bar .sp{flex:1}.bar a.nav{color:#d7e7f6;font-size:12.5px;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 10px}
+  main{max-width:1000px;margin:0 auto;padding:20px 16px 50px}
+  .hero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 26px rgba(15,40,70,.06);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#0ea5c6,#0b5fa5);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+  .who b{font-size:18px}.who span{display:block;color:var(--sub);font-size:12px}
+  .hero .sp{flex:1}
+  .hero button{border:1px solid var(--line);background:#f7fbff;color:#0b5fa5;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+  .stats{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
+  .stat{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{font-size:22px;display:block}.stat span{font-size:11.5px;color:var(--sub)}
+  h2{font-size:15px;margin:20px 2px 8px;display:flex;align-items:center;gap:8px}
+  h2 small{font-weight:400;color:var(--sub);font-size:11.5px}
+  .list{display:grid;gap:8px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+  .item .main{flex:1;min-width:0}
+  .item .tt{font-weight:700;font-size:14px;line-height:1.45;word-break:break-word}
+  .item .mt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .tag{font-size:10.5px;background:#eef3f8;color:#536779;border-radius:5px;padding:1px 7px}
+  .tag.b{background:#e6f3ff;color:#0b5fa5;font-weight:700}
+  .item .acts{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .item .acts a{font-size:12px;font-weight:700;white-space:nowrap}
+  .item .del{border:0;background:transparent;color:#9aa9b7;font-size:11px;cursor:pointer}
+  .item .del:hover{color:#d14343}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:#0b5fa5}
+  .empty{background:#fff;border:1px dashed #c9d8e6;border-radius:13px;padding:26px 18px;text-align:center;color:var(--sub);font-size:13px}
+  .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+  .empty a{display:inline-block;margin-top:12px;background:#eef8ff;padding:8px 14px;border-radius:9px;font-weight:700;font-size:12.5px}
+  .note{color:var(--sub);font-size:11.5px;margin-top:18px;line-height:1.7}
+  footer{text-align:center;color:#7b8b9b;font-size:11.5px;padding:0 16px 36px}
+  @media(max-width:560px){main{padding:12px 10px 40px}.hero{padding:14px}.hero .sp{display:none}.stat{min-width:0}.item{padding:11px}.item .acts a{font-size:11.5px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="logo">工书库<small>GONGSHUKU</small></div><span class="sp"></span><a class="nav" href="/">首页</a><a class="nav" href="/lookup/">速查</a></div></header>
+<main>
+  <div id="loading" class="hero"><div class="avatar">…</div><div class="who"><b>正在读取账号…</b><span>请稍候</span></div></div>
+
+  <div id="guest" class="empty" style="display:none">
+    <b>登录后查看收藏和搜索历史</b>收藏、搜索词会跟随账号跨设备同步，不需要邮箱或手机号。
+    <a href="/?acct=1">登录 / 注册</a>
+  </div>
+
+  <div id="view" style="display:none">
+    <div class="hero">
+      <div class="avatar" id="avatar">工</div>
+      <div class="who"><b id="uname">—</b><span id="since">已登录</span></div>
+      <span class="sp"></span>
+      <button id="logout">退出登录</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="nFav">0</b><span>收藏的说明书</span></div>
+      <div class="stat"><b id="nHis">0</b><span>搜索历史</span></div>
+      <div class="stat"><b>跨设备</b><span>登录后自动同步</span></div>
+    </div>
+
+    <h2>我的收藏 <small id="favTip"></small></h2>
+    <div id="favs" class="list"></div>
+
+    <h2>最近搜索 <small>点一下重新搜索</small></h2>
+    <div id="history" class="chips"></div>
+
+    <div class="note">收藏和搜索历史保存在账号里；未登录时的本地收藏，登录后会自动合并。删除收藏会同步到其他设备。</div>
+  </div>
+  <footer>工书库 · 工业说明书索引 · <a href="/">首页</a> · <a href="/copyright">版权/下架</a></footer>
+</main>
+<script>
+(function(){
+  var state={user:null,favs:[],history:[],rows:null};
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function docHref(r){
+    var u=new URLSearchParams({pdf:r[0],t:r[1]||'说明书',b:r[2]||'',ty:r[3]||'',pages:String(r[4]||0),d:r[5]||''});
+    return '/doc?'+u.toString();
+  }
+  async function loadTitles(){
+    if(!state.rows){
+      var r=await fetch('/data/title-index.json',{cache:'force-cache'});
+      if(!r.ok)throw new Error('title index');
+      state.rows=await r.json();
+    }
+    return state.rows;
+  }
+  function findRow(url,rows){
+    for(var i=0;i<rows.length;i++){if(rows[i][0]===url)return rows[i];}
+    return null;
+  }
+  function renderFavs(){
+    var box=$('favs');
+    if(!state.favs.length){box.innerHTML='<div class="empty"><b>还没有收藏</b>在首页或阅读器点 ☆，收藏会出现在这里。<a href="/">去找说明书</a></div>';$('favTip').textContent='';return;}
+    $('favTip').textContent='共 '+state.favs.length+' 个';
+    var rows=state.rows||[];
+    box.innerHTML=state.favs.map(function(u){
+      var r=rows.length?findRow(u,rows):null;
+      var title=r?r[1]:(u.split('/').pop()||u).slice(0,80);
+      var brand=r?r[2]:'';var ty=r?r[3]:'';var pages=r?r[4]:0;
+      return '<div class="item"><div class="main"><div class="tt">'+esc(title)+'</div><div class="mt">'
+        +(brand?'<span class="tag b">'+esc(brand)+'</span>':'')
+        +(ty?'<span class="tag">'+esc(ty)+'</span>':'')
+        +(pages?'<span class="tag">'+esc(pages)+' 页</span>':'')
+        +'</div></div><div class="acts">'
+        +'<a href="'+esc(r?docHref(r):('/mreader?pdf='+encodeURIComponent(u)))+'">打开</a>'
+        +'<button class="del" data-u="'+esc(u)+'">移除</button></div></div>';
+    }).join('');
+    box.querySelectorAll('.del').forEach(function(b){
+      b.onclick=async function(){
+        var u=b.dataset.u;state.favs=state.favs.filter(function(x){return x!==u;});
+        renderFavs();$('nFav').textContent=state.favs.length;
+        try{await fetch('/api/auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',favs:state.favs,history:state.history})});}catch(e){}
+      };
+    });
+  }
+  function renderHistory(){
+    var h=state.history||[];
+    $('nHis').textContent=h.length;
+    $('history').innerHTML=h.length?h.map(function(q){return '<a class="chip" href="/?q='+encodeURIComponent(q)+'">'+esc(q)+'</a>';}).join(''):'<span style="color:#7b8b9b;font-size:12px">还没有搜索记录</span>';
+  }
+  async function init(){
+    try{
+      var j=await fetch('/api/auth',{credentials:'same-origin'}).then(function(r){return r.json();});
+      if(!j||!j.ok||!j.user){$('loading').style.display='none';$('guest').style.display='block';return;}
+      state.user=j.user;state.favs=(j.data&&j.data.favs)||[];state.history=(j.data&&j.data.history)||[];
+      $('loading').style.display='none';$('view').style.display='block';
+      $('uname').textContent=j.user.name;
+      $('avatar').textContent=String(j.user.name||'工').slice(0,1);
+      $('since').textContent=j.user.created_at?('注册于 '+String(j.user.created_at).slice(0,10)):'已登录';
+      $('nFav').textContent=state.favs.length;renderHistory();
+      if(state.favs.length){
+        $('favs').innerHTML='<div class="empty">正在加载收藏标题…</div>';
+        try{await loadTitles();}catch(e){}
+      }
+      renderFavs();
+      $('logout').onclick=async function(){
+        if(!confirm('确定退出登录？本地已保存的收藏不会被删除。'))return;
+        try{await fetch('/api/auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});}catch(e){}
+        location.href='/';
+      };
+    }catch(e){
+      $('loading').style.display='none';$('guest').style.display='block';
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>

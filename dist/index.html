@@ -652,7 +652,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       <div class="suggest" id="sug-top"></div>
     </div>
     <div class="top-stats"><b id="statDocs">—</b><span>收录说明书 / 文档</span></div>
-    <button class="top-acct" id="acctTop" type="button" onclick="openAcct()" title="登录后收藏与搜索历史自动同步">
+    <button class="top-acct" id="acctTop" type="button" onclick="acctEntry()" title="登录后收藏与搜索历史自动同步">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex:none"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-4 3.4-6 7.5-6s6.9 2 7.5 6"/></svg>
       <span id="acctTopTxt">登录</span>
     </button>
@@ -875,7 +875,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/lookup/" style="font-size:11px;opacity:.6">故障/参数速查</a> · <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/hot/" style="font-size:11px;opacity:.6">品类专题</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="javascript:void(0)" id="acctLink" class="acct-foot" onclick="openAcct()">账号登录</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
+  <a href="/lookup/" style="font-size:11px;opacity:.6">故障/参数速查</a> · <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/hot/" style="font-size:11px;opacity:.6">品类专题</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="javascript:void(0)" id="acctLink" class="acct-foot" onclick="acctEntry()">账号登录</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
 </footer>
 
 <script>
@@ -3106,6 +3106,7 @@ function acctTab(t){
   if($('acctPass'))$('acctPass').autocomplete=ACCT.tab==='login'?'current-password':'new-password';
   acctNote('acctMsg','');
 }
+function acctEntry(){ if(ACCT.user){location.href='/me/';return;} openAcct(); }
 function openAcct(){
   var m=$('acctModal');if(!m)return;
   acctNote('acctMsg','');acctNote('acctMeMsg','');
@@ -3224,6 +3225,10 @@ window.openMyReqs=function(){if(!READY)return;openReq();setTimeout(function(){va
     }, 4000);
   }catch(e){}
 })();
+</script>
+<script>
+// 从「我的收藏」等页面带 ?acct=1 回来时自动打开账号面板
+try{if(new URLSearchParams(location.search).get('acct')==='1'&&typeof acctEntry==='function')setTimeout(acctEntry,200);}catch(e){}
 </script>
 </body>
 </html>
