@@ -30,7 +30,38 @@ async function ensureSchema(db) {
   for (const sql of SCHEMA_STATEMENTS) {
     await db.prepare(sql).run();
   }
+  // 老库补 user_id：登录用户提交的工单可回到个人中心查看回复
+  try { await db.prepare('ALTER TABLE requests ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0').run(); } catch (e) {}
+  try { await db.prepare('CREATE INDEX IF NOT EXISTS idx_requests_user ON requests(user_id, created_at DESC)').run(); } catch (e) {}
   schemaReady = true;
+}
+function parseCookie(request, name) {
+  const raw = request.headers.get('Cookie') || '';
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    if (part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return '';
+}
+async function tokenHash(token) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  const b = new Uint8Array(d);
+  let s = '';
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s);
+}
+// 轻量账号：只认 gsk_s 会话 Cookie，未登录返回 0
+async function currentUserId(db, request) {
+  try {
+    const token = parseCookie(request, 'gsk_s');
+    if (!token || token.length < 20) return 0;
+    const th = await tokenHash(token);
+    const row = await db.prepare(
+      'SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?'
+    ).bind(th, new Date().toISOString()).first();
+    return row ? Number(row.user_id) || 0 : 0;
+  } catch (e) { return 0; }
 }
 async function hashIp(ip) {
   const data = new TextEncoder().encode('gsk-request:' + ip);
@@ -97,6 +128,19 @@ export async function onRequestGet({ request, env }) {
       const row = await env.DB.prepare('SELECT * FROM requests WHERE id = ?').bind(ticket).first();
       if (!row) return out({ ok: false, error: 'not_found' }, 404);
       return out({ ok: true, request: publicRow(row) });
+    }
+    if (url.searchParams.get('mine') === '1') {
+      const uid = await currentUserId(env.DB, request);
+      if (!uid) return out({ ok: true, login: false, requests: [] });
+      const rows = await env.DB.prepare(
+        'SELECT * FROM requests WHERE user_id = ? ORDER BY created_at DESC LIMIT 50'
+      ).bind(uid).all();
+      return out({ ok: true, login: true, requests: (rows.results || []).map(r => ({
+        ticket: r.id, status: r.status, brand: r.brand, model: r.model, title: r.title,
+        created_at: r.created_at, updated_at: r.updated_at,
+        reply: r.admin_note || '',
+        source_url: r.status === 'online' ? (r.source_url || '') : ''
+      })) });
     }
     if (url.searchParams.get('admin') === '1') {
       if (!isAdmin(request, env)) return out({ ok: false, error: 'forbidden' }, 403);
@@ -187,10 +231,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!ticket) return out({ ok: false, error: 'try_again' }, 503);
 
     const finalTitle = title || [brand, model].filter(Boolean).join(' ');
+    const uid = await currentUserId(env.DB, request);
     await env.DB.prepare(
-      'INSERT INTO requests (id, created_at, updated_at, brand, model, title, note, contact, status, ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)'
-    ).bind(ticket, now.toISOString(), now.toISOString(), brand, model, finalTitle, note, contact, 'pending', ipHash).run();
-    await notifyRequest(env, { ticket, brand, model, title: finalTitle, note, at: now.toISOString() }, waitUntil);
+      'INSERT INTO requests (id, created_at, updated_at, brand, model, title, note, contact, status, ip_hash, user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+    ).bind(ticket, now.toISOString(), now.toISOString(), brand, model, finalTitle, note, contact, 'pending', ipHash, uid).run();
+    // 用户约定：通知只回到个人中心，不再依赖飞书 Webhook；无账号工单只存 D1 供后台处理
+    if (uid && env.REQ_WEBHOOK) {
+      await notifyRequest(env, { ticket, brand, model, title: finalTitle, note, at: now.toISOString() }, waitUntil);
+    }
     return out({ ok: true, ticket, status: 'pending' });
   } catch (e) {
     return out({ ok: false, error: 'db_error' }, 503);

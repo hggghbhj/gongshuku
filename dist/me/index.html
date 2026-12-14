@@ -43,6 +43,13 @@
   .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
   .empty a{display:inline-block;margin-top:12px;background:#eef8ff;padding:8px 14px;border-radius:9px;font-weight:700;font-size:12.5px}
   .note{color:var(--sub);font-size:11.5px;margin-top:18px;line-height:1.7}
+  .st{font-size:10.5px;border-radius:999px;padding:2px 8px;font-weight:700}
+  .st.pending{background:#fff4e5;color:#b45309}
+  .st.searching{background:#e8f1ff;color:#1d4ed8}
+  .st.online{background:#e7f8ef;color:#047857}
+  .st.not_found{background:#f1f3f5;color:#6b7280}
+  .reply{margin-top:7px;background:#f7fbff;border-left:3px solid #9dc3ef;border-radius:6px;padding:7px 10px;font-size:12.5px;color:#274b6d;line-height:1.6;word-break:break-word}
+  .reply b{color:#0b5fa5}
   footer{text-align:center;color:#7b8b9b;font-size:11.5px;padding:0 16px 36px}
   @media(max-width:560px){main{padding:12px 10px 40px}.hero{padding:14px}.hero .sp{display:none}.stat{min-width:0}.item{padding:11px}.item .acts a{font-size:11.5px}}
 </style>
@@ -59,6 +66,9 @@
 
   <h2 style="display:flex">最近下载 <small>只保存在本机，不上传</small></h2>
   <div id="dls" class="list"></div>
+
+  <h2 style="display:flex">我的求书 <small>处理结果和回复会出现在这里</small></h2>
+  <div id="myreqs" class="list"><div class="empty">加载中…</div></div>
 
   <div id="view" style="display:none">
     <div class="hero">
@@ -143,6 +153,30 @@
         +'</div></div><div class="acts"><a href="/doc?'+q.toString()+'">打开</a></div></div>';
     }).join('');
   }
+  var STLABEL={pending:'待处理',searching:'查找中',online:'已上线',not_found:'暂未找到'};
+  function renderMyReqs(){
+    var box=$('myreqs');if(!box)return;
+    fetch('/api/request?mine=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      if(!j||!j.ok){box.innerHTML='<div class="empty">读取失败，请稍后刷新</div>';return;}
+      if(!j.login){box.innerHTML='<div class="empty"><b>登录后提交的求书会显示在这里</b>未登录提交的工单，请用提交后拿到的工单号在首页“我的求书”查询。<a href="/?acct=1">登录 / 注册</a></div>';return;}
+      var rows=j.requests||[];
+      if(!rows.length){box.innerHTML='<div class="empty"><b>还没有求书记录</b>没搜到的说明书可以在首页点“求书登记”，处理结果会回到这里。<a href="/">去找说明书</a></div>';return;}
+      box.innerHTML=rows.map(function(r){
+        var st=STLABEL[r.status]||r.status;
+        return '<div class="item"><div class="main"><div class="tt">'+esc(r.title||[r.brand,r.model].filter(Boolean).join(' ')||'求书')+'</div>'
+          +'<div class="mt"><span class="st '+esc(r.status)+'">'+esc(st)+'</span>'
+          +(r.brand?'<span class="tag b">'+esc(r.brand)+'</span>':'')
+          +(r.model?'<span class="tag">'+esc(r.model)+'</span>':'')
+          +'<span class="tag">'+esc(String(r.ticket))+'</span>'
+          +'<span class="tag">'+esc(String(r.created_at||'').slice(0,10))+'</span></div>'
+          +(r.reply?'<div class="reply"><b>回复：</b>'+esc(r.reply)+'</div>':'')
+          +'</div><div class="acts">'
+          +(r.status==='online'&&r.source_url?'<a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">查看资料</a>':'')
+          +'<a href="/?q='+encodeURIComponent(r.model||r.brand||r.title||'')+'">搜索</a>'
+          +'</div></div>';
+      }).join('');
+    }).catch(function(){box.innerHTML='<div class="empty">网络异常，请稍后刷新</div>';});
+  }
   function renderHistory(){
     var h=state.history||[];
     $('nHis').textContent=h.length;
@@ -152,7 +186,7 @@
     renderDownloads();
     try{
       var j=await fetch('/api/auth',{credentials:'same-origin'}).then(function(r){return r.json();});
-      if(!j||!j.ok||!j.user){$('loading').style.display='none';$('guest').style.display='block';return;}
+      if(!j||!j.ok||!j.user){$('loading').style.display='none';$('guest').style.display='block';renderMyReqs();return;}
       state.user=j.user;state.favs=(j.data&&j.data.favs)||[];state.history=(j.data&&j.data.history)||[];
       $('loading').style.display='none';$('view').style.display='block';
       $('uname').textContent=j.user.name;
@@ -164,6 +198,7 @@
         try{await loadTitles();}catch(e){}
       }
       renderFavs();
+      renderMyReqs();
       $('logout').onclick=async function(){
         if(!confirm('确定退出登录？本地已保存的收藏不会被删除。'))return;
         try{await fetch('/api/auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});}catch(e){}

@@ -786,7 +786,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   <div class="req-card" role="dialog" aria-modal="true" aria-labelledby="reqTitle">
     <button class="req-close" onclick="closeReq()" aria-label="关闭">×</button>
     <h3 id="reqTitle">登记求书</h3>
-    <p class="req-sub">本地资料库没有收录时，把品牌和型号留在这里。上线后会按工单号更新状态。</p>
+    <p class="req-sub">本地资料库没有收录时，把品牌和型号留在这里。登录后提交，处理结果和回复会显示在个人中心；未登录凭工单号查询。</p>
     <form id="reqForm" onsubmit="submitReq(event)">
       <label class="req-field"><span>品牌</span><input name="brand" maxlength="80" placeholder="如：ABB / 西门子 / 丹佛斯"></label>
       <label class="req-field"><span>型号或关键词</span><input name="model" maxlength="120" placeholder="如：ACS510-01-09A4-4"></label>
@@ -2974,7 +2974,7 @@ window.addEventListener('load',function(){
         if(x.ok && x.j && x.j.ok){
           var s=$('reqSuccess');
           s.style.display='block';
-          s.innerHTML='<b>已登记，工单号</b><div class="req-ticket"><code></code><button type="button">复制</button></div><div style="font-size:12.5px;color:var(--ink2)">资料找到后会更新为“已上线”，可凭工单号查询。</div>';
+          s.innerHTML='<b>已登记，工单号</b><div class="req-ticket"><code></code><button type="button">复制</button></div><div style="font-size:12.5px;color:var(--ink2)">资料找到后会更新为“已上线”。登录状态下，处理结果和回复会直接显示在个人中心；没登录可凭工单号查询。</div>';
           s.querySelector('code').textContent=x.j.ticket;
           s.querySelector('button').onclick=function(){try{navigator.clipboard.writeText(x.j.ticket);}catch(e){}};
           var ti=$('reqTrackInput'); if(ti) ti.value=x.j.ticket;
