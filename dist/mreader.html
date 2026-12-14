@@ -15,6 +15,8 @@
   #pginfo{flex:none;font-size:12px;color:var(--sub);cursor:pointer;padding:4px 2px}
   #wrap{padding:52px 0 76px;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #pages{width:100%;max-width:920px;margin:0 auto;padding:10px 8px}
+  #pages.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  #pages.two .sheet{width:100%;margin:0}
   .sheet{position:relative;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(15,40,70,.12);margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:240px;scroll-margin-top:56px}
   .sheet.hit{outline:3px solid #f59e0b;outline-offset:2px;box-shadow:0 0 0 5px rgba(245,158,11,.16)}
   .sheet canvas{display:block;width:100%;height:auto}
@@ -83,6 +85,7 @@
   <a href="javascript:void(0)" id="back" aria-label="返回">‹</a>
   <div id="ttl">说明书</div>
   <span id="pginfo"></span>
+  <button id="twoBtn" title="双页模式" aria-label="双页模式">⧉</button>
   <button id="noteBtn" title="本页笔记" aria-label="本页笔记">✎</button>
   <a id="dl" href="#" aria-label="下载">⬇</a>
 </div>
@@ -413,6 +416,17 @@
 
   var loading=document.getElementById('loading'), loadmsg=document.getElementById('loadmsg');
   var pagesEl=document.getElementById('pages'), errEl=document.getElementById('err');
+  var two=false;try{two=localStorage.getItem('gsk_two')==='1';}catch(e){two=false;}
+  function paintTwo(){pagesEl.classList.toggle('two',two);var b=document.getElementById('twoBtn');if(b)b.title=two?'双页模式（已开启）':'双页模式';}
+  paintTwo();
+  document.getElementById('twoBtn').onclick=function(){
+    two=!two;try{localStorage.setItem('gsk_two',two?'1':'0');}catch(e){}
+    paintTwo();
+    Object.keys(rendered).forEach(function(k){clearSheet(parseInt(k,10));});
+    queue=[];
+    if(curPage&&sheets[curPage-1])schedule(curPage);
+    toastMsg(two?'已开启双页模式':'已关闭双页模式');
+  };
   var pdfDoc=null, sheets=[], rendered={}, active=0, queue=[], total=0, curPage=1;
 
   function fail(msg){
@@ -458,7 +472,7 @@
     sheets=[]; pagesEl.innerHTML='';
     for(var i=1;i<=total;i++){
       var s=document.createElement('div'); s.className='sheet'; s.dataset.n=i;
-      s.style.minHeight=Math.round((pagesEl.clientWidth-16)*1.35)+'px';
+      s.style.minHeight=Math.round(((pagesEl.clientWidth/(two?2:1))-12)*1.35)+'px';
       s.innerHTML='<div class="ph"><span class="spin"></span><span>第 '+i+' 页</span></div>';
       pagesEl.appendChild(s); sheets.push(s);
     }
@@ -480,7 +494,8 @@
     var s=sheets[i-1]; if(!s) return Promise.resolve();
     return pdfDoc.getPage(i).then(function(pg){
       var base=pg.getViewport({scale:1});
-      var cssW=Math.min(pagesEl.clientWidth-16,900);
+      var baseW=Math.max(120,(s.clientWidth||pagesEl.clientWidth)-(two?4:16));
+      var cssW=Math.min(baseW,900);
       var dpr=total>40?1:Math.min(window.devicePixelRatio||1,2);
       var side=rot%180!==0;
       var cw=side?Math.max(100,cssW*(base.width/base.height)):cssW;
