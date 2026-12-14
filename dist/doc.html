@@ -163,7 +163,7 @@
     if(meta.b)acts+='<a class="btn ghost" href="/?q='+encodeURIComponent(meta.b)+'">同品牌资料</a>';
     acts+='<a class="btn ghost" id="shareBtn" href="javascript:void(0)">分享 / 复制链接</a>';
     acts+='<a class="btn ghost" id="copyBtn" href="javascript:void(0)">复制标题/型号</a>';
-    acts+='<a class="btn ghost" id="zipBtn" href="javascript:void(0)" style="display:none">打包下载</a>';
+    acts+='<a class="btn ghost" id="zipBtn" href="javascript:void(0)" style="display:none">打包资料包</a>';
     main.innerHTML='<div class="hero"><h1>'+esc(titleLong)+'</h1><div class="tags">'+tags+'</div>'
       +(meta.sum?'<div class="sum">'+esc(meta.sum)+'</div>':'')
       +'<div class="meta">'+(ms.join('')||'<div>资料信息以厂商页面为准</div>')+'<div id="docHeat" style="display:none"></div></div>'
@@ -300,39 +300,43 @@
   async function doZip(btn){
     try{ await loadZip(); }catch(e){ toastZip('打包组件加载失败，请检查网络后重试'); return; }
     if(!window.JSZip){toastZip('打包组件未加载，请刷新页面重试');return;}
-    var list=(ZIP_ROWS||[]).slice(0,6);
-    if(list.length<2){toastZip('可打包的资料不足 2 份');return;}
+    var list=(ZIP_ROWS||[]).slice(0,20);
+    if(!list.length){toastZip('暂无可打包的资料');return;}
     btn.disabled=true;btn.style.opacity=.6;
-    var total=0,packed=0,skipped=0,LIMIT=20*1024*1024,DEADLINE=Date.now()+45000;
     try{
-      var zip=new JSZip();
+      var zip=new JSZip(),packed=0,linked=0;
+      toastZip('正在整理清单…',true);
       for(var k=0;k<list.length;k++){
-        if(Date.now()>DEADLINE){skipped+=list.length-k;break;}
-        var row=list[k];
-        toastZip('正在打包 '+(k+1)+'/'+list.length+'：'+(row[1]||'说明书').slice(0,20),true);
-        var src=row[0];
-        if(!/^https?:\/\//i.test(src)&&!/^\/pdfs\//.test(src)){skipped++;continue;}
-        var url=/^https?:/i.test(src)?('/api/proxy/pdf?url='+encodeURIComponent(src)):src;
-        var ctrl=new AbortController();
-        var tk=setTimeout(function(){ctrl.abort();},12000);
-        try{
-          var resp=await fetch(url,{cache:'force-cache',signal:ctrl.signal});
-          clearTimeout(tk);
-          if(!resp.ok){skipped++;continue;}
-          var buf=await resp.arrayBuffer();
-          if(buf.byteLength>10*1024*1024||total+buf.byteLength>LIMIT){skipped++;continue;}
-          total+=buf.byteLength;packed++;
-          zip.file(safeName(row[1]||('资料'+(k+1)))+'.pdf',buf);
-        }catch(e){clearTimeout(tk);skipped++;continue;}
+        var row=list[k],src=row[0]||'';
+        if(/^\/pdfs\//.test(src)){
+          try{
+            var resp=await fetch(src,{cache:'force-cache'});
+            if(resp.ok){
+              var buf=await resp.arrayBuffer();
+              if(buf.byteLength<=15*1024*1024){zip.file(safeName(row[1]||('资料'+(k+1)))+'.pdf',buf);packed++;continue;}
+            }
+          }catch(e){}
+        }
+        linked++;
       }
-      if(!packed){toastZip('这些资料在厂商官网，源站暂时拉不动，建议逐份点“下载 PDF”');return;}
-      var blob=await zip.generateAsync({type:'blob',compression:'STORE'});
-      var a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);
-      a.download=safeName((meta.b?meta.b+'-':'')+(meta.t||'资料')).slice(0,50)+'-打包.zip';
-      document.body.appendChild(a);a.click();a.remove();
-      setTimeout(function(){URL.revokeObjectURL(a.href);},15000);
-      toastZip('打包完成：'+packed+' 份'+(skipped?'，'+skipped+' 份源站较慢未包含':''));
+      var rowsHtml=list.map(function(r,i){
+        var u=/^https?:/i.test(r[0])?r[0]:(location.origin+r[0]);
+        return '<tr><td>'+(i+1)+'</td><td>'+esc(r[1]||'')+'</td><td>'+esc(r[2]||'')+'</td><td>'+esc(r[3]||'')+'</td><td>'+esc(r[6]||'')+'</td><td><a href="'+u+'" target="_blank">打开</a></td></tr>';
+      }).join('');
+      var html='<!doctype html><meta charset="utf-8"><title>'+esc(meta.t||'资料清单')+'</title>'
+        +'<style>body{font:14px/1.7 -apple-system,"Microsoft YaHei",sans-serif;padding:24px;color:#1f2328}h1{font-size:18px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid #e3e5e8;padding:8px 10px;text-align:left;font-size:13px}th{background:#f6f7f9}a{color:#0b63c5}p.note{color:#6a737d;font-size:12px}</style>'
+        +'<h1>'+esc(meta.b||'')+' · '+esc(meta.t||'资料清单')+'</h1>'
+        +'<p class="note">由 工书库 生成 · '+new Date().toLocaleString('zh-CN')+' · 共 '+list.length+' 份，其中 '+packed+' 份 PDF 已随包附带，'+linked+' 份为厂商官网链接（点“打开”在线查看）。</p>'
+        +'<table><thead><tr><th>#</th><th>标题</th><th>品牌</th><th>类型</th><th>日期</th><th>链接</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+        +'<p class="note">来源：工书库 gongshuku.pages.dev · 资料版权归原厂所有，仅供学习参考。</p>';
+      zip.file('资料清单.html',html);
+      var blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+      var a2=document.createElement('a');
+      a2.href=URL.createObjectURL(blob);
+      a2.download=safeName((meta.b?meta.b+'-':'')+(meta.t||'资料')).slice(0,50)+'-资料包.zip';
+      document.body.appendChild(a2);a2.click();a2.remove();
+      setTimeout(function(){try{URL.revokeObjectURL(a2.href);}catch(e){}},15000);
+      toastZip('已打包：'+packed+' 份 PDF + 清单（'+linked+' 份为官网链接）');
     }catch(e){
       toastZip('打包失败：'+(e&&e.message?e.message:'网络异常'));
     }finally{
