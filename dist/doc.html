@@ -50,6 +50,12 @@
   .err{margin:40px auto;max-width:600px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;text-align:center}
   .err .big{font-size:17px;font-weight:700;margin-bottom:8px}
   .err p{color:var(--sub);font-size:13px}
+  .pager{display:flex;gap:10px;margin:14px 0 4px}
+  .pager a{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;text-decoration:none;color:var(--ink);display:block}
+  .pager a:hover{border-color:#9dc3ef;background:#f8fbff}
+  .pager .k{font-size:11px;color:var(--mut);display:block;margin-bottom:3px}
+  .pager .v{font-size:13px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .pager a.dis{opacity:.45;pointer-events:none}
   .foot{margin-top:28px;color:var(--mut);font-size:11.5px;line-height:1.7;text-align:center}
   .fix{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px;font-size:12px;color:var(--sub)}
   .fix summary{cursor:pointer;color:var(--brand);font-size:12px;outline:none}
@@ -98,6 +104,7 @@
 <div class="wrap">
   <div class="crumb" id="crumb"><a href="/">首页</a> / <span id="cb">说明书</span></div>
   <div id="main"><div class="card">正在读取说明书信息…</div></div>
+  <div id="pager" class="pager" style="display:none"></div>
   <div id="rel" class="rel" style="display:none"></div>
   <div id="model" class="rel" style="display:none"></div>
   <div class="foot">资料均来自厂商官网或公开渠道，版权归原厂商所有；如链接失效或内容有误，可在本页下方报错纠错。<br><a href="/brands/">全部品牌聚合页</a> · <a href="/copyright">版权/下架申请</a></div>
@@ -156,6 +163,7 @@
     if(meta.b)acts+='<a class="btn ghost" href="/?q='+encodeURIComponent(meta.b)+'">同品牌资料</a>';
     acts+='<a class="btn ghost" id="shareBtn" href="javascript:void(0)">分享 / 复制链接</a>';
     acts+='<a class="btn ghost" id="copyBtn" href="javascript:void(0)">复制标题/型号</a>';
+    acts+='<a class="btn ghost" id="zipBtn" href="javascript:void(0)" style="display:none">打包同型号</a>';
     main.innerHTML='<div class="hero"><h1>'+esc(titleLong)+'</h1><div class="tags">'+tags+'</div>'
       +(meta.sum?'<div class="sum">'+esc(meta.sum)+'</div>':'')
       +'<div class="meta">'+(ms.join('')||'<div>资料信息以厂商页面为准</div>')+'<div id="docHeat" style="display:none"></div></div>'
@@ -173,6 +181,7 @@
     bindFix();
     bindShare();
     bindCopy();
+    bindZip();
     initHeat();
   }
   var TAG_MAP_CACHE=null,TAG_REQ=false;
@@ -220,7 +229,7 @@
       if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');trackDoc('view');didView=true;}
     }catch(e){}
     var dls=document.querySelectorAll('#main [data-dl]');
-    for(var i=0;i<dls.length;i++)dls[i].addEventListener('click',function(){trackDoc('download');rememberDownload();});
+    for(var i=0;i<dls.length;i++)dls[i].addEventListener('click',function(){trackDoc('download');rememberDownload();watchDownload(this.getAttribute('href')||'');});
     function paint(){
       fetch('/api/docstats?pdf='+encodeURIComponent(pdf),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
         var d=j&&j.doc;if(!d)return;
@@ -233,6 +242,23 @@
       }).catch(function(){});
     }
     paint();if(didView)setTimeout(paint,900);
+  }
+  function watchDownload(href){
+    var tip=document.getElementById('dlTip');
+    if(!tip){
+      tip=document.createElement('div');tip.id='dlTip';
+      tip.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;max-width:520px;margin:0 auto;background:#0b1f33;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;z-index:120;box-shadow:0 8px 26px rgba(0,0,0,.28);display:none';
+      document.body.appendChild(tip);
+    }
+    tip.innerHTML='正在打开下载…如果 8 秒内没有开始，可能是源站失效。';
+    tip.style.display='block';
+    clearTimeout(tip._t);
+    tip._t=setTimeout(function(){
+      tip.innerHTML='下载还没开始？<br><a href="'+esc(href)+'" target="_blank" rel="noopener" style="color:#67e8f9;font-weight:700">重试下载</a> · <a href="javascript:void(0)" id="dlAlt" style="color:#67e8f9;font-weight:700">看同型号其他版本</a> · <a href="javascript:void(0)" id="dlClose" style="color:#9fb3c6">关闭</a>';
+      tip.style.display='block';
+      var alt=document.getElementById('dlAlt');if(alt)alt.onclick=function(){tip.style.display='none';var m=document.getElementById('model');if(m){m.scrollIntoView({behavior:'smooth',block:'start'});}};
+      var cl=document.getElementById('dlClose');if(cl)cl.onclick=function(){tip.style.display='none';};
+    },8000);
   }
   function rememberDownload(){
     try{
@@ -247,6 +273,65 @@
     var tip=document.getElementById('copyTip');
     if(!tip){tip=document.createElement('div');tip.id='copyTip';tip.style.cssText='position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#0b1f33;color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;z-index:99;opacity:0;transition:.2s;pointer-events:none';document.body.appendChild(tip);}
     tip.textContent=msg;tip.style.opacity='1';clearTimeout(tip._t);tip._t=setTimeout(function(){tip.style.opacity='0';},1600);
+  }
+  var ZIP_ROWS=[];
+  function bindZip(){
+    var b=document.getElementById('zipBtn');if(!b)return;
+    b.onclick=function(){doZip(b);};
+  }
+  function humanSize(s){var m=/([\d.]+)\s*(KB|MB)/i.exec(String(s||''));if(!m)return 0;var v=parseFloat(m[1]);return /MB/i.test(m[2])?v*1048576:v*1024;}
+  function safeName(s){return String(s||'说明书').replace(/[\\/:*?"<>|]/g,'_').slice(0,80);}
+  function toastZip(msg,keep){
+    var t=document.getElementById('zipTip');
+    if(!t){t=document.createElement('div');t.id='zipTip';t.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;max-width:520px;margin:0 auto;background:#0b1f33;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;z-index:121;box-shadow:0 8px 26px rgba(0,0,0,.28)';document.body.appendChild(t);}
+    t.textContent=msg;t.style.display='block';
+    clearTimeout(t._t);if(!keep)t._t=setTimeout(function(){t.style.display='none';},6000);
+  }
+  function loadZip(){
+    if(window.JSZip)return Promise.resolve();
+    if(window.__zipLoading)return window.__zipLoading;
+    window.__zipLoading=new Promise(function(res,rej){
+      var sc=document.createElement('script');sc.src='vendor/jszip.min.js';
+      sc.onload=function(){res();};sc.onerror=function(){rej(new Error('组件加载失败'));};
+      document.head.appendChild(sc);
+    });
+    return window.__zipLoading;
+  }
+  async function doZip(btn){
+    try{ await loadZip(); }catch(e){ toastZip('打包组件加载失败，请检查网络后重试'); return; }
+    if(!window.JSZip){toastZip('打包组件未加载，请刷新页面重试');return;}
+    var list=(ZIP_ROWS||[]).slice(0,8);
+    if(list.length<2){toastZip('同型号资料不足 2 份，无需打包');return;}
+    var picked=[],total=0,LIMIT=20*1024*1024;
+    for(var i=0;i<list.length&&picked.length<6;i++){ picked.push(list[i]); }
+    if(!picked.length){toastZip('没有可打包的资料');return;}
+    btn.disabled=true;btn.style.opacity=.6;
+    try{
+      var zip=new JSZip();
+      for(var k=0;k<picked.length;k++){
+        var row=picked[k];
+        toastZip('正在打包 '+(k+1)+'/'+picked.length+'：'+(row[1]||'说明书'),true);
+        var src=row[0];
+        var url=/^https?:/i.test(src)?('/api/proxy/pdf?url='+encodeURIComponent(src)):src;
+        var resp=await fetch(url,{cache:'force-cache'});
+        if(!resp.ok)throw new Error('第 '+(k+1)+' 份读取失败 '+resp.status);
+        var buf=await resp.arrayBuffer();
+        if(total+buf.byteLength>LIMIT)continue;
+        total+=buf.byteLength;
+        zip.file(safeName(row[1]||('资料'+(k+1)))+'.pdf',buf);
+      }
+      var blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=safeName((meta.b?meta.b+'-':'')+(meta.t||'同型号资料')).slice(0,60)+'-打包.zip';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},10000);
+      toastZip('打包完成，共 '+picked.length+' 份');
+    }catch(e){
+      toastZip('打包失败：'+(e&&e.message?e.message:'网络异常')+'，可稍后重试');
+    }finally{
+      btn.disabled=false;btn.style.opacity=1;
+    }
   }
   function bindCopy(){
     var b=document.getElementById('copyBtn');if(!b)return;
@@ -286,6 +371,24 @@
       addJsonLd((meta.b?meta.b+' ':'')+((meta.t||'').replace(/\s*说明书\s*$/,'')||'工业设备')+' 说明书 PDF 下载',meta,CANONICAL);
     }).catch(function(){});
   }
+  function pagerHref(x){
+    var q=new URLSearchParams({pdf:x.pdf,t:x.t||'说明书',b:meta.b,ty:x.ty||'',d:x.d||'',size:x.size||''});
+    return 'doc?'+q.toString();
+  }
+  function renderPager(list){
+    var el=document.getElementById('pager');if(!el||!list||list.length<2)return;
+    var i=-1;
+    for(var k=0;k<list.length;k++){if(list[k]&&list[k].pdf===pdf){i=k;break;}}
+    if(i<0)return;
+    var prev=i>0?list[i-1]:null, next=i<list.length-1?list[i+1]:null;
+    if(!prev&&!next)return;
+    function card(item,dir){
+      if(!item)return '<a class="dis"><span class="k">'+(dir==='prev'?'上一份':'下一份')+'</span><span class="v">已经是'+(dir==='prev'?'第一份':'最后一份')+'</span></a>';
+      return '<a href="'+pagerHref(item)+'"><span class="k">'+(dir==='prev'?'‹ 上一份':'下一份 ›')+'</span><span class="v">'+esc(item.t||'说明书')+'</span></a>';
+    }
+    el.innerHTML=card(prev,'prev')+card(next,'next');
+    el.style.display='flex';
+  }
   function renderRelated(){
     if(!meta.b)return;
     fetch('data/brand-top.json').then(function(r){return r.ok?r.json():null;}).then(function(all){
@@ -295,6 +398,7 @@
       var el=document.getElementById('rel');
       if(!el)return;
       var allHref=BRAND_URL?BRAND_URL.replace('https://gongshuku.pages.dev',''):('/?q='+encodeURIComponent(meta.b));
+      renderPager(all[meta.b]||[]);
       el.innerHTML='<div class="rel-h"><b>同品牌资料</b><a href="'+allHref+'">查看全部 ›</a></div><div class="rel-grid">'+rows.map(function(x){
         var q=new URLSearchParams({pdf:x.pdf,t:x.t||'说明书',b:meta.b,ty:x.ty||'',d:x.d||'',size:x.size||''});
         return '<a class="rel-card" href="doc?'+q.toString()+'"><div class="rt">'+esc(x.t||'说明书')+'</div><div class="rm">'+esc(x.ty||'说明书')+(x.d?' · '+esc(x.d):'')+'</div></a>';
@@ -360,6 +464,9 @@
         return {k:k,rows:rs};
       });
       list.sort(function(a,b){return b.rows.length-a.rows.length||dateVal(b.rows[0][6])-dateVal(a.rows[0][6]);});
+      var own=list.filter(function(g){return g.rows.some(function(x){return x[0]===pdf;});})[0];
+      ZIP_ROWS=(own&&own.rows.length>1?own.rows:rows).slice(0,8);
+      var zb=document.getElementById('zipBtn');if(zb&&ZIP_ROWS.length>1)zb.style.display='';
       var shown=0,total=rows.length,html='';
       html+='<div class="rel-h"><b>同型号 / 同系列</b><span class="sub">'+total+' 份相关</span><a href="/?q='+encodeURIComponent(toks[0])+'">搜索同型号 ›</a></div>';
       list.forEach(function(g){

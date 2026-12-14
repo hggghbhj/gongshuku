@@ -142,6 +142,23 @@ export async function onRequestGet({ request, env }) {
         source_url: r.status === 'online' ? (r.source_url || '') : ''
       })) });
     }
+    if (url.searchParams.get('hot') === '1') {
+      if (!isAdmin(request, env)) return out({ ok: false, error: 'forbidden' }, 403);
+      const rows = await env.DB.prepare(
+        `SELECT brand, model, COUNT(*) AS n,
+                SUM(CASE WHEN status='online' THEN 1 ELSE 0 END) AS done,
+                MAX(created_at) AS last_at
+         FROM requests
+         WHERE brand<>'' OR model<>'' OR title<>''
+         GROUP BY brand, model
+         ORDER BY n DESC, last_at DESC
+         LIMIT 40`
+      ).all();
+      return out({ ok: true, hot: (rows.results || []).map(r => ({
+        brand: r.brand || '', model: r.model || '', n: Number(r.n) || 0,
+        done: Number(r.done) || 0, last_at: r.last_at || ''
+      })) });
+    }
     if (url.searchParams.get('admin') === '1') {
       if (!isAdmin(request, env)) return out({ ok: false, error: 'forbidden' }, 403);
       const status = clean(url.searchParams.get('status'), 20);

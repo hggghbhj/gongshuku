@@ -127,6 +127,15 @@
 
   <section class="panel">
     <div class="toolbar">
+      <h2 style="margin:0">求书热度榜</h2>
+      <span class="hint" id="hotMeta">按品牌+型号聚合 · 指导补资料优先级</span>
+    </div>
+    <p class="hint">被反复求、但站内还没有的型号，优先安排采集。</p>
+    <div id="hotReqs" class="empty">加载中…</div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
       <h2 style="margin:0">求书工单</h2>
       <div class="filter">
         <select id="statusFilter">
@@ -394,6 +403,30 @@
       stepsEl.innerHTML='<div class="status err">无法读取采集状态，请稍后刷新或检查 /api/status。</div>';
     });
   }
+  function loadHotReqs(){
+    var box=$('hotReqs'),meta=$('hotMeta');
+    api('/api/request?hot=1').then(function(x){
+      if(!x.ok||!x.j||!x.j.ok){box.innerHTML='<div class="empty">'+(x.status===401||x.status===403?'登录后可见':'读取失败')+'</div>';return;}
+      var rows=x.j.hot||[];
+      if(meta)meta.textContent='共 '+rows.length+' 组 · 按求书次数排序';
+      if(!rows.length){box.innerHTML='<div class="empty">还没有求书记录</div>';return;}
+      var maxN=rows[0].n||1;
+      box.innerHTML=rows.map(function(r){
+        var label=[r.brand,r.model].filter(Boolean).join(' ')||'未填';
+        var pct=Math.max(6,Math.round(r.n/maxN*100));
+        var st=r.done>=r.n?'<span style="color:#047857;font-weight:700">已处理</span>':(r.done?'<span style="color:#b45309;font-weight:700">部分上线</span>':'<span style="color:#b91c1c;font-weight:700">待补</span>');
+        return '<div style="padding:8px 0;border-bottom:1px solid #eef2f7">'+
+          '<div style="display:flex;align-items:center;gap:10px">'+
+            '<span style="flex:1;font-size:13px;color:#1f2d3d;word-break:break-all">'+esc(label)+'</span>'+
+            '<b style="font-family:ui-monospace,monospace;color:#0b63ce;font-size:13px">'+r.n+' 次</b>'+
+            '<span style="font-size:11px">'+st+'</span>'+
+            '<a href="/?q='+encodeURIComponent(r.model||r.brand)+'" target="_blank" rel="noopener" style="font-size:11.5px;color:#0b63ce;font-weight:700">站内查覆盖</a>'+
+          '</div>'+
+          '<div style="height:5px;background:#eef3f8;border-radius:3px;margin-top:6px"><div style="height:5px;width:'+pct+'%;background:linear-gradient(90deg,#22d3ee,#0b63ce);border-radius:3px"></div></div>'+
+        '</div>';
+      }).join('');
+    }).catch(function(){var b=$('hotReqs');if(b)b.innerHTML='<div class="empty">网络异常</div>';});
+  }
   function loadHotTerms(){
     api('/api/searchlog?top=1&limit=30').then(function(x){
       var box=$('hotTerms'),meta=$('hotTermsMeta');
@@ -417,7 +450,7 @@
   $('refresh').onclick=load;
   $('statusFilter').onchange=load;
   $('list').addEventListener('click',function(e){var b=e.target.closest('[data-act=save]');if(b)save(b.closest('.ticket-card'))});
-  loadCrawl();load();loadFix();loadHealth();loadHotTerms();
+  loadCrawl();load();loadFix();loadHealth();loadHotTerms();loadHotReqs();
 })();
 </script>
 </body>
