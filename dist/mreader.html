@@ -465,7 +465,11 @@
         var want=parseInt(P.get('page')||'0',10);
         var saved=want>1?want:parseInt(localStorage.getItem('gsk_page:'+RAW)||'0',10);
         if(saved>1&&saved<=total&&sheets[saved-1]){
-          curPage=saved; setTimeout(function(){sheets[saved-1].scrollIntoView({block:'start'});},120);
+          curPage=saved;
+          // 页面刚建好时布局尚未稳定，过早 scrollIntoView 会停在旧页；
+          // 连续两次跳转，确保速查/详情页带 page= 进来时真正落到目标页。
+          setTimeout(function(){try{goToPage(saved,false);}catch(e){}},260);
+          setTimeout(function(){try{goToPage(saved,false);}catch(e){}},1100);
         }
       }catch(e){}
     }catch(e){
