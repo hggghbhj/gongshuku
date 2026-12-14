@@ -366,7 +366,7 @@ function goBack(e){
         if(!msg)return;
         var box=document.createElement('div');
         box.className='notice';box.style.display='block';box.textContent=msg;
-        if(w&&w.parentNode)w.parentNode.insertBefore(box,w.nextSibling);else document.body.appendChild(box);
+        if(w&&w.parentNode){w.style.display='none';w.parentNode.insertBefore(box,w.nextSibling);}else document.body.appendChild(box);
       }).catch(function(){});
     }catch(e){}
   })();
