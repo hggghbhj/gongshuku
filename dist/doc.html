@@ -352,6 +352,24 @@ function goBack(e){
       btn.disabled=false;btn.style.opacity=1;
     }
   }
+  /* 链接健康状态提示：登录墙/非 PDF 直接告知，避免用户白点 */
+  (function(){
+    try{
+      var u=new URLSearchParams(location.search).get('pdf')||'';
+      if(!u)return;
+      fetch('/data/bad_links.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(!j||!j[u])return;
+        var kind=j[u].r,w=document.getElementById('wn');
+        var msg='';
+        if(kind==='need-login')msg='该资料在厂商官网需要登录/注册后才能下载。可先看同型号其他版本，或在站内登记求书，我帮你找可直取的版本。';
+        else if(kind==='notpdf')msg='该链接打开后不是 PDF（多为下载页或需二次跳转）。建议点“前往官网以下载”后按页面提示操作，或看同型号其他版本。';
+        if(!msg)return;
+        var box=document.createElement('div');
+        box.className='notice';box.style.display='block';box.textContent=msg;
+        if(w&&w.parentNode)w.parentNode.insertBefore(box,w.nextSibling);else document.body.appendChild(box);
+      }).catch(function(){});
+    }catch(e){}
+  })();
   function bindCopy(){
     var b=document.getElementById('copyBtn');if(!b)return;
     b.onclick=function(){
