@@ -184,6 +184,11 @@ jobs:
       - name: 去重合并重复 PDF 记录
         run: python crawl/dedupe_docs.py --apply
 
+      - name: 重建首屏轻量索引（4 秒内可打开）
+        run: |
+          python scripts/build_lite.py
+          python scripts/build_head.py
+
       - name: 生成标题速查索引
         run: python crawl/gen_title_index.py
 

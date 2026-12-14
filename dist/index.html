@@ -901,7 +901,7 @@ function __expandHead(){
   window.__headCount=window.DOCS.length;
 }
 </script>
-<script defer src="data/docs-head.js?v=20261214b" onload="__expandHead()"></script>
+<script defer src="data/docs-head.js?v=bfcfe0db" onload="__expandHead()"></script>
 <script defer>
 /* 全量索引延后到首屏渲染后再下载，避免 12MB 阻塞打开 */
 (function(){
@@ -909,121 +909,7 @@ function __expandHead(){
     if(window.__fullLoading||window.__fullLoaded)return;
     window.__fullLoading=true;
     var s=document.createElement('script');
-    s.src='data/docs-lite.js?v=20261214b';
-    s.onload=function(){window.__fullReady&&window.__fullReady();};
-    document.head.appendChild(s);
-  }
-  window.__loadFull=loadFull;
-  if(document.readyState==='complete'){setTimeout(loadFull,1200);}
-  else{window.addEventListener('load',function(){setTimeout(loadFull,1200);});}
-  setTimeout(loadFull,6000);
-})();
-</script>
-<script>;
-
-/* ===== 归一化与匹配 ===== */
-function norm(s){s=String(s==null?'':s);try{if(s.normalize)s=s.normalize('NFKC');}catch(e){}return s.toUpperCase().replace(/[\s\-_/\\().,，。、:：·#+&]/g,'');}
-
-/* 智能分词：品牌+型号连写也能拆开，如「精创5080」→精创/5080、「汇川md500」→汇川/MD500/500、stc-1000→STC1000 */
-function smartTerms(raw){
-  raw=(raw||'').trim().toLowerCase();try{if(raw.normalize)raw=raw.normalize('NFKC');}catch(e){}
-  const out=[];const push=t=>{t=(t||'').trim();if(t&&out.indexOf(t)<0)out.push(t);};
-  const segs=raw.split(/[\s/\\().,，。、:：·#&+]+/).filter(Boolean);
-  for(let s0 of segs){
-    // 字母数字内部的连字符/下划线视为型号一部分：stc-1000 → stc1000
-    const seg=s0.replace(/([a-z0-9])[-_](?=[a-z0-9])/g,'$1');
-    const blocks=seg.match(/[a-z0-9]+|[一-龥]+/g)||[seg];
-    for(const b of blocks){
-      if(/^[a-z0-9]+$/.test(b)){
-        const up=b.toUpperCase();push(up);
-        if(/[a-z]/.test(b)&&/\d/.test(b)){
-          (b.match(/\d{2,}/g)||[]).forEach(n=>push(n));
-          (b.match(/[a-z]{2,}/g)||[]).forEach(a=>push(a.toUpperCase()));
-        }
-      }else{
-        // 中文块：若以已知品牌名开头，切出品牌，剩余作为类型/描述
-        let rest=b;
-        for(const br of BRANDS){
-          const cn=br.n;
-          if(cn&&/^[一-龥]+$/.test(cn)&&rest.indexOf(cn.toLowerCase())===0){push(cn);rest=rest.slice(cn.length);break;}
-        }
-        // 英文/拼音品牌名也尝试切分
-        if(rest===b){
-          for(const br of BRANDS){
-            const en=(br.en||'').toLowerCase();
-            if(en&&/^[a-z]+$/.test(en)&&rest.indexOf(en)===0){push(br.en);rest=rest.slice(en.length);break;}
-          }
-        }
-        if(rest)push(rest);
-      }
-    }
-  }
-  return out;
-}
-
-const PINYIN={};
-BRANDS.forEach(b=>{if(b.py)PINYIN[b.n]=b.py;});
-/* 文档索引只放品牌名/英文/拼音/较长英文别名，不含具体型号，避免型号污染所有同品牌文档 */
-function brandAliasText(b){
-  const br=BRANDS.find(x=>x.n===b); if(!br)return '';
-  const parts=[br.n,br.en,br.py];
-  (br.al||[]).forEach(a=>{
-    const na=norm(a);
-    if(!na||/\d/.test(na)||na.length<4)return;
-    parts.push(a);
-  });
-  return parts.join(' ');
-}
-function prepDocIndex(){
-  DOCS.forEach(d=>{
-    d._sx=norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '));
-    d._title=norm(d.t);
-    d._dl=(d.hit||d.h||0);
-  });
-  applyDocStats();
-}
-
-/* ===== 状态 ===== */
-const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),years:new Set(),pages:new Set(),tags:new Set(),pdfOnly:false,latestOnly:false,favOnly:false,sort:'rel',page:1,perPage:25,cur:[]};
-function pageBucket(d){var n=parseInt(String(d.pages||'').replace(/[^0-9]/g,''),10);if(!n||n<1)return '';if(n<=50)return '≤50 页';if(n<=150)return '51–150 页';if(n<=400)return '151–400 页';return '400+ 页';}
-var FAVS=new Set();
-try{JSON.parse(localStorage.getItem('gsk_favs')||'[]').forEach(function(u){FAVS.add(u);});}catch(e){}
-function saveFavs(){try{localStorage.setItem('gsk_favs',JSON.stringify([...FAVS]));}catch(e){}if(typeof acctScheduleSave==='function')acctScheduleSave();}
-function toggleFav(e,url){
-  try{e.preventDefault();e.stopPropagation();}catch(err){}
-  if(FAVS.has(url))FAVS.delete(url);else FAVS.add(url);
-  saveFavs();
-  var el=e&&e.currentTarget;
-  if(el){el.textContent=FAVS.has(url)?'★':'☆';el.classList.toggle('on',FAVS.has(url));}
-  var cnt=document.getElementById('favCount'); if(cnt)cnt.textContent=FAVS.size;
-  if(S.favOnly)runSearch();
-}
-function toggleFavOnly(){S.favOnly=!S.favOnly;var el=document.getElementById('sw-fav');if(el)el.className='sw'+(S.favOnly?' on':'');S.page=1;runSearch();}
-function getRecent(){try{return JSON.parse(localStorage.getItem('gsk_recent')||'[]');}catch(e){return[];}}
-function renderRecent(){
-  var wrap=document.getElementById('recentWrap'),box=document.getElementById('recentDocs');
-  if(!wrap||!box)return;
-  var list=getRecent(),seen={},out=[];
-  list.forEach(function(it){if(!it||!it.u||seen[it.u])return;seen[it.u]=1;var d=DOCS.find(function(x){return x.pdf===it.u;});if(d)out.push(d);});
-  out=out.slice(0,6);
-  if(!out.length){wrap.style.display='none';return;}
-  wrap.style.display='block';
-  box.innerHTML=out.map(function(d){return docCard(d,[]);}).join('');
-}
-
-/* ===== 品牌/类型统计 ===== */
-const BRAND_COUNT={},TYPE_COUNT={};
-function prepCounts(){
-  for(const k in BRAND_COUNT)delete BRAND_COUNT[k];
-  for(const k in TYPE_COUNT)delete TYPE_COUNT[k];
-  DOCS.forEach(d=>{if(d.b)BRAND_COUNT[d.b]=(BRAND_COUNT[d.b]||0)+1;TYPE_COUNT[d.ty]=(TYPE_COUNT[d.ty]||0)+1;});
-}
-const TYPE_ORDER=['使用手册','产品样本','程序例程','维修故障','软件','图纸','案例方案','培训','标准','其他'];
-const HOT=['西门子','三菱电机','台达','欧姆龙','施耐德电气','汇川','ABB','丹佛斯','英威腾','安川电机','松下电器机电','富士电机','罗克韦尔自动化','威纶通','信捷','比泽尔','卡乐','横河'];
-
-/* 英文key -> 中文品牌名映射（用于查看详细面板） */
-const BRAND_KEY_MAP={
-  "airtac":"亚德客","alpha":"阿尔法电气","amsamotion":"艾莫迅","anbangxin":"安邦信",
+    s.src='data/docs-lite.js?v=1cb4700e"airtac":"亚德客","alpha":"阿尔法电气","amsamotion":"艾莫迅","anbangxin":"安邦信",
   "anthone":"安东仪表","banner":"邦纳","chint":"正泰电器","cincon":"Cincon",
   "coolmay":"顾美科技","cotion":"合信技术","delixi":"德力西变频器","easydrive":"易驱电气",
   "elitech":"精创电气","enc":"易能电气","fotek":"阳明电机","fuling":"富凌电气",
@@ -1664,6 +1550,12 @@ function doSearch(where){
     S.q=el.value.trim();
     if(S.q && !window.__fullLoaded){
       window.__pendingSearch=S.q;
+      try{
+        var dl=document.getElementById('docList');
+        if(dl)dl.innerHTML='<div style="padding:36px 8px;text-align:center;color:#6a737d;font-size:14px">正在加载完整索引，请稍候…</div>';
+        var lt=document.getElementById('listTitle');if(lt)lt.textContent='“'+S.q+'” 的说明书';
+        var lc=document.getElementById('listCount');if(lc)lc.textContent='正在加载…';
+      }catch(e){}
       if(window.__loadFull)window.__loadFull();
       try{
         var btns=document.querySelectorAll('.search-btn');
