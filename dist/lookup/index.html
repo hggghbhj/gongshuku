@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f33">
+<title>故障代码 / 参数速查 · 工书库</title>
+<meta name="description" content="按故障代码、报警现象、型号或参数名，直接定位工业说明书中的对应页。覆盖变频器、PLC、伺服、温控器、制冷机组等。">
+<style>
+  :root{--bg:#f3f6f9;--card:#fff;--ink:#16222e;--sub:#647484;--line:#dde5ec;--brand:#0b63ce;--cyan:#0891b2;--dark:#0b1f33}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--brand);text-decoration:none}
+  header{background:linear-gradient(135deg,#0b1f33,#123b5c 55%,#0e4f6e);color:#fff;padding:14px 18px 10px}
+  .bar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:20px;letter-spacing:.5px}
+  .logo small{font-size:10px;font-weight:600;opacity:.55;letter-spacing:1.5px}
+  .bar .sp{flex:1}
+  .bar a.nav{color:#d7e7f6;font-size:12.5px;padding:5px 10px;border:1px solid rgba(255,255,255,.2);border-radius:999px}
+  .hero{max-width:1080px;margin:0 auto;padding:22px 0 8px}
+  .hero h1{margin:0 0 8px;font-size:24px;line-height:1.35;letter-spacing:.2px}
+  .hero h1 em{font-style:normal;color:#67e8f9}
+  .hero p{margin:0;color:#b9ccdc;font-size:13px;max-width:760px}
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 56px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(15,40,70,.07);padding:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tab{flex:1;border:1px solid var(--line);background:#f6f9fc;color:var(--sub);height:38px;border-radius:10px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+  .tab.on{background:linear-gradient(135deg,#0ea5c6,#0b5fa5);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(11,95,165,.25)}
+  .search{display:flex;gap:8px}
+  .search input{flex:1;min-width:0;height:50px;border:1px solid #cfdae5;border-radius:12px;padding:0 14px;font:inherit;font-size:15px;outline:none;background:#fbfdff}
+  .search input:focus{border-color:#69a6e8;box-shadow:0 0 0 3px rgba(11,99,206,.12);background:#fff}
+  .search button{flex:none;height:50px;padding:0 20px;border:0;border-radius:12px;background:linear-gradient(135deg,#0ea5c6,#0b5fa5);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 6px 16px rgba(11,95,165,.24)}
+  .search button:disabled{opacity:.6;cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .chips b{font-size:11.5px;color:var(--sub);font-weight:600;margin-right:2px;align-self:center}
+  .chip{border:1px solid #d7e3ee;background:#f7fbff;color:#0b5fa5;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+  .chip:hover{background:#eaf4ff}
+  .status{margin:14px 2px 10px;color:var(--sub);font-size:12.5px;min-height:20px}
+  .status b{color:var(--ink)}
+  .cards{display:grid;gap:10px}
+  .card{display:block;background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:inherit;transition:.15s}
+  .card:hover{border-color:#9dc4ef;box-shadow:0 6px 18px rgba(15,60,110,.08);transform:translateY(-1px)}
+  .ct{font-weight:700;font-size:14.5px;line-height:1.45;margin-bottom:7px;word-break:break-word}
+  .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+  .tag{font-size:10.5px;padding:1px 7px;border-radius:5px;background:#eef3f8;color:#536779}
+  .tag.b{background:#e6f3ff;color:#0b5fa5;font-weight:700}
+  .tag.p{background:#fff4e0;color:#a16207;font-weight:700}
+  .tag.o{background:#e7f8ef;color:#0f766e;font-weight:700}
+  .sn{color:#4b5b6b;font-size:12.5px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .go{margin-top:8px;font-size:12px;font-weight:700;color:var(--brand)}
+  .empty{background:#fff;border:1px dashed #c9d8e6;border-radius:13px;padding:24px 18px;text-align:center;color:var(--sub);font-size:13px}
+  .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+  .empty .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .empty .acts a{padding:8px 13px;border-radius:9px;background:#eef8ff;font-weight:700;font-size:12.5px}
+  .note{margin-top:18px;color:var(--sub);font-size:11.5px;line-height:1.7}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:#7b8b9b;font-size:11.5px;text-align:center}
+  @media(max-width:560px){
+    .hero h1{font-size:20px}.hero{padding-top:16px}.panel{padding:13px;border-radius:14px}
+    .search input{height:46px;font-size:14px}.search button{height:46px;padding:0 14px}
+    main{padding:12px 10px 40px}.bar{gap:8px}.bar a.nav{font-size:11.5px}
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"工书库 · 故障代码/参数速查","url":"https://gongshuku.pages.dev/lookup/","potentialAction":{"@type":"SearchAction","target":"https://gongshuku.pages.dev/lookup/?q={search_term_string}","query-input":"required name=search_term_string"}}
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">工书库 <small>GONGSHUKU</small></div>
+    <span class="sp"></span>
+    <a class="nav" href="/">首页</a>
+    <a class="nav" href="/hot/">品类专题</a>
+    <a class="nav" href="/brands/">品牌</a>
+  </div>
+  <div class="hero">
+    <h1>故障代码、报警现象，<em>直接翻到说明书那一页</em></h1>
+    <p>输入故障码、报警文字、型号或参数名，从已索引的说明书正文里定位出处；点结果直接打开阅读器对应页码，不用整本翻。</p>
+  </div>
+</header>
+<main>
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab on" id="tabFault" role="tab">故障代码 / 报警</button>
+      <button class="tab" id="tabParam" role="tab">型号 / 参数 / 接线</button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="输入故障代码或现象，如 E001、FT2、过载、通讯故障">
+      <button id="go">速查</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="status" id="status">输入关键词后，从说明书正文中定位。</div>
+  <div class="cards" id="cards"></div>
+  <div class="note">全文速查基于已建索引的说明书正文，索引仍在持续扩充；没有命中时可先用站内标题搜索，或登记求书。</div>
+</main>
+<footer>工书库 · 工业说明书索引 · <a href="/">返回首页</a> · <a href="/copyright">版权/下架</a></footer>
+<script>
+(function(){
+  var P=new URLSearchParams(location.search);
+  var qEl=document.getElementById('q'), goEl=document.getElementById('go');
+  var tabFault=document.getElementById('tabFault'), tabParam=document.getElementById('tabParam');
+  var chipsEl=document.getElementById('chips'), statusEl=document.getElementById('status'), cardsEl=document.getElementById('cards');
+  var mode=P.get('mode')==='param'?'param':'fault';
+  var CHIPS={
+    fault:['故障代码','过载','通讯故障','过压','欠压','过热','缺相','E001','FT2','AL.xx'],
+    param:['参数设置','接线端子','Modbus','PID','选型','型号对照','PLC','变频器']
+  };
+  var PH={
+    fault:'输入故障代码或现象，如 E001、FT2、过载、通讯故障',
+    param:'输入型号、参数或功能，如 ACS510、P0.01、Modbus、接线端子'
+  };
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function paintTabs(){
+    tabFault.classList.toggle('on',mode==='fault');
+    tabParam.classList.toggle('on',mode==='param');
+    qEl.placeholder=PH[mode];
+    chipsEl.innerHTML='<b>常用</b>'+CHIPS[mode].map(function(x){return '<button class="chip" data-q="'+esc(x)+'">'+esc(x)+'</button>';}).join('');
+  }
+  function reader(h){
+    var u='/mreader?pdf='+encodeURIComponent(h.pdf)+'&title='+encodeURIComponent(h.t||'说明书')+'&brand='+encodeURIComponent(h.b||'')+'&ret='+encodeURIComponent(location.pathname+location.search);
+    if(h.pg) u+='&page='+encodeURIComponent(h.pg);
+    return u;
+  }
+  function render(q,hits){
+    if(!hits.length){
+      cardsEl.innerHTML='<div class="empty"><b>没有在已索引正文中找到「'+esc(q)+'」</b>可能这份资料还没建全文索引，或参数写法不同。<div class="acts"><a href="/?q='+encodeURIComponent(q)+'">站内标题搜索</a><a href="/">回首页登记求书</a></div></div>';
+      return;
+    }
+    var total=hits.reduce(function(a,h){return a+(h.cnt||0);},0);
+    statusEl.innerHTML='找到 <b>'+hits.length+'</b> 份说明书，共 <b>'+total+'</b> 处提及「'+esc(q)+'」';
+    cardsEl.innerHTML=hits.map(function(h){
+      return '<a class="card" href="'+esc(reader(h))+'">'
+        +'<div class="ct">'+esc(h.t||'说明书')+'</div>'
+        +'<div class="meta">'+(h.b?'<span class="tag b">'+esc(h.b)+'</span>':'')
+        +(h.pg?'<span class="tag p">第 '+esc(h.pg)+' 页</span>':'')
+        +(h.ocr?'<span class="tag o">OCR 识别</span>':'')
+        +'<span class="tag">'+esc(h.cnt||0)+' 处</span></div>'
+        +'<div class="sn">'+esc(h.sn||'')+'</div>'
+        +'<div class="go">打开阅读器'+(h.pg?'第 '+esc(h.pg)+' 页':'')+' →</div></a>';
+    }).join('');
+  }
+  var seq=0, timer=0;
+  async function search(q){
+    q=(q||'').trim();
+    if(!q){statusEl.textContent='输入关键词后，从说明书正文中定位。';cardsEl.innerHTML='';return;}
+    var my=++seq;
+    statusEl.textContent='正在检索「'+q+'」…'; goEl.disabled=true;
+    try{
+      var r=await fetch('/api/ft?q='+encodeURIComponent(q)+'&limit=24',{headers:{'Accept':'application/json'}});
+      var j=await r.json();
+      if(my!==seq) return;
+      if(!j.ready){statusEl.textContent='全文索引正在建立，先用标题搜索。';cardsEl.innerHTML='<div class="empty"><b>全文索引尚未就绪</b><div class="acts"><a href="/?q='+encodeURIComponent(q)+'">站内标题搜索</a></div></div>';return;}
+      render(q,j.hits||[]);
+    }catch(e){
+      if(my!==seq) return;
+      statusEl.textContent='检索失败，请稍后再试。';
+      cardsEl.innerHTML='<div class="empty"><b>网络或服务暂时不可用</b><div class="acts"><a href="/?q='+encodeURIComponent(q)+'">改用站内标题搜索</a></div></div>';
+    }finally{ if(my===seq) goEl.disabled=false; }
+  }
+  function setMode(m){
+    mode=m; var u=new URL(location.href); u.searchParams.set('mode',m); history.replaceState(null,'',u);
+    paintTabs();
+    if(qEl.value.trim()) search(qEl.value);
+  }
+  tabFault.onclick=function(){setMode('fault');};
+  tabParam.onclick=function(){setMode('param');};
+  chipsEl.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;qEl.value=b.dataset.q;search(qEl.value);});
+  goEl.onclick=function(){search(qEl.value);};
+  qEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search(qEl.value);}});
+  qEl.addEventListener('input',function(){clearTimeout(timer);var v=qEl.value.trim();if(v.length>=2){timer=setTimeout(function(){search(v);},450);}});
+  paintTabs();
+  var init=P.get('q')||'';
+  if(init){qEl.value=init;search(init);}
+})();
+</script>
+</body>
+</html>

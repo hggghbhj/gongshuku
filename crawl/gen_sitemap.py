@@ -32,6 +32,9 @@ today = datetime.date.today().isoformat()
 out = ['<?xml version="1.0" encoding="UTF-8"?>',
        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
        ' <url><loc>%s/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>' % (BASE, today)]
+# 固定功能页：速查、品牌、系列、专题入口
+for path, pr in (("lookup/", "0.9"), ("hot/", "0.8"), ("brands/", "0.8"), ("series/", "0.7"), ("tags/", "0.7")):
+    out.append(' <url><loc>%s/%s</loc><changefreq>weekly</changefreq><priority>%s</priority></url>' % (BASE, path, pr))
 for b, n in brands:
     slug = slugs.get(b)
     loc = "%s/brands/%s" % (BASE, slug) if slug else "%s/?q=%s" % (BASE, urllib.parse.quote(b))
