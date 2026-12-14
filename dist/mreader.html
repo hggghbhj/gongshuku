@@ -145,22 +145,29 @@
   var notePanel=document.getElementById('notePanel'),noteText=document.getElementById('noteText'),noteStatus=document.getElementById('noteStatus'),noteShownPage=0,noteTimer=0;
   function loadNote(){
     if(!notePanel||!noteText)return;
+    clearTimeout(noteTimer);noteTimer=0;
     noteShownPage=curPage;
     noteText.value=notes[curPage]||'';
     noteStatus.textContent=notes[curPage]?'本页已保存':'本页暂无笔记';
     document.getElementById('noteTitle').textContent='第 '+curPage+' 页笔记';
   }
-  function saveNote(silent){
+  function saveNoteAt(page,silent){
     if(!noteText)return;
     var v=String(noteText.value||'').trim();
-    if(v)notes[curPage]=v;else delete notes[curPage];
-    saveNotes();paintPage();
-    noteStatus.textContent=v?'已保存':'已清空';
+    if(v)notes[page]=v;else delete notes[page];
+    saveNotes();
+    if(page===curPage)paintPage();
     if(!silent)toastMsg(v?'笔记已保存':'本页笔记已删除');
+    noteStatus.textContent=notes[page]?'已保存':(v?'已保存':'已清空');
   }
+  function saveNote(silent){saveNoteAt(noteShownPage||curPage,silent);}
   function paintNotePage(){
     if(!notePanel||!notePanel.classList.contains('show'))return;
-    if(noteShownPage!==curPage)loadNote();
+    if(noteShownPage!==curPage){
+      // 翻页前先把上一页输入保存到上一页，避免写到新页
+      saveNoteAt(noteShownPage,true);
+      loadNote();
+    }
   }
   function openNote(){
     if(!notePanel)return;
@@ -175,7 +182,10 @@
   document.getElementById('noteClose').onclick=closeNote;
   document.getElementById('noteSave').onclick=function(){saveNote(false);};
   document.getElementById('noteDel').onclick=function(){noteText.value='';saveNote(false);};
-  noteText.oninput=function(){clearTimeout(noteTimer);noteTimer=setTimeout(function(){saveNote(true);},900);};
+  noteText.oninput=function(){
+    clearTimeout(noteTimer);var p=noteShownPage;
+    noteTimer=setTimeout(function(){if(noteShownPage===p)saveNoteAt(p,true);},900);
+  };
   function paintPage(){
     if(total)pginfo.textContent=curPage+'/'+total+' 页'+(notes[curPage]?' · 笔记':'');
     paintNotePage();
