@@ -1324,7 +1324,7 @@ function runSearch(){
   if(S.brands.size===1)titleEl.innerHTML='品牌：<span class="hl">'+esc([...S.brands][0])+'</span>';
   else if(q)titleEl.innerHTML='“<span class="hl">'+esc(q)+'</span>” 的说明书';
   else titleEl.innerHTML='全部文档';
-  document.getElementById('listCount').textContent=res.length+' 份 · '+res.filter(d=>canPreviewUrl(d.pdf)).length+' 份可在线预览';
+  document.getElementById('listCount').textContent=res.length+' 份 · '+res.filter(d=>canPreviewUrl(d.pdf)).length+' 份可在线预览'+(window.__fullLoaded?'':' · 仍在载入全量索引…');
   renderFilters(res);
   renderCrumb();
   renderDocs(terms);
