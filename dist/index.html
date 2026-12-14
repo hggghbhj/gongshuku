@@ -811,12 +811,56 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
   </div>
 </div>
 
+<div class="req-modal" id="acctModal" onclick="if(event.target===this)closeAcct()">
+  <div class="req-card" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+    <button class="req-close" onclick="closeAcct()" aria-label="关闭">×</button>
+    <h3 id="acctTitle">账号</h3>
+    <p class="req-sub" id="acctSub">登录后收藏和搜索历史自动跨设备同步，换手机、清缓存都不用再输同步码。</p>
+    <div id="acctGuest">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button type="button" class="sortsel-btn" id="acctTabLogin" onclick="acctTab('login')" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--navy);color:var(--ink);cursor:pointer">登录</button>
+        <button type="button" class="sortsel-btn" id="acctTabReg" onclick="acctTab('reg')" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer">注册</button>
+      </div>
+      <label class="req-field"><span>用户名（3–20 位，中英文/数字/下划线）</span><input id="acctUser" maxlength="20" autocomplete="username" spellcheck="false"></label>
+      <label class="req-field"><span>密码（至少 8 位）</span><input id="acctPass" type="password" maxlength="72" autocomplete="current-password"></label>
+      <label class="req-field" id="acctCodeWrap"><span>旧同步码（选填，登录后自动合并）</span><input id="acctCode" maxlength="10" autocomplete="off" spellcheck="false"></label>
+      <button type="button" class="req-submit" id="acctSubmit" onclick="acctSubmit()">登录</button>
+      <div class="req-msg" id="acctMsg"></div>
+      <div style="margin-top:10px;font-size:11px;color:var(--mut)">
+        <a href="javascript:void(0)" onclick="acctResetToggle()" style="color:var(--mut)">忘记密码？用恢复码重置</a>
+      </div>
+      <div id="acctReset" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+        <label class="req-field"><span>恢复码（注册时给的 12 位）</span><input id="acctRecovery" maxlength="14" autocomplete="off" spellcheck="false"></label>
+        <label class="req-field"><span>新密码（至少 8 位）</span><input id="acctNewPass" type="password" maxlength="72" autocomplete="new-password"></label>
+        <button type="button" class="req-submit" onclick="acctDoReset()" style="background:var(--navy);color:var(--ink)">重置密码</button>
+        <div class="req-msg" id="acctResetMsg"></div>
+      </div>
+      <div class="req-note">不收集邮箱和手机号。用户名和密码只存在本站数据库；注册会给一串一次性恢复码，请自己保存好，忘记密码时用它重置。</div>
+    </div>
+    <div id="acctMe" style="display:none">
+      <div class="req-field"><span>当前账号</span><b id="acctName" style="font-size:15px"></b></div>
+      <div class="req-note" id="acctStats"></div>
+      <div id="acctRecoveryBox" style="display:none;margin:10px 0;padding:10px;border:1px solid var(--green);border-radius:8px;background:#f2fbf5">
+        <div style="font-size:12px;color:var(--green);font-weight:700;margin-bottom:4px">恢复码（只显示这一次，请抄下来）</div>
+        <div id="acctRecoveryCode" style="font-family:ui-monospace,monospace;font-size:16px;letter-spacing:1px;user-select:all"></div>
+      </div>
+      <label class="req-field"><span>导入旧同步码（选填）</span><input id="acctImportCode" maxlength="10" autocomplete="off" spellcheck="false"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="req-submit" style="flex:1;min-width:130px;margin-top:0" onclick="acctImport()">合并同步码</button>
+        <button type="button" class="req-submit" style="flex:1;min-width:130px;margin-top:0;background:var(--navy);color:var(--ink)" onclick="acctLogout()">退出登录</button>
+      </div>
+      <div class="req-msg" id="acctMeMsg"></div>
+      <div class="req-note">登录期间收藏和搜索词会自动保存到账号；未登录时仍可用同步码。</div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <footer>
   工书库 · 工业说明书直取中心 · 文档直链由各厂家官网公开下载中心提供并标注来源<br>
   型号与品牌版权归各厂商所有；本工具仅做技术资料索引，不存储文档本体。外文手册可借助内置翻译按钮阅读。<br>
-  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/hot/" style="font-size:11px;opacity:.6">品类专题</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
+  <a href="/brands/" style="font-size:11px;opacity:.6">品牌聚合页</a> · <a href="/series/" style="font-size:11px;opacity:.6">系列大全</a> · <a href="/hot/" style="font-size:11px;opacity:.6">品类专题</a> · <a href="/tags/" style="font-size:11px;opacity:.6">专题标签</a> · <a href="javascript:void(0)" class="req-entry" onclick="openReq()" style="font-size:11px;opacity:.6">求书登记</a> · <a href="javascript:void(0)" onclick="openMyReqs()" style="font-size:11px;opacity:.6">我的求书<b id="myReqBadge"></b></a> · <a href="javascript:void(0)" onclick="openSync()" style="font-size:11px;opacity:.6">收藏同步</a> · <a href="javascript:void(0)" id="acctLink" onclick="openAcct()" style="font-size:11px;opacity:.6">登录/账号</a> · <a href="/copyright" style="font-size:11px;opacity:.6">版权/下架</a>
 </footer>
 
 <script>
@@ -899,7 +943,7 @@ const S={q:'',types:new Set(),langs:new Set(),brands:new Set(),years:new Set(),p
 function pageBucket(d){var n=parseInt(String(d.pages||'').replace(/[^0-9]/g,''),10);if(!n||n<1)return '';if(n<=50)return '≤50 页';if(n<=150)return '51–150 页';if(n<=400)return '151–400 页';return '400+ 页';}
 var FAVS=new Set();
 try{JSON.parse(localStorage.getItem('gsk_favs')||'[]').forEach(function(u){FAVS.add(u);});}catch(e){}
-function saveFavs(){try{localStorage.setItem('gsk_favs',JSON.stringify([...FAVS]));}catch(e){}}
+function saveFavs(){try{localStorage.setItem('gsk_favs',JSON.stringify([...FAVS]));}catch(e){}if(typeof acctScheduleSave==='function')acctScheduleSave();}
 function toggleFav(e,url){
   try{e.preventDefault();e.stopPropagation();}catch(err){}
   if(FAVS.has(url))FAVS.delete(url);else FAVS.add(url);
@@ -1478,6 +1522,7 @@ function saveHistory(q){
     let h=getHistory().filter(x=>x.toLowerCase()!==q.toLowerCase());
     h.unshift(q); h=h.slice(0,10);
     localStorage.setItem('gsk_history',JSON.stringify(h));
+    if(typeof acctScheduleSave==='function')acctScheduleSave();
   }catch(e){}
 }
 function clearHistory(){
@@ -2946,7 +2991,133 @@ window.addEventListener('load',function(){
       setTimeout(function(){location.reload();},1000);
     }).catch(function(){syncNote('网络异常，请稍后再试',true);});
   };
-  window.openMyReqs=function(){if(!READY)return;openReq();setTimeout(function(){var w=$('myReqWrap');if(w)w.scrollIntoView({behavior:'smooth',block:'center'});renderMyReqs(true);},100);};
+  /* ===== 轻量账号：用户名+密码+恢复码，登录后自动同步收藏/搜索历史 ===== */
+var ACCT={user:null,tab:'login',saveTimer:null};
+function acctApi(payload){
+  return fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'same-origin'}).then(function(r){return r.json();});
+}
+function acctNote(id,t,err){var m=$(id);if(!m)return;m.className='req-msg'+(err?' err':'');m.textContent=t||'';m.style.display=t?'block':'none';if(!err&&t)m.style.color='var(--green)';}
+function acctMerge(data){
+  var added=0,hadd=0;
+  (data&&data.favs||[]).forEach(function(u){if(!FAVS.has(u)){FAVS.add(u);added++;}});
+  var h=getHistory();
+  (data&&data.history||[]).forEach(function(q){if(q&&h.indexOf(q)<0){h.unshift(q);hadd++;}});
+  h=h.slice(0,10);
+  if(added)try{localStorage.setItem('gsk_favs',JSON.stringify(Array.from(FAVS)));}catch(e){}
+  if(hadd)try{localStorage.setItem('gsk_history',JSON.stringify(h));}catch(e){}
+  return [added,hadd];
+}
+function acctSaveNow(quiet){
+  if(!ACCT.user)return;
+  if(ACCT.saveTimer){clearTimeout(ACCT.saveTimer);ACCT.saveTimer=null;}
+  acctApi({action:'save',favs:Array.from(FAVS||[]),history:getHistory()}).then(function(j){
+    if(!quiet)acctNote('acctMeMsg',j&&j.ok?'已保存到账号':'保存失败，请稍后再试',!(j&&j.ok));
+  }).catch(function(){});
+}
+function acctScheduleSave(){
+  if(!ACCT.user)return;
+  if(ACCT.saveTimer)clearTimeout(ACCT.saveTimer);
+  ACCT.saveTimer=setTimeout(function(){acctSaveNow(true);},1500);
+}
+function acctPaint(){
+  var link=$('acctLink');
+  if(link)link.textContent=ACCT.user?('账号 · '+ACCT.user.name):'登录/账号';
+  var g=$('acctGuest'),m=$('acctMe');
+  if(g)g.style.display=ACCT.user?'none':'block';
+  if(m)m.style.display=ACCT.user?'block':'none';
+  if(ACCT.user&&$('acctName'))$('acctName').textContent=ACCT.user.name;
+  if(ACCT.user&&$('acctStats'))$('acctStats').textContent='收藏 '+FAVS.size+' 个 · 搜索词 '+getHistory().length+' 条 · 已登录，自动同步';
+}
+function acctTab(t){
+  ACCT.tab=t==='reg'?'reg':'login';
+  var l=$('acctTabLogin'),r=$('acctTabReg'),s=$('acctSubmit');
+  if(l){l.style.background=ACCT.tab==='login'?'var(--navy)':'#fff';}
+  if(r){r.style.background=ACCT.tab==='reg'?'var(--navy)':'#fff';}
+  if(s)s.textContent=ACCT.tab==='login'?'登录':'注册并生成恢复码';
+  if($('acctPass'))$('acctPass').autocomplete=ACCT.tab==='login'?'current-password':'new-password';
+  acctNote('acctMsg','');
+}
+function openAcct(){
+  var m=$('acctModal');if(!m)return;
+  acctNote('acctMsg','');acctNote('acctMeMsg','');
+  var c=$('acctCode');if(c)c.value=(localStorage.getItem('gsk_sync_code')||'');
+  m.classList.add('open');
+  fetch('/api/auth',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.ok&&j.user){ACCT.user=j.user;acctMerge(j.data);acctPaint();}
+  }).catch(function(){});
+  setTimeout(function(){var u=$('acctUser');if(u&&!ACCT.user)u.focus();},80);
+}
+function closeAcct(){var m=$('acctModal');if(m)m.classList.remove('open');}
+function acctSubmit(){
+  var u=String(($('acctUser')&&$('acctUser').value)||'').trim();
+  var p=String(($('acctPass')&&$('acctPass').value)||'');
+  var code=String(($('acctCode')&&$('acctCode').value)||'').trim().toUpperCase();
+  if(!u){acctNote('acctMsg','请填写用户名',true);return;}
+  if(p.length<8){acctNote('acctMsg','密码至少 8 位',true);return;}
+  var action=ACCT.tab==='login'?'login':'register';
+  acctNote('acctMsg',action==='login'?'登录中…':'注册中…');
+  acctApi({action:action,u:u,p:p,code:code}).then(function(j){
+    if(!j||!j.ok){acctNote('acctMsg',(j&&j.error)||'操作失败，请稍后再试',true);return;}
+    ACCT.user=j.user;
+    var r=acctMerge(j.data);
+    acctSaveNow(true);
+    acctPaint();
+    if(j.recovery&&$('acctRecoveryBox')){
+      $('acctRecoveryCode').textContent=j.recovery;
+      $('acctRecoveryBox').style.display='block';
+    }
+    acctNote('acctMsg',(action==='login'?'登录成功':'注册成功')+(r[0]||r[1]?('，已合并本机 '+r[0]+' 个收藏、'+r[1]+' 条搜索词'):''),false);
+    setTimeout(function(){var box=$('acctRecoveryBox');if(!box||box.style.display==='none')closeAcct();},j.recovery?0:1200);
+  }).catch(function(){acctNote('acctMsg','网络异常，请稍后再试',true);});
+}
+function acctLogout(){
+  acctNote('acctMeMsg','正在退出…');
+  acctApi({action:'logout'}).then(function(){
+    ACCT.user=null;acctPaint();acctTab('login');
+    acctNote('acctMsg','已退出登录，本机收藏仍保留',false);
+  }).catch(function(){acctNote('acctMeMsg','网络异常，请稍后再试',true);});
+}
+function acctImport(){
+  var code=String(($('acctImportCode')&&$('acctImportCode').value)||'').trim().toUpperCase();
+  if(code.length<6){acctNote('acctMeMsg','请输入 6–10 位同步码',true);return;}
+  acctNote('acctMeMsg','正在合并…');
+  acctApi({action:'import',code:code}).then(function(j){
+    if(!j||!j.ok){acctNote('acctMeMsg',(j&&j.error)||'合并失败',true);return;}
+    var r=acctMerge(j.data);
+    acctNote('acctMeMsg','合并完成：新增 '+r[0]+' 个收藏、'+r[1]+' 条搜索词，正在刷新…',false);
+    setTimeout(function(){location.reload();},900);
+  }).catch(function(){acctNote('acctMeMsg','网络异常，请稍后再试',true);});
+}
+function acctResetToggle(){
+  var b=$('acctReset');if(!b)return;
+  b.style.display=b.style.display==='none'?'block':'none';
+  if(b.style.display==='block'){var c=$('acctRecovery');if(c)c.focus();}
+}
+function acctDoReset(){
+  var u=String(($('acctUser')&&$('acctUser').value)||'').trim();
+  var rec=String(($('acctRecovery')&&$('acctRecovery').value)||'').trim();
+  var p=String(($('acctNewPass')&&$('acctNewPass').value)||'');
+  if(!u||!rec){acctNote('acctResetMsg','请填写用户名和恢复码',true);return;}
+  if(p.length<8){acctNote('acctResetMsg','新密码至少 8 位',true);return;}
+  acctNote('acctResetMsg','重置中…');
+  acctApi({action:'reset',u:u,recovery:rec,p:p}).then(function(j){
+    if(!j||!j.ok){acctNote('acctResetMsg',(j&&j.error)||'重置失败',true);return;}
+    acctNote('acctResetMsg','密码已重置。新的恢复码：'+j.recovery+'（请保存）',false);
+  }).catch(function(){acctNote('acctResetMsg','网络异常，请稍后再试',true);});
+}
+(function(){
+  fetch('/api/auth',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.ok&&j.user){
+      ACCT.user=j.user;
+      var r=acctMerge(j.data);
+      if(r[0]||r[1])acctSaveNow(true);
+      acctPaint();
+    }
+  }).catch(function(){});
+})();
+window.openAcct=openAcct;window.closeAcct=closeAcct;window.acctTab=acctTab;window.acctSubmit=acctSubmit;window.acctLogout=acctLogout;window.acctImport=acctImport;window.acctResetToggle=acctResetToggle;window.acctDoReset=acctDoReset;window.acctScheduleSave=acctScheduleSave;
+
+window.openMyReqs=function(){if(!READY)return;openReq();setTimeout(function(){var w=$('myReqWrap');if(w)w.scrollIntoView({behavior:'smooth',block:'center'});renderMyReqs(true);},100);};
   window.clearMyReqs=function(){try{localStorage.removeItem(MY_KEY);}catch(e){}renderMyReqs(false);note('已清空本机求书记录');};
   window.enableReqNotify=function(){if(!window.Notification){note('当前浏览器不支持通知');return;}Notification.requestPermission().then(function(p){if(p==='granted'){localStorage.setItem('gsk_req_notify','1');note('已开启上线提醒');}else{note('未授权通知，仍会在页面角标提示');}}).catch(function(){note('通知开启失败');});};
   window.trackReq=function(){
