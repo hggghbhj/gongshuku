@@ -1284,8 +1284,7 @@ function runSearch(){
   renderCrumb();
   renderDocs(terms);
   go('list');
-  if(q&&q.trim().length>=2)loadFulltext();
-  renderFtHits();
+  if(q&&q.trim().length>=2)loadServerFt();else{var _fb=document.getElementById('ftHits');if(_fb)_fb.style.display='none';}
 }
 /* 列表状态暂存：从阅读器后退/返回时恢复筛选、页码和滚动位置 */
 function saveListState(){
@@ -1385,6 +1384,55 @@ function renderFtHits(showAll){
         var h=emptyBox.querySelector('h4'),p=emptyBox.querySelector('p');
         if(h)h.textContent='标题未命中，正文找到相关资料';
         if(p)p.textContent='已在上方列出正文命中的说明书，可直接点页码打开；也可以继续用下方入口查找同型号资料。';
+      }
+      var lc=document.getElementById('listCount');
+      if(lc)lc.textContent='标题 0 份 · 正文 '+hits.length+' 份';
+    }
+  }catch(e){}
+}
+/* ===== 全站正文检索（服务端 D1 FTS5，按需请求） ===== */
+var _ftSeq=0,_ftTimer=null,_ftServerReady=false;
+function loadServerFt(){
+  if(_ftTimer)clearTimeout(_ftTimer);
+  _ftTimer=setTimeout(function(){
+    var box=document.getElementById('ftHits');
+    var q=String(S.q||'').trim();
+    if(!box||q.length<2){if(box)box.style.display='none';return;}
+    var seq=++_ftSeq;
+    fetch('/api/ft?q='+encodeURIComponent(q)+'&limit=20',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      if(seq!==_ftSeq)return;
+      if(!j||!j.ok||!Array.isArray(j.hits)||!j.ready){loadFulltext();renderFtHits();return;}
+      _ftServerReady=true;
+      renderServerFt(j.hits);
+    }).catch(function(){if(seq===_ftSeq){loadFulltext();renderFtHits();}});
+  },350);
+}
+function renderServerFt(hits){
+  var box=document.getElementById('ftHits');
+  if(!box)return;
+  if(!hits||!hits.length){box.style.display='none';return;}
+  var terms=String(S.q).trim().toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+  var out='<div class="ft-h"><b>正文命中</b><span>全站正文库 · 命中 '+hits.length+' 份</span></div>';
+  hits.slice(0,20).forEach(function(h){
+    var d=null;
+    for(var i=0;i<DOCS.length;i++){if(DOCS[i].pdf===h.pdf){d=DOCS[i];break;}}
+    var href=d?docHref(d):('doc?pdf='+encodeURIComponent(h.pdf));
+    var pageHref='';
+    try{var rp=new URLSearchParams();rp.set('pdf',h.pdf||'');rp.set('title',h.t||'');rp.set('brand',h.b||'');rp.set('page',String(h.pg||1));pageHref='reader?'+rp.toString();}catch(e){}
+    out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(h.t||'说明书')+'</a>'
+      +(h.ocr?'<span class="ft-ocr" title="OCR 识别，可能有个别误差">OCR</span>':'')
+      +'<span class="ft-meta">'+esc(h.b||'')+(h.pg?' · <a class="ft-page" href="'+esc(pageHref)+'">第'+h.pg+'页</a>':'')+' · '+h.cnt+' 处</span>'
+      +'<p class="ft-snip">'+hl(h.sn||'',terms)+'</p></div>';
+  });
+  box.innerHTML=out;
+  box.style.display='block';
+  try{
+    if(S.cur&&!S.cur.length){
+      var emptyBox=document.querySelector('#docList .empty');
+      if(emptyBox){
+        var hh=emptyBox.querySelector('h4'),pp=emptyBox.querySelector('p');
+        if(hh)hh.textContent='标题未命中，正文找到相关资料';
+        if(pp)pp.textContent='已在上方列出正文命中的说明书，可直接点页码打开；也可以继续用下方入口查找同型号资料。';
       }
       var lc=document.getElementById('listCount');
       if(lc)lc.textContent='标题 0 份 · 正文 '+hits.length+' 份';
