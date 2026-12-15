@@ -207,6 +207,9 @@ jobs:
           python scripts/build_lite.py
           python scripts/build_head.py
 
+      - name: 标记来源失效文档（坏链打标）
+        run: python crawl/mark_dead.py
+
       - name: 生成标题速查索引
         run: python crawl/gen_title_index.py
 
