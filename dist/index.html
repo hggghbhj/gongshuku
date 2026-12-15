@@ -1563,10 +1563,12 @@ function renderServerFt(hits){
     for(var i=0;i<DOCS.length;i++){if(DOCS[i].pdf===h.pdf){d=DOCS[i];break;}}
     var href=d?docHref(d):('doc?pdf='+encodeURIComponent(h.pdf));
     var pageHref='';
-    try{var rp=new URLSearchParams();rp.set('pdf',h.pdf||'');rp.set('title',h.t||'');rp.set('brand',h.b||'');rp.set('page',String(h.pg||1));pageHref='reader?'+rp.toString();}catch(e){}
-    out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(h.t||'说明书')+'</a>'
+    var realT=(d&&d.t)?d.t:(cleanSnip(h.t)||'说明书');
+    var realB=(d&&d.b)?d.b:cleanSnip(h.b||'');
+    try{var rp=new URLSearchParams();rp.set('pdf',h.pdf||'');rp.set('title',realT);rp.set('brand',realB);rp.set('page',String(h.pg||1));pageHref='reader?'+rp.toString();}catch(e){}
+    out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(realT)+'</a>'
       +(h.ocr?'<span class="ft-ocr" title="OCR 识别，可能有个别误差">OCR</span>':'')
-      +'<span class="ft-meta">'+esc(h.b||'')+(h.pg?' · <a class="ft-page" href="'+esc(pageHref)+'">第'+h.pg+'页</a>':'')+' · '+h.cnt+' 处</span>'
+      +'<span class="ft-meta">'+esc(realB)+(h.pg?' · <a class="ft-page" href="'+esc(pageHref)+'">第'+h.pg+'页</a>':'')+' · '+h.cnt+' 处</span>'
       +(cleanSnip(h.sn)?'<p class="ft-snip">'+hl(cleanSnip(h.sn),terms)+'</p>':'<p class="ft-snip" style="color:#9aa3ad">该 PDF 文字层编码异常，摘要暂不展示</p>')+'</div>';
   });
   box.innerHTML=out;
