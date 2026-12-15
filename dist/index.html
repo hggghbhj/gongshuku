@@ -1313,13 +1313,13 @@ function docCard(d,terms){
   var cover='<div class="doc-cover" style="--ch:'+hueOf(d.b||d.t)+'"><span class="ph">'+esc((d.b||'资料').slice(0,2))+'</span>'
     +(cv?'<img loading="lazy" decoding="async" src="'+esc(cv)+'" alt="" onerror="this.remove()">':'')
     +'<i>'+(isPdf?'PDF':(fm?fm.toUpperCase():'资料'))+'</i></div>';
-  return '<div class="doc '+(isPdf?'direct':'')+'">'
+  return '<div class="doc '+((isPdf&&!dead)?'direct':'')+'">'
     +'<div class="doc-l">'+cover+'<div class="doc-info"><div class="doc-title"><a data-track="view" data-pdf="'+esc(d.pdf)+'" data-title="'+esc(d.t)+'" data-brand="'+esc(d.b||'')+'" href="'+esc(docHref(d))+'">'+hl(d.t,terms)+'</a></div>'
     +'<div class="doc-tags">'+tags.join('')+(needLogin(d.pdf)?'<span class="tag tag-nl">需登录</span>':'')+'</div>'
     +(d.sum?'<div class="doc-sum">'+(function(){var sm=canPreviewUrl(d.pdf)?d.sum:String(d.sum).replace('支持在线预览与下载','可前往官网下载页面获取').replace('支持在线预览','可前往官网获取');return hl(sm,terms||[]);})()+'</div>':'')
     +'<div class="doc-meta">'+meta.join('')+'</div></div></div>'
     +'<div class="doc-r">'+acts+'</div>'
-    +(dead?'<div class="badge-login" style="background:#fff7ed;color:#b45309;border-color:#fdba74">来源已失效 · 可求书</div>':(direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>'))
+    +(dead?'':(direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>'))
     +'</div>';
 }
 
