@@ -85,7 +85,7 @@ STEPS=[
  ("ABB电机",["python3","crawler_abb_motor.py"]),
  # 自动发现：轮转尝试 auto_brands.json 里的新品牌官网，成功即入库
  # limit 控制在 4 个/轮，单品牌 55 秒、整步 300 秒内收口，避免再因 480 秒超时被冷却。
- ("自动发现品牌",["python3","crawler_auto_brand.py","--limit","3","--budget","360","--per-brand","110"]),
+ ("自动发现品牌",["python3","crawler_auto_brand.py","--limit","6","--budget","700","--per-brand","95"]),
  # 开放式发现：Bing filetype:pdf 按品类滚雪球，自动识别新品牌/新文档
  ("搜索发现",["python3","crawler_web_pdf.py","--queries","6","--limit","20"]),
  # 通用采集：自动扫描 BRAND_SITES 中所有品牌官网，发现新说明书

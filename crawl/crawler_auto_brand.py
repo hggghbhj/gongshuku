@@ -448,7 +448,8 @@ def main():
         elif st.get("status") == "error":
             cool = 1 * 86400
         else:
-            cool = 3 * 86400
+            # 成功入库后 2 天复查一次，兼顾增量更新与候选池轮转速度
+            cool = 2 * 86400
         if a.force or now - last > cool:
             due.append((last, c))
     due.sort(key=lambda x: x[0])
