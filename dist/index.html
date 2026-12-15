@@ -770,6 +770,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
           <button data-s="dl" onclick="setSort('dl')">热度</button>
         </div>
       </div>
+      <div id="ftFault" class="ft-hits" style="display:none"></div>
       <div id="ftHits" class="ft-hits" style="display:none"></div>
       <div class="doclist" id="docList"></div>
       <div class="pager" id="pager"></div>
@@ -1335,7 +1336,7 @@ function runSearch(){
   renderCrumb();
   renderDocs(terms);
   go('list');
-  if(q&&q.trim().length>=2)loadServerFt();else{var _fb=document.getElementById('ftHits');if(_fb)_fb.style.display='none';}
+  if(q&&q.trim().length>=2){loadServerFt();renderFaultHits();}else{var _fb=document.getElementById('ftHits'),_ff=document.getElementById('ftFault');if(_fb)_fb.style.display='none';if(_ff)_ff.style.display='none';}
 }
 /* 列表状态暂存：从阅读器后退/返回时恢复筛选、页码和滚动位置 */
 function saveListState(){
@@ -1356,6 +1357,49 @@ function restoreListState(){
     return true;
   }catch(e){return false;}
 }
+/* ===== 故障码直查：输入 F0007 / 故障码7 直接定位到手册那页 ===== */
+var _faultData=null,_faultLoading=false;
+function faultQuery(q){
+  var s=String(q||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!s)return null;
+  var m=s.match(/^(?:故障码?|报警码?|错误码?|ERR|AL)?[:\-]?(?:F|E|AL)?0*(\d{1,3})$/);
+  if(!m)return null;
+  var hasWord=/故障|报警|错误|ERR|^[FE]\d|^AL\d/.test(s);
+  if(!hasWord)return null;
+  var num=parseInt(m[1],10);
+  if(!num||num>999)return null;
+  return num;
+}
+function loadFaults(cb){
+  if(_faultData){cb&&cb();return;}
+  if(_faultLoading)return;
+  _faultLoading=true;
+  fetch('data/faults.json').then(function(r){return r.json();}).then(function(j){_faultData=j;_faultLoading=false;cb&&cb();}).catch(function(){_faultLoading=false;});
+}
+function renderFaultHits(){
+  var box=document.getElementById('ftFault');
+  if(!box)return;
+  var num=faultQuery(S.q);
+  if(!num){box.style.display='none';return;}
+  loadFaults(function(){
+    var out=[],docs=(_faultData&&_faultData.docs)||[];
+    docs.forEach(function(d){
+      (d.faults||[]).forEach(function(f){
+        if(f.c===num)out.push({d:d,f:f});
+      });
+    });
+    if(!out.length){box.style.display='none';return;}
+    var code='F'+String(num).padStart(4,'0');
+    var html='<div class="ft-h"><b>故障码 '+code+'</b><span>命中 '+out.length+' 份手册 · 点页码直达</span></div>';
+    out.slice(0,12).forEach(function(x){
+      var rp='reader?pdf='+encodeURIComponent(x.d.pdf)+'&title='+encodeURIComponent(x.d.t||'')+'&brand='+encodeURIComponent(x.d.b||'')+'&page='+x.f.pg;
+      html+='<div class="ft-item"><a class="ft-title" href="'+rp+'">'+esc(x.d.b+' '+(x.d.m||'')+' · '+x.f.n)+'</a>'
+        +'<span class="ft-meta">'+esc(x.f.d||'')+' · <a class="ft-page" href="'+rp+'">第'+x.f.pg+'页</a></span></div>';
+    });
+    box.innerHTML=html;box.style.display='block';
+  });
+}
+
 /* ===== 站内 PDF 正文检索（试点，索引按需加载） ===== */
 var _ftLoading=false;
 function loadFulltext(){
@@ -1363,7 +1407,7 @@ function loadFulltext(){
   if(_ftLoading)return;
   _ftLoading=true;
   var s=document.createElement('script');
-  s.src='data/fulltext.js?v=h7fb357cd00bc';
+  s.src='data/fulltext.js?v=h1fd10ecf4c9b';
   s.async=true;
   s.onload=function(){_ftLoading=false;try{renderFtHits();}catch(e){}};
   s.onerror=function(){_ftLoading=false;};
@@ -1770,7 +1814,7 @@ function go(v){
     if(el)el.style.display=(x===v?'block':'none');
   });
   if(v==='home'){
-    var _ft=document.getElementById('ftHits');if(_ft)_ft.style.display='none';
+    var _ft=document.getElementById('ftHits'),_ff2=document.getElementById('ftFault');if(_ft)_ft.style.display='none';if(_ff2)_ff2.style.display='none';
     // 清除搜索状态，确保hero正常显示
     S.q='';S.types.clear();S.langs.clear();S.brands.clear();S.years.clear();S.pages.clear();S.tags.clear();S.pdfOnly=false;S.latestOnly=false;S.page=1;S.cur=[];
     ['qtop','qhome'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
