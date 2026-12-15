@@ -126,12 +126,6 @@
   "type": "说明书"
  },
  {
-  "key": "huibang",
-  "brand": "汇邦科技",
-  "home": "https://www.hbkj.com.cn/download-39-0-1.html",
-  "type": "说明书"
- },
- {
   "key": "omron",
   "brand": "欧姆龙",
   "home": "https://www.fa.omron.com.cn/",
@@ -141,12 +135,6 @@
   "key": "huazhong",
   "brand": "华中数控",
   "home": "https://huazhongcnc.com/portal/list/index/cid/73.html",
-  "type": "用户手册"
- },
- {
-  "key": "cincon",
-  "brand": "Cincon",
-  "home": "https://www.cincon.com/user-manual_en.php",
   "type": "用户手册"
  },
  {
@@ -184,6 +172,12 @@
   "brand": "研控自动化",
   "home": "https://www.yankong.com/download.html",
   "type": "产品手册"
+ },
+ {
+  "key": "huibang",
+  "brand": "汇邦科技",
+  "home": "https://www.hbkj.com.cn/download-39-0-1.html",
+  "type": "说明书"
  },
  {
   "key": "microsensor",
@@ -280,6 +274,12 @@
   "brand": "固高自动化",
   "home": "https://www.googoltech.com.cn/",
   "type": "说明书"
+ },
+ {
+  "key": "cincon",
+  "brand": "Cincon",
+  "home": "https://www.cincon.com/user-manual_en.php",
+  "type": "用户手册"
  },
  {
   "key": "shenler",
