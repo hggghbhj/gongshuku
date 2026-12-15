@@ -12,6 +12,7 @@ PATTERNS = [
     r"privacy|隐私|私隱|cookie|terms of (use|service)|使用条款|使用條款|免责声明|免責聲明|legal notice|法律声明",
     r"sustainab|可持续|可持續|esg|csr|annual report|年报|年報|financial report|财报|財報|environmental report",
     r"招聘|career|job opening|newsletter|press release|新闻稿|新聞稿|展会|展會|exhibition",
+    r"安装包|installer package|setup\.exe|\.exe$",
 ]
 LANG_ONLY = re.compile(r"^(en|eng|fr|de|es|it|jp|ja|kr|ko|cn|zh|tw|ru|pt|nl|pl|tr|ar|th|vi)$", re.I)
 
