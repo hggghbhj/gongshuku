@@ -15,9 +15,11 @@ def variants(code):
     if m:
         pre, num = m.group(1), m.group(2)
         out.add(pre + num); out.add(pre + num.zfill(4)); out.add(pre + num.zfill(3))
+        if not pre: out.add(num)
         if pre:
             out.add(pre + "." + num); out.add(pre + "-" + num)
-        out.add(num)
+        else:
+            out.add(num)
     return sorted(x for x in out if x)
 
 STYLE = """

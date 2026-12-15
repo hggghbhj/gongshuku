@@ -1378,7 +1378,7 @@ function faultQuery(q){
   var mm=b.match(/^([A-Z]{0,4})0*(\d{1,3})$/);
   if(mm){
     var pre=mm[1]||'F',num=mm[2];
-    out[pre+num]=1;out[pre+('000'+num).slice(-4)]=1;out[num]=1;out[pre+'.'+num]=1;out[pre+'-'+num]=1;
+    out[pre+num]=1;out[pre+('000'+num).slice(-4)]=1;if(!pre)out[num]=1;out[pre+'.'+num]=1;out[pre+'-'+num]=1;
   }
   return {cands:Object.keys(out),raw:raw};
 }

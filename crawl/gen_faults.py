@@ -40,7 +40,8 @@ def variants(code):
         if pre:
             out.add(pre + "." + num)
             out.add(pre + "-" + num)
-        out.add(num)
+        else:
+            out.add(num)
     return sorted(x for x in out if x)
 
 
