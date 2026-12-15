@@ -83,7 +83,7 @@ export async function onRequestPost({ request, env }) {
   try {
     await ensure(env.DB);
     await env.DB.prepare(
-      'INSERT INTO search_terms (term, hits, last_at) VALUES (?, 1, ?) ' +
+      'INSERT INTO search_terms (term, hits, last_at) SELECT ?, 1, ? WHERE (SELECT COUNT(*) FROM search_terms) < 200000 ' +
       'ON CONFLICT(term) DO UPDATE SET hits = search_terms.hits + 1, last_at = excluded.last_at'
     ).bind(term, new Date().toISOString()).run();
     return out({ ok: true });

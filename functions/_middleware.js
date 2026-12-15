@@ -46,6 +46,9 @@ function shouldCount(request, url) {
   if (/\.(js|css|png|jpe?g|webp|svg|ico|json|xml|txt|woff2?|map|pdf)$/i.test(p)) return false;
   const accept = request.headers.get('accept') || '';
   if (!accept.includes('text/html')) return false;
+  const mode = request.headers.get('sec-fetch-mode') || '';
+  const dest = request.headers.get('sec-fetch-dest') || '';
+  if (mode !== 'navigate' && dest !== 'document') return false;
   const ua = request.headers.get('user-agent') || '';
   if (!ua || BOT_RE.test(ua)) return false;
   return true;
@@ -57,8 +60,42 @@ async function recordVisit(db, vid) {
     visitSchemaReady = true;
   }
   const now = new Date().toISOString();
-  await db.prepare('INSERT INTO visits(day,vid,pv,first_at,last_at) VALUES(?1,?2,1,?3,?3) ON CONFLICT(day,vid) DO UPDATE SET pv=pv+1, last_at=?3')
-    .bind(cstDay(0), vid, now).run();
+  // 单日最多 3 万行，防止被脚本刷爆 D1 写入
+  try {
+    await db.prepare('INSERT INTO visits(day,vid,pv,first_at,last_at) SELECT ?1,?2,1,?3,?3 WHERE (SELECT COUNT(*) FROM visits WHERE day=?1) < 30000 ON CONFLICT(day,vid) DO UPDATE SET pv=pv+1, last_at=?3')
+      .bind(cstDay(0), vid, now).run();
+  } catch (e) {
+    await db.prepare('INSERT INTO visits(day,vid,pv,first_at,last_at) VALUES(?1,?2,1,?3,?3) ON CONFLICT(day,vid) DO UPDATE SET pv=pv+1, last_at=?3')
+      .bind(cstDay(0), vid, now).run();
+  }
+}
+
+
+// ===== 后台登录限速（D1，按 IP 哈希计数）=====
+let guardReady = false;
+async function ipKey(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
+    return Array.from(new Uint8Array(buf)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return 'na'; }
+}
+async function guardCheck(env, key) {
+  if (!env.DB || !key) return false;
+  if (!guardReady) {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_guard (ip TEXT NOT NULL, ts INTEGER NOT NULL)').run();
+    await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_admin_guard ON admin_guard(ip, ts)').run();
+    guardReady = true;
+  }
+  const row = await env.DB.prepare('SELECT COUNT(*) AS c FROM admin_guard WHERE ip = ?1 AND ts > ?2').bind(key, Date.now() - 10 * 60e3).first();
+  return !!(row && row.c >= 10);
+}
+async function guardFail(env, key) {
+  if (!env.DB || !key) return;
+  try {
+    await env.DB.prepare('INSERT INTO admin_guard(ip, ts) VALUES(?1, ?2)').bind(key, Date.now()).run();
+    if (Math.random() < 0.05) await env.DB.prepare('DELETE FROM admin_guard WHERE ts < ?1').bind(Date.now() - 86400e3).run();
+  } catch (e) {}
 }
 
 function adminChallenge(message, status = 401) {
@@ -76,12 +113,17 @@ function adminChallenge(message, status = 401) {
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
-  if (ADMIN_PATHS.has(url.pathname)) {
+  if (ADMIN_PATHS.has(url.pathname) || url.pathname.startsWith('/api/admin/')) {
     const pass = context.env.ADMIN_PASS || '';
     if (!pass) return adminChallenge('后台未配置访问口令，已默认关闭。', 503);
+    const key = await ipKey(context.request);
+    if (await guardCheck(context.env, key)) {
+      return new Response('尝试次数过多，请 10 分钟后再试。', { status: 429, headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '600' } });
+    }
     const cred = decodeBasic(context.request);
     const user = context.env.ADMIN_USER || 'admin';
     if (!cred || !same(cred.user, user) || !same(cred.pass, pass)) {
+      await guardFail(context.env, key);
       return adminChallenge('需要管理员账号才能访问。');
     }
     const res = await context.next();
