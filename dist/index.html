@@ -1259,6 +1259,7 @@ function coverOf(d){
   return m?('/covers/'+m[1]+'.jpg'):'';
 }
 function docCard(d,terms){
+  const dead=!!(d.dead||(window.BAD_URLS&&window.BAD_URLS[d.pdf]));
   const direct=!!d.pdf;
   const fm=(direct&&d.pdf)?((d.pdf.toLowerCase().split('?')[0].match(/\.([a-z0-9]+)$/)||[])[1]||''):'';
   const isArc=['zip','rar','7z','gz'].indexOf(fm)>=0;
@@ -1272,7 +1273,7 @@ function docCard(d,terms){
   tags.push('<span class="tag type">'+esc(d.ty)+'</span>');
   if(d.v)tags.push('<span class="tag ver">'+esc(d.v)+'</span>');
   if(d.latest)tags.push('<span class="tag latest">最新版</span>');
-  if(d.dead)tags.push('<span class="tag" style="background:#fff7ed;color:#b45309;border:1px solid #fdba74">来源失效</span>');
+  if(dead)tags.push('<span class="tag" style="background:#fff7ed;color:#b45309;border:1px solid #fdba74">来源失效</span>');
   if(d.l==='英文')tags.push('<span class="tag lang">EN</span>');
   else if(d.l==='中文')tags.push('<span class="tag lang">中</span>');
   else if(d.l==='日文')tags.push('<span class="tag lang">日</span>');
@@ -1288,7 +1289,7 @@ function docCard(d,terms){
   }else if(d._dl)meta.push('<span>'+ICON.hit+d._dl+'</span>');
   meta.push('<span>来源：'+esc(d.src)+'</span>');
   let acts='';
-  if(d.dead){
+  if(dead){
     acts+='<button class="btn btn-pdf" onclick="try{openReq('+JSON.stringify(d.t||'').replace(/"/g,'&quot;')+')}catch(e){}">'+ICON.pdf+'求这本书</button>';
     acts+='<a class="btn btn-dl" href="'+esc(docHref(d))+'">查看详情</a>';
   }else if(direct){
@@ -1317,7 +1318,7 @@ function docCard(d,terms){
     +(d.sum?'<div class="doc-sum">'+(function(){var sm=canPreviewUrl(d.pdf)?d.sum:String(d.sum).replace('支持在线预览与下载','可前往官网下载页面获取').replace('支持在线预览','可前往官网获取');return hl(sm,terms||[]);})()+'</div>':'')
     +'<div class="doc-meta">'+meta.join('')+'</div></div></div>'
     +'<div class="doc-r">'+acts+'</div>'
-    +(d.dead?'<div class="badge-login" style="background:#fff7ed;color:#b45309;border-color:#fdba74">来源已失效 · 可求书</div>':(direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>'))
+    +(dead?'<div class="badge-login" style="background:#fff7ed;color:#b45309;border-color:#fdba74">来源已失效 · 可求书</div>':(direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>'))
     +'</div>';
 }
 
