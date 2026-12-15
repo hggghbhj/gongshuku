@@ -359,14 +359,16 @@
       jget('/data/link_audit.json?cb='+Date.now()),
       jget('/data/health_report.json?cb='+Date.now()),
       jget('/data/fulltext_meta.json?cb='+Date.now()),
-      jget('/data/tag_audit.json?cb='+Date.now())
+      jget('/data/tag_audit.json?cb='+Date.now()),
+      jget('/data/quick-stats.json?cb='+Date.now())
     ]).then(function(res){
-      var status=res[0]||{}, stats=res[1]||{}, badMap=res[2]||{}, audit=res[3]||{}, report=res[4]||{}, ft=res[5]||{}, tag=res[6]||{};
-      var steps=stats.steps||{}, ok=0, skip=0, fail=0, failItems=[], allItems=[];
+      var status=res[0]||{}, stats=res[1]||{}, badMap=res[2]||{}, audit=res[3]||{}, report=res[4]||{}, ft=res[5]||{}, tag=res[6]||{}, qs=res[7]||{};
+      var steps=stats.steps||{}, ok=0, skip=0, retry=0, fail=0, failItems=[], allItems=[];
       Object.keys(steps).forEach(function(k){
         var v=String(steps[k]||'');
         if(v==='ok'){ok++;allItems.push({k:k,v:v,cls:'ok'})}
         else if(v.indexOf('skip')===0){skip++;allItems.push({k:k,v:v,cls:'skip'})}
+        else if(v.indexOf('retrying')===0){retry++;allItems.push({k:k,v:v,cls:'skip'})}
         else{fail++;failItems.push({k:k,v:v,cls:'fail'});allItems.push({k:k,v:v,cls:'fail'})}
       });
       var badCount=Object.keys(badMap||{}).length;
@@ -382,14 +384,15 @@
         '<div class="crawl-stat"><b>'+autoTotal+'</b><span>自动采集库</span></div>'+
         '<div class="crawl-stat"><b>'+preview+'</b><span>可在线预览</span></div>'+
         '<div class="crawl-stat"><b>'+newCount+'</b><span>本次新增</span></div>'+
-        '<div class="crawl-stat"><b style="color:'+(fail?'var(--red)':'var(--green)')+'">'+ok+' / '+fail+'</b><span>自动品牌正常 / 异常</span></div>'+
+        '<div class="crawl-stat"><b>'+Number(qs.brands||0).toLocaleString('zh-CN')+'</b><span>收录品牌</span></div>'+
+        '<div class="crawl-stat"><b style="color:'+(fail?'var(--red)':'var(--green)')+'">'+ok+' / '+fail+'</b><span>采集任务正常 / 异常</span></div>'+
         '<div class="crawl-stat"><b style="color:'+(badCount?'var(--red)':'var(--green)')+'">'+badCount.toLocaleString('zh-CN')+'</b><span>确认坏链</span></div>'+
         '<div class="crawl-stat"><b>'+Number(ft.docs||0).toLocaleString('zh-CN')+'</b><span>正文索引 / OCR '+Number(ft.ocr||0).toLocaleString('zh-CN')+'</span></div>'+
         '<div class="crawl-stat"><b>'+Number(tag.no_tag||0).toLocaleString('zh-CN')+' / '+Number(tag.multi_tag||0).toLocaleString('zh-CN')+'</b><span>无标签 / 多标签</span></div>';
       var failHtml=failItems.length?('<div class="crawl-chips">'+failItems.slice(0,40).map(function(x){return '<span class="crawl-chip fail"><i></i>'+esc(x.k)+' · '+esc(x.v)+'</span>'}).join('')+'</div>'):'';
       var allHtml=allItems.map(function(x){return '<span class="crawl-chip '+x.cls+'"><i></i>'+esc(x.k)+' · '+esc(x.v)+'</span>'}).join('');
-      stepsEl.innerHTML='<div class="status '+(fail?'err':'ok')+'">自动采集品牌：正常 '+ok+' 个，跳过 '+skip+' 个，异常 '+fail+' 个</div>'+failHtml+
-        (allItems.length?'<details class="crawl-details"><summary>全部品牌状态（'+allItems.length+'）</summary><div class="crawl-chips">'+allHtml+'</div></details>':'');
+      stepsEl.innerHTML='<div class="status '+(fail?'err':'ok')+'">采集任务：正常 '+ok+' 个，重试 '+retry+' 个，跳过 '+skip+' 个，异常 '+fail+' 个 · 收录品牌 '+Number(qs.brands||0)+' 个（含自动发现）</div>'+failHtml+
+        (allItems.length?'<details class="crawl-details"><summary>全部采集任务（'+allItems.length+'）</summary><div class="crawl-chips">'+allHtml+'</div></details>':'');
       var checked=audit.total_checked||audit.checked||report.total||0;
       var nb=stats.new_by_brand||{}; var nbParts=[];
       Object.keys(nb).forEach(function(k){var n=Number(nb[k]||0);if(n)nbParts.push(k+' '+n)});
