@@ -118,6 +118,16 @@
 
   <section class="panel">
     <div class="toolbar">
+      <h2 style="margin:0">用户量</h2>
+      <div class="filter"><button id="userRefresh">刷新</button></div>
+    </div>
+    <p class="hint">只统计站内轻量账号（用户名注册，不含游客浏览）。今日与近 7 日按北京时间 0 点切分。</p>
+    <div class="crawl-stats" id="userStats" style="grid-template-columns:repeat(5,minmax(0,1fr))">正在读取…</div>
+    <div class="status" id="userMeta"></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
       <h2 style="margin:0">热门搜索</h2>
       <span class="hint" id="hotTermsMeta">只统计关键词，不记录 IP</span>
     </div>
@@ -342,6 +352,29 @@
     if(healthVisible.length>250)html+='<div class="empty">还有 '+(healthVisible.length-250)+' 条未显示，请用筛选缩小范围</div>';
     $('healthList').innerHTML=html;
   }
+
+  function loadUsers(){
+    var box=$('userStats'), meta=$('userMeta');
+    box.textContent='正在读取…'; meta.textContent='';
+    api('/api/admin/users?cb='+Date.now()).then(function(x){
+      if(!x.ok||!x.j||!x.j.ok){
+        box.innerHTML='<div class="crawl-stat"><b>--</b><span>读取失败</span></div>';
+        meta.className='status err'; meta.textContent=(x.status===401||x.status===403)?'登录已失效，请刷新页面重新输入管理员账号':'读取失败（HTTP '+x.status+'）'; return;
+      }
+      var d=x.j;
+      box.innerHTML=
+        '<div class="crawl-stat"><b>'+Number(d.total||0).toLocaleString('zh-CN')+'</b><span>注册用户总数</span></div>'+
+        '<div class="crawl-stat"><b>'+Number(d.today||0).toLocaleString('zh-CN')+'</b><span>今日新增</span></div>'+
+        '<div class="crawl-stat"><b>'+Number(d.week||0).toLocaleString('zh-CN')+'</b><span>近 7 日新增</span></div>'+
+        '<div class="crawl-stat"><b>'+Number(d.active7||0).toLocaleString('zh-CN')+'</b><span>近 7 日登录过</span></div>'+
+        '<div class="crawl-stat"><b>'+Number(d.sessions||0).toLocaleString('zh-CN')+'</b><span>当前有效登录</span></div>';
+      var max=1; (d.series||[]).forEach(function(r){if(r.c>max)max=r.c});
+      var bars=(d.series||[]).map(function(r){var h=Math.round(r.c/max*44);return '<div title="'+r.d+' · '+r.c+' 人" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:56px"><i style="display:block;width:60%;background:#bfdbfe;border-radius:3px 3px 0 0;height:'+Math.max(h,2)+'px"></i><span style="font-size:9px;color:#94a3b8;margin-top:2px">'+r.d.slice(5)+'</span></div>'}).join('');
+      meta.className='status ok';
+      meta.innerHTML='按注册时间统计最近 14 天<div style="display:flex;gap:4px;align-items:flex-end;max-width:420px;margin-top:6px">'+bars+'</div>';
+    }).catch(function(){box.innerHTML='<div class="crawl-stat"><b>--</b><span>读取失败</span></div>';meta.className='status err';meta.textContent='网络异常'});
+  }
+  $('userRefresh').onclick=loadUsers;
   $('healthRefresh').onclick=loadHealth;
   $('healthFilter').onchange=renderHealth;
   $('healthSearch').oninput=renderHealth;
@@ -453,7 +486,7 @@
   $('refresh').onclick=load;
   $('statusFilter').onchange=load;
   $('list').addEventListener('click',function(e){var b=e.target.closest('[data-act=save]');if(b)save(b.closest('.ticket-card'))});
-  loadCrawl();load();loadFix();loadHealth();loadHotTerms();loadHotReqs();
+  loadCrawl();loadUsers();load();loadFix();loadHealth();loadHotTerms();loadHotReqs();
 })();
 </script>
 </body>

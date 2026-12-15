@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""剔除与设备说明书无关的企业合规/法务/语言碎片类 PDF 条目。
+"""剔除与设备说明书无关的企业合规/法务/语言碎片/安装包类 PDF 条目（dist 与 crawl 暂存同时处理）。
 
 用法：python3 crawl/filter_noise.py [--dry-run]
 """
@@ -28,6 +28,7 @@ def is_noise(title):
 def main():
     dry = "--dry-run" in sys.argv
     files = sorted(glob.glob(os.path.join(ROOT, "dist", "data", "docs-*.js")))
+    files += sorted(glob.glob(os.path.join(ROOT, "crawl", "docs-*.js")))
     total = removed = 0
     for path in files:
         s = open(path, encoding="utf-8").read()

@@ -71,9 +71,9 @@
 /sw.js
   Cache-Control: no-cache
 
-# 数据分片：1 小时缓存（采集每 3 小时更新），可离线回退
+# 数据分片：5 分钟缓存，删除/下架能较快生效
 /data/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=300, must-revalidate
 
 # PDF文件：CORS允许PDF.js跨域加载 + 长期缓存
 /pdfs/*
