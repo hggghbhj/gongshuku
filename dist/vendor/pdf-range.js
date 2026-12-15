@@ -5,7 +5,7 @@
 // 必须等 PDF.js 调用 requestDataRange(begin,end) 后，再把对应数据 onDataRange 给它，
 // 否则 PDF.js 会丢弃「未请求就到达」的数据而永久等待。
 (function(){
-  const RANGE_CHUNK = 262144;   // 256KB
+  const RANGE_CHUNK = 524288;   // 512KB：少一轮往返，弱网首屏更快
   const INIT_PREFETCH = 1;      // 首块就绪后只预取 1 块，降低小厂源站并发限流
   const SLIDE_AHEAD = 1;        // 只向前多取 1 块，避免滑窗滚雪球导致整份文件被拉完
   const MAX_CONCURRENCY = 3;    // 小厂源站对 6 并发容易 502，压到 3
