@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """把各品牌 manifest 转成前端 DOCS 记录，输出 docs-3.js（官网免费直链数据）。"""
-import json,os,re,time,glob,urllib.parse
+import json,os,re,sys,time,glob,urllib.parse
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from urlnorm import normalize_pdf
 
 BRANDS={
  "coolmay":{"b":"顾美科技","page":"http://www.coolmay.com","ty_default":"使用手册"},
@@ -269,7 +271,9 @@ def rec(b,page,ty,t,d,v,u,size,pages,cat="",ct=""):
 out=[]
 
 def _fix_local(u):
-    return u.replace("/data/pdf/","/pdfs/") if isinstance(u,str) else u
+    if not isinstance(u,str): return u
+    u=normalize_pdf(u)
+    return u.replace("/data/pdf/","/pdfs/")
 
 def load(brand):
     fn=brand+"_manifest.json"
