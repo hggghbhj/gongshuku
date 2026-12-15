@@ -22,6 +22,16 @@
       let T = null;
       const abortCtl = new AbortController();
       fetch(url, { headers: { 'Range': 'bytes=0-' + (RANGE_CHUNK - 1) }, signal: abortCtl.signal }).then(function(r){
+        if(r.status === 200){
+          // 服务器忽略 Range 直接返回整包：把这一份读下来交给 PDF.js，
+          // 避免上层回退时再整包下载一次（Pages 上的普通 PDF 就是这种情况）。
+          return r.arrayBuffer().then(function(ab){
+            const err = new Error('no-range');
+            err.code = 'NO_RANGE_FULL';
+            err.buffer = ab;
+            throw err;
+          });
+        }
         if(r.status !== 206){ reject(new Error('no-range')); return; }
         const cr = r.headers.get('Content-Range') || '';
         const m = /\/(\d+)\s*$/.exec(cr);
@@ -129,6 +139,10 @@
     }, extra || {});
     let transport = null;
     try { transport = await makeRangeTransport(pdfjsLib, url); } catch(e){
+      // 服务器返回整包：复用已经下载的 buffer，不再重复请求
+      if (e && e.code === 'NO_RANGE_FULL' && e.buffer) {
+        return pdfjsLib.getDocument(Object.assign({ data: new Uint8Array(e.buffer) }, base));
+      }
       // 源站直接拒绝（5xx/403）时，没必要再用整份 URL 重试一次，否则要白等十几秒
       const m = String(e && e.message || e);
       if (/chunk (4\d\d|5\d\d)|no-range/.test(m)) {
