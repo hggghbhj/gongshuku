@@ -89,6 +89,15 @@ def main():
 
     docs = load_docs()
     refs = collect_pdf_refs(docs)
+    # 故障码库引用的手册也要进部署包
+    try:
+        fd = json.load(open(os.path.join(DIST, "data", "faults.json"), encoding="utf-8"))
+        for d in fd.get("docs", []):
+            u = str(d.get("pdf") or "").strip()
+            if u.startswith("/pdfs/"):
+                refs.add(u[len("/pdfs/"):])
+    except Exception:
+        pass
     os.makedirs(os.path.join(out, "pdfs"), exist_ok=True)
     linked, missing = 0, []
     for ref in sorted(refs):

@@ -37,12 +37,25 @@ def refs_from_docs():
     return refs
 
 
+def refs_from_faults():
+    refs = set()
+    try:
+        fd = json.load(open(os.path.join(DIST, "data", "faults.json"), encoding="utf-8"))
+    except Exception:
+        return refs
+    for d in fd.get("docs", []):
+        u = str(d.get("pdf") or "")
+        if u.startswith("/pdfs/"):
+            refs.add(u[6:].split("?")[0].split("#")[0])
+    return refs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-part-mb", type=int, default=400)
     args = ap.parse_args()
 
-    refs = refs_from_docs()
+    refs = refs_from_docs() | refs_from_faults()
     files, missing, total = [], [], 0
     for r in sorted(refs):
         p = os.path.join(DIST, "pdfs", r)
