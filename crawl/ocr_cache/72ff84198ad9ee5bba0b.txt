@@ -1,0 +1,623 @@
+[第1页] MOONS’
+
+ 
+
+STEPPING MOTOR
+SPECIFICATION
+
+ 
+
+ 
+
+ 
+
+MOONS’ MODEL
+25PMO048L8-01401 4
+
+1.
+
+RATED CHARACTERISTICS AND CONDITIONS
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+4611120001909
+REV DESCRIPTION DATE
+A FIRST ISSUED 2016.12.21
+B Rear panel and Detent Torque 小 2017.11.20
+区 Cover changed A 2019.02.28
+D Electrical characteristics and P/N changed 8 2019.05.05
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+SHANGHAI MOONS’ ELECTRIC CO., LTD.
+
+North Minhang Industrial Park District
+168 Mingjia Rd.
+Shanghai, China
+
+NO. ITEM SPECIFICATION REMARK
+1.1 | Rated Voltage 12V DC
+
+1.2 | Constant Current 0.35A/Phase Chopper Drive IC
+1.3. | Phase Number Two (2) Phases A&B
+
+1.4 | Step Angle 75° Full-Step
+
+1.5 | Excitation Method Bipolar Full-Step
+
+1.6 | Insulation Class Class B
+2. ELECTRICAL CHARACTERISTICS 4
+
+NO. ITEM SPECIFICATION REMARK
+2.1 | Resistance per Phase 140 £10% @ 25°C
+
+2.2 | Inductance per Phase 13mH +20% 1 kHz 1V rms
+
+2.3 | Holding Torque 270gcm min. Two-Phase On
+
+2.4 | Detent Torque 45 gcm max
+
+2.5 | Dynamic Pull-in Torque 170gcem min. 400 pps Full-Step
+2.6 | Dynamic Pull- in Torque 145gcm min. 600 pps Full-Step
+2.7 | Dynamic Pull- out Torque | 170gcm min. 400 pps Full-Step
+2.8 | Dynamic Pull-out Torque 129gcm min. 800 pps Full-Step
+2.9 | Pull-in Pulse Rate 1100 pps min. No Load Full-Step
+2.10 | Step Angle Accuracy 7.5" 7% @1 pps Full-Step
+2.11 | Insulation Resistance 100 MQ min. Case-lead DC500V
+2.12 | Dielectric Strength Leak Current 3mA max. Case-lead AC600V 1 sec.
+
+Temperature Rise 80K max. Two phase on On75x75x2T Plate
+Direction of Rotation CW & CCW Seen from Flange Side
+
+[第2页] 3. MECHANICAL CHARACTERISTICS
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+NO. ITEM SPECIFICATION REMARK
+3.1. | Radial Shaft Loading 5N Max
+3.2 | Axial Shaft Loading 1N Max
+3.3 | Radial Shaft Play 0.05mm Max @500G
+3.4 | Axial Shaft Play 0.6mm Max @500G
+3.5 | Mass Approximate 39g
+3.6 | Rotor Inertia Approximate 0.85gcm2
+4. OPERATING CONDITIONS
+NO. ITEM SPECIFICATION REMARK
+4.1 | Operating Temperature -20°C ~ +50°C
+4.2 | Operating Humidity 15 ~ 85% RH No Condensation
+4.3 | Storage Temperature -30°C ~ +70°C
+4.4 | Storage Humidity 15 ~ 85% RH No Condensation
+5. RELIABILITY AND WARRANTY
+NO. SPECIFICATION REMARKS
+1. Normal Operating Conditions
+2. Full-Step @600RPM, Rated voltage, Rated current and
+5.1 | 3,000 Hours min. Rated load.
+3. No Unusual Vibration & Noise
+4. Satisfactory Electrical & Mechanical Characteristics
+Satisfactory 1. Vibration Test at Motor
+5.2. | Electrical & Mechanical 2. 0~ 100 Hz Sweep for 5 Minutes
+Characteristics 3. 1.5 mm, 3 Directional Amplitude for 30 Minutes
+Satisfactory 1. Shock Test at Package
+5.3 | Electrical & Mechanical 2. 306, 3 Directions each for 1 time
+Characteristics
+6. REMARKS
+6.1 | An abnormal operation may extremely shorten the performance or service life.
+6.2 | Do not hold the motor by lead wire or PCB.
+63 The motor is subject to change for improving the performance within the range satisfying
+| its specification.
+
+ 
+
+250
+
+= 200
+
+150
+
+100
+
+Pult-in & Pullout Torque (g-cm
+
+on
+Qo
+
+ 
+
+ 
+
+MOONS' PM STEPPING MOTOR CHARACTERISTICS
+
+25PM048L8-01401 (Rev.D
+
+(J3540MDriver
+
+ 
+
+(JRated Voltage 12V (iConstantCurrent0.354 (JBipolar ()Ful-Step
+
+ 
+
+ 
+
+ 
+
+ 
+
+t-as— PULL-GUT
+
+—# PULL-IN
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+200
+
+400
+
+600 800 1000
+Pulse Rate (pps)
+
+1200
+
+1400
+
+[第3页] 38.6 17
+
+32+0.2 1.5 六
+
+MARK ING 0.6
+(SEE DETAIL A)
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+DETAIL A:
+
+ 
+
+ 
+
+MOONS’
+25PM048L8.01401 ZA
+
+.01
+
+| 一-一 DoNS' 型号与第三行内容
+Data Matrix ECC 200
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+2-3. 2
+
+ 
+
+ 7-0.05
+0
+
+中
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+如
+从
+
+©
+
+|
+©:
+中25
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+CD Seria No.
+7 TA ol 10士0.5 二|
+,Week
+ WWE _11.1+0.5 panes |
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+|
+|
+3,50, 5
+
+200+ 10
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+fy CONNECTOR PIN LOCATION
+HOUSING TYPE: JST PHR-4
+
+= CCW CW
+CONTACT TYPE: JST SPH-002-PO. 5S PINNO. | COLOR | “(spn FROM FLANGE SIDE)
+
+BLACK |ON ON | ON
+BROWN ON |ON
+ORANGE | ON | on ON
+
+YELLOW ON | ON
+
+ 
+
+ 
+
+PHASE
+
+ 
+
+>
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+人mb|一
+wl] wo | >|
+
+ 
+
+ 
+
+单位 Unit: 毫米 中 LY Scale: 1:1 a
+
+ 
+
+ 
+
+Frat encie matted + 侈
+
+TERE MAE Aa Standard
+
+ 
+
+ 
+
+Electrical characteristics and P/N changed 19.05.05] Tolerances for linear and angular dimensions
+without individual tolerance indications Technology
+Cover changed A 19.02.28) — @B/T 1804-m eqy 180 2768-1: m
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+individual tolerance indications
+原始版本0riginal revision 16.12.21] GB/T 1184-K eqv 180 2768-2: K Design
+
+ 
+
+ 
+
+D
+C
+B | Rear panel and Detent Torque changed 企 17, 11. 20 | 人 features without | Check
+A
+
+电机接线图
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+备 注 Remarks Rev. 更改记录 Record for Changing Date | UNLESS OTHERWISE SPECIFIED TYPE: 25PM048L8-01401
+
+ 
+
+| 2 3 | 4 | 5 | 6 7 | 8
