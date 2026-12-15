@@ -628,5 +628,47 @@
   "found": 19,
   "added": 0,
   "time": "2026-12-15 17:47:31"
+ },
+ "microsensor": {
+  "ts": 1797338145.2807117,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-15 20:35:45"
+ },
+ "banner": {
+  "ts": 1797338145.2807117,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-15 20:36:46"
+ },
+ "coolmay": {
+  "ts": 1797338145.2807117,
+  "status": "partial",
+  "found": 13,
+  "added": 0,
+  "time": "2026-12-15 20:38:13"
+ },
+ "simphoenix": {
+  "ts": 1797338145.2807117,
+  "status": "ok",
+  "found": 28,
+  "added": 5,
+  "time": "2026-12-15 20:39:23"
+ },
+ "lazzen": {
+  "ts": 1797338145.2807117,
+  "status": "ok",
+  "found": 10,
+  "added": 2,
+  "time": "2026-12-15 20:40:02"
+ },
+ "easydrive": {
+  "ts": 1797338145.2807117,
+  "status": "partial",
+  "found": 11,
+  "added": 0,
+  "time": "2026-12-15 20:41:16"
  }
 }
