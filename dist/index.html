@@ -1402,11 +1402,11 @@ function renderFaultHits(){
       });
     });
     if(!out.length){box.style.display='none';return;}
-    var codeLabel=function(f){return /^\d+$/.test(String(f.c))?('F'+('000'+f.c).slice(-4)):String(f.c);};
-    var html='<div class="ft-h"><b>故障码 '+codeLabel(out[0].f)+'</b><span>命中 '+out.length+' 份手册 · 点页码直达</span></div>';
+    var codeLabel=function(f,br){if(/ABB|ACS/i.test(String(br||'')))return String(f.c);return /^\d+$/.test(String(f.c))?('F'+('000'+f.c).slice(-4)):String(f.c);};
+    var html='<div class="ft-h"><b>故障码 '+codeLabel(out[0].f,out[0].d.b)+'</b><span>命中 '+out.length+' 份手册 · 点页码直达</span></div>';
     out.slice(0,12).forEach(function(x){
       var rp='reader?pdf='+encodeURIComponent(x.d.pdf)+'&title='+encodeURIComponent(x.d.t||'')+'&brand='+encodeURIComponent(x.d.b||'')+'&page='+x.f.pg;
-      html+='<div class="ft-item"><a class="ft-title" href="'+rp+'">'+esc(x.d.b+' '+(x.d.m||'')+' · '+codeLabel(x.f)+(x.f.n?' '+x.f.n:''))+'</a>'
+      html+='<div class="ft-item"><a class="ft-title" href="'+rp+'">'+esc(x.d.b+' '+(x.d.m||'')+' · '+codeLabel(x.f,x.d.b)+(x.f.n?' '+x.f.n:''))+'</a>'
         +'<span class="ft-meta">'+esc(x.f.d||'')+' · <a class="ft-page" href="'+rp+'">第'+x.f.pg+'页</a></span></div>';
     });
     box.innerHTML=html;box.style.display='block';
