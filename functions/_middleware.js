@@ -24,6 +24,43 @@ function same(a, b) {
   return out === 0;
 }
 
+
+// ===== 访客统计（第一方 Cookie + D1 按天去重）=====
+const VISIT_COOKIE = 'gsk_v';
+const BOT_RE = /bot|crawl|spider|slurp|headless|python-requests|curl\/|wget|scrapy|httpclient|okhttp|java\/|go-http/i;
+let visitSchemaReady = false;
+
+function getCookie(request, name) {
+  const raw = request.headers.get('Cookie') || '';
+  const m = raw.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+  return m ? m[1] : '';
+}
+function cstDay(offsetDays = 0) {
+  const now = Date.now() + 8 * 3600e3 - offsetDays * 86400e3;
+  return new Date(now).toISOString().slice(0, 10);
+}
+function shouldCount(request, url) {
+  if (request.method !== 'GET') return false;
+  const p = url.pathname;
+  if (p.startsWith('/api/') || p.startsWith('/pdfs/') || p.startsWith('/vendor/') || ADMIN_PATHS.has(p)) return false;
+  if (/\.(js|css|png|jpe?g|webp|svg|ico|json|xml|txt|woff2?|map|pdf)$/i.test(p)) return false;
+  const accept = request.headers.get('accept') || '';
+  if (!accept.includes('text/html')) return false;
+  const ua = request.headers.get('user-agent') || '';
+  if (!ua || BOT_RE.test(ua)) return false;
+  return true;
+}
+async function recordVisit(db, vid) {
+  if (!visitSchemaReady) {
+    await db.prepare('CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, vid TEXT NOT NULL, pv INTEGER NOT NULL DEFAULT 1, first_at TEXT NOT NULL, last_at TEXT NOT NULL, PRIMARY KEY(day,vid))').run();
+    await db.prepare('CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(day)').run();
+    visitSchemaReady = true;
+  }
+  const now = new Date().toISOString();
+  await db.prepare('INSERT INTO visits(day,vid,pv,first_at,last_at) VALUES(?1,?2,1,?3,?3) ON CONFLICT(day,vid) DO UPDATE SET pv=pv+1, last_at=?3')
+    .bind(cstDay(0), vid, now).run();
+}
+
 function adminChallenge(message, status = 401) {
   return new Response(message, {
     status,
@@ -67,6 +104,20 @@ export async function onRequest(context) {
         headers: { Location: dest.toString(), 'Cache-Control': 'no-store', Vary: 'User-Agent' }
       });
     }
+  }
+  if (shouldCount(context.request, url) && context.env.DB) {
+    let vid = getCookie(context.request, VISIT_COOKIE);
+    let fresh = false;
+    if (!/^[a-f0-9]{16,40}$/i.test(vid)) {
+      vid = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+      fresh = true;
+    }
+    const db = context.env.DB;
+    const task = recordVisit(db, vid).catch(() => {});
+    if (context.waitUntil) context.waitUntil(task); else await task;
+    const res = await context.next();
+    if (fresh) res.headers.append('Set-Cookie', VISIT_COOKIE + '=' + vid + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax');
+    return res;
   }
   return context.next();
 }

@@ -49,6 +49,20 @@ export async function onRequestGet({ request, env }) {
       db.prepare('SELECT COUNT(*) AS c FROM users WHERE last_login >= ?1').bind(weekStart).first(),
       db.prepare('SELECT COUNT(*) AS c FROM sessions WHERE expires_at > ?1').bind(nowIso).first()
     ]);
+    let visit = { today_uv: 0, today_pv: 0, week_uv: 0, total_uv: 0, series: [] };
+    try {
+      const day = cstDayStart(0).slice(0, 10);
+      const weekDay = cstDayStart(7).slice(0, 10);
+      const [tuv, tpv, wuv, auv] = await Promise.all([
+        db.prepare('SELECT COUNT(*) AS c FROM visits WHERE day = ?1').bind(day).first(),
+        db.prepare('SELECT COALESCE(SUM(pv),0) AS c FROM visits WHERE day = ?1').bind(day).first(),
+        db.prepare('SELECT COUNT(DISTINCT vid) AS c FROM visits WHERE day >= ?1').bind(weekDay).first(),
+        db.prepare('SELECT COUNT(DISTINCT vid) AS c FROM visits').first()
+      ]);
+      const vr = await db.prepare('SELECT day, COUNT(*) AS uv, COALESCE(SUM(pv),0) AS pv FROM visits WHERE day >= ?1 GROUP BY day ORDER BY day').bind(cstDayStart(13).slice(0, 10)).all();
+      visit = { today_uv: tuv ? tuv.c : 0, today_pv: tpv ? tpv.c : 0, week_uv: wuv ? wuv.c : 0, total_uv: auv ? auv.c : 0, series: vr.results || [] };
+    } catch (e) { /* 首次尚无 visits 表 */ }
+    const recent = await db.prepare('SELECT username, created_at, last_login FROM users ORDER BY id DESC LIMIT 8').all();
     const rows = await db.prepare('SELECT created_at FROM users WHERE created_at >= ?1').bind(cstDayStart(13)).all();
     const buckets = {};
     for (let i = 13; i >= 0; i--) buckets[cstDayStart(i).slice(0, 10)] = 0;
@@ -64,6 +78,8 @@ export async function onRequestGet({ request, env }) {
       active7: active7 ? active7.c : 0,
       sessions: sessions ? sessions.c : 0,
       series: Object.keys(buckets).sort().map(d => ({ d, c: buckets[d] })),
+      visit,
+      recent_users: (recent.results || []).map(u => ({ username: u.username, created_at: u.created_at, last_login: u.last_login })),
       updated: nowIso
     });
   } catch (e) {
