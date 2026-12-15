@@ -201,7 +201,7 @@ jobs:
       - name: 去重合并重复 PDF 记录
         run: python crawl/dedupe_docs.py --apply
 
-      - name: 剔除非说明书的合规/隐私类 PDF
+      - name: 剔除非说明书噪声（合规/隐私/安装包）
         run: python crawl/filter_noise.py
 
       - name: 重建首屏轻量索引（4 秒内可打开）
