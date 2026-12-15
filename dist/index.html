@@ -1363,7 +1363,7 @@ function faultQuery(q){
   var s=String(q||'').trim().toUpperCase().replace(/\s+/g,'');
   if(!s)return null;
   var hasWord=/故障|报警|错误|ERR/.test(s);
-  var m=s.match(/^(?:故障码?|报警码?|错误码?|ERR)?[:：\-]?(.+)$/);
+  var m=s.match(/^(?:故障码?|报警码?|错误码?)[:：\-]?(.+)$/);
   var raw=m?m[1]:s;
   if(!raw)return null;
   var mixed=(/^[A-Z0-9]{3,6}$/.test(raw)&&/\d/.test(raw)&&/[A-Z]/.test(raw))||/^[A-Z]{2,6}$/.test(raw);
