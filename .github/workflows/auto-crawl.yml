@@ -103,7 +103,7 @@ jobs:
     needs: preflight
     if: ${{ needs.preflight.outputs.run == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       PYTHONUNBUFFERED: "1"
       GSK_CRAWL_WORKERS: "4"
@@ -149,6 +149,23 @@ jobs:
       - name: 压缩并移出超25MB的PDF
         run: python crawl/compress_large.py
         continue-on-error: true
+
+      - name: 下载站内PDF分发包
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pdfbundle
+          if gh release view pdfs-latest >/dev/null 2>&1; then
+            gh release download pdfs-latest --dir /tmp/pdfbundle --pattern 'pdfs-part*.tar.gz' --clobber
+            for f in /tmp/pdfbundle/pdfs-part*.tar.gz; do
+              echo "解包 $(basename "$f")"
+              tar -xzf "$f" -C .
+            done
+            echo "站内PDF: $(find dist/pdfs -name '*.pdf' | wc -l) 份"
+          else
+            echo "没有 pdfs-latest 分发包，跳过"
+          fi
 
       - name: 回填部署所需站内PDF
         run: python crawl/fetch_online_pdfs.py

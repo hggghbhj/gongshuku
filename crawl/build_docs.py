@@ -635,6 +635,37 @@ for _r in uniq:
         _r["pdf"] = _pdf
 print(f"本地PDF匹配已禁用（统一外链+代理），记录数: {len(uniq)}")
 
+# 站内镜像：已有本地副本的外链改用站内文件，靠 Release 分发包送上线。
+# 厂商改版、登录墙、防盗链都不会再让资料打不开，也能纳入全文索引。
+_mirror = {}
+if os.path.exists("local_mirror.json"):
+    try:
+        _mirror = json.load(open("local_mirror.json", encoding="utf-8"))
+    except Exception as _e:
+        print("镜像映射读取失败", _e)
+if _mirror:
+    _hit = 0
+    for _r in uniq:
+        _u = _r.get("pdf") or ""
+        _m = _mirror.get(_u)
+        if _m:
+            _r["o"] = _u
+            _r["pdf"] = "/" + _m
+            _r["src"] = "站内镜像"
+            _hit += 1
+    print(f"站内镜像替换 {_hit} 条 / 映射 {len(_mirror)} 条")
+    # 不同外链可能指向同一份本地文件，替换后按 pdf 去重
+    _seen2 = set()
+    _uniq2 = []
+    for _r in uniq:
+        _k = _r.get("pdf")
+        if _k in _seen2:
+            continue
+        _seen2.add(_k)
+        _uniq2.append(_r)
+    print(f"镜像去重 {len(uniq)} -> {len(_uniq2)}")
+    uniq = _uniq2
+
 # 压缩包（.rar/.zip）说明书已在站内解包为 /pdfs/*.pdf：构建时按映射替换，保证重建后仍可预览
 import json as _json, re as _re
 _mf = "materialized.json"
@@ -756,11 +787,12 @@ try:
             if _i<0: continue
             for _d in _json.loads(_t[_i:_j+1]):
                 if _d.get("pdf"): _prev[_d["pdf"]]=_d.get("at")
+                if _d.get("o"): _prev[_d["o"]]=_d.get("at")
         except Exception: pass
     _today=_dt.datetime.now().strftime("%Y-%m-%d")
     _newcnt=0
     for _r in uniq:
-        _u=_r.get("pdf") or ""
+        _u=_r.get("o") or _r.get("pdf") or ""
         if not _u: continue
         if _u not in _prev:
             _r["at"]=_today; _newcnt+=1
