@@ -60,12 +60,6 @@
   "type": "产品目录"
  },
  {
-  "key": "abb",
-  "brand": "ABB",
-  "home": "https://motorswechat.abb.com.cn/motor/center/manual/",
-  "type": "手册"
- },
- {
   "key": "fatek",
   "brand": "永宏电机",
   "home": "https://www.fatek.com/",
@@ -106,6 +100,12 @@
   "brand": "人民电器",
   "home": "https://www.chinapeople.com",
   "type": "说明书"
+ },
+ {
+  "key": "abb",
+  "brand": "ABB",
+  "home": "https://motorswechat.abb.com.cn/motor/center/manual/",
+  "type": "手册"
  },
  {
   "key": "hiconics",
