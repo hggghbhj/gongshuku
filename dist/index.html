@@ -1242,6 +1242,7 @@ function typeColor(ty){return 'type';}
 function docHref(d){
   var p=new URLSearchParams();
   p.set('pdf',d.pdf||'');p.set('t',d.t||'');p.set('b',d.b||'');p.set('ty',d.ty||'');p.set('d',d.d||'');p.set('size',d.size||'');p.set('l',d.l||'');p.set('v',d.v||'');p.set('src',d.src||'');p.set('pages',d.pages||'');p.set('sum',(d.sum||'').slice(0,300));
+  if(d.dead||(window.BAD_URLS&&window.BAD_URLS[d.pdf]))p.set('bad','1');
   return 'doc?'+p.toString();
 }
 function fmtSizeText(v){
