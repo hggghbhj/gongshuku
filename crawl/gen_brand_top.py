@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成详情页“同品牌资料”轻量索引：每个品牌最多 8 条，避免详情页加载全量数据。"""
+"""生成详情页“同品牌资料”轻量索引：每个品牌最多 30 条，兼顾覆盖率与加载体积。"""
 import glob
 import json
 import os
@@ -40,7 +40,7 @@ def main():
     out = {}
     for b, rows in groups.items():
         rows.sort(key=lambda x: (x["d"], x["pdf"]), reverse=True)
-        out[b] = rows[:8]
+        out[b] = rows[:30]
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print("品牌索引:", len(out), "个品牌,", sum(len(v) for v in out.values()), "条,", os.path.getsize(OUT), "bytes")
