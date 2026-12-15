@@ -1383,6 +1383,7 @@ function faultQuery(q){
   return {cands:Object.keys(out),raw:raw};
 }
 var _faultWait=[];
+try{if(document.readyState!=='loading'){setTimeout(function(){loadFaults();},600);}else{document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){loadFaults();},600);});}}catch(e){}
 function loadFaults(cb){
   if(_faultData){cb&&cb();return;}
   if(cb)_faultWait.push(cb);
