@@ -1366,7 +1366,7 @@ function faultQuery(q){
   var m=s.match(/^(?:故障码?|报警码?|错误码?|ERR)?[:：\-]?(.+)$/);
   var raw=m?m[1]:s;
   if(!raw)return null;
-  var mixed=/^[A-Z0-9]{3,6}$/.test(raw)&&/\d/.test(raw)&&/[A-Z]/.test(raw);
+  var mixed=(/^[A-Z0-9]{3,6}$/.test(raw)&&/\d/.test(raw)&&/[A-Z]/.test(raw))||/^[A-Z]{2,6}$/.test(raw);
   if(!mixed&&!/^[A-Z]{0,4}[.\-]?\d{1,4}$/.test(raw)&&!/^[A-Z]{2}$/.test(raw)){
     if(!hasWord)return null;
   }
