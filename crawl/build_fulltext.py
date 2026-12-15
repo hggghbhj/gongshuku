@@ -14,13 +14,18 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
 OUT = os.path.join(DIST, 'data', 'fulltext.js')
 CACHE = os.path.join(ROOT, 'crawl', 'ocr_cache')
+TXT_CACHE = os.path.join(ROOT, 'crawl', 'txt_cache')
 MAX_CHARS = 60000
+# 前端要整包下载，单篇只带前 6000 字（标题/型号/目录/关键参数基本都在前面）
+MAX_SHIP = 2500
 MAX_OCR_PAGES = 80
 MAX_OCR_BYTES = 20 * 1024 * 1024
 OCR_DPI = 250
@@ -137,6 +142,32 @@ def page_markers(txt):
     return starts
 
 
+def txt_cache_fp(path):
+    return os.path.join(TXT_CACHE, hashlib.sha1(os.path.abspath(path).encode()).hexdigest()[:16] + '.json')
+
+
+def txt_cache_get(path):
+    fp = txt_cache_fp(path)
+    if not os.path.isfile(fp):
+        return None
+    try:
+        d = json.load(open(fp, encoding='utf-8'))
+    except Exception:
+        return None
+    if d.get('size') != os.path.getsize(path):
+        return None
+    return d
+
+
+def txt_cache_put(path, text, is_ocr, starts):
+    os.makedirs(TXT_CACHE, exist_ok=True)
+    tmp = txt_cache_fp(path) + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump({'size': os.path.getsize(path), 'text': text, 'ocr': is_ocr,
+                   'starts': starts}, f, ensure_ascii=False)
+    os.replace(tmp, txt_cache_fp(path))
+
+
 def extract(path):
     text, starts = extract_text_layer(path)
     if len(text) >= 20:
@@ -145,8 +176,29 @@ def extract(path):
     return ocr_text, 1, ocr_starts
 
 
+def load_prev():
+    """复用上一版索引里文件未变的条目，避免每次重跑都重新 OCR。"""
+    prev = {}
+    if not os.path.isfile(OUT):
+        return prev
+    try:
+        t = open(OUT, encoding='utf-8').read()
+        i, j = t.find('['), t.rfind(']')
+        for r in json.loads(t[i:j + 1]):
+            if r.get('pdf') and r.get('sz'):
+                prev[r['pdf']] = r
+    except Exception:
+        pass
+    return prev
+
+
 def main():
+    max_seconds = 0
+    if '--max-seconds' in sys.argv:
+        max_seconds = int(sys.argv[sys.argv.index('--max-seconds') + 1])
+    started = time.time()
     docs = load_docs()
+    prev = load_prev()
     seen = {}
     for d in docs:
         u = str(d.get('pdf') or '')
@@ -157,17 +209,32 @@ def main():
         path = os.path.join(DIST, u.lstrip('/'))
         if not os.path.isfile(path):
             continue
-        text, is_ocr, starts = extract(path)
+        sz = os.path.getsize(path)
+        p0 = prev.get(u)
+        if p0 and p0.get('sz') == sz:
+            seen[u] = p0
+            continue
+        hit = txt_cache_get(path)
+        if hit is not None:
+            text, is_ocr, starts = hit['text'], hit['ocr'], hit['starts']
+        else:
+            text, is_ocr, starts = extract(path)
+            txt_cache_put(path, text, is_ocr, starts)
         if len(text) < 20:
             continue
         seen[u] = {
             'pdf': u,
+            '_full': len(text),
             't': d.get('t') or '',
             'b': d.get('b') or '',
-            'text': text,
+            'text': text[:MAX_SHIP],
             'ocr': is_ocr,
             'pg': starts,
+            'sz': sz,
         }
+        if max_seconds and time.time() - started > max_seconds:
+            print('达到时间上限，本轮先收尾')
+            break
     rows = sorted(seen.values(), key=lambda x: x['pdf'])
     body = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
     tmp = OUT + '.tmp'

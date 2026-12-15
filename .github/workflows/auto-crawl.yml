@@ -175,7 +175,7 @@ jobs:
         continue-on-error: true
 
       - name: 生成站内PDF正文索引
-        run: python crawl/build_fulltext.py
+        run: python crawl/build_fulltext.py --max-seconds 900
         continue-on-error: true
 
       - name: 确保stats.json存在

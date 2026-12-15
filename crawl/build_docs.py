@@ -658,7 +658,7 @@ if _mirror:
     _seen2 = set()
     _uniq2 = []
     for _r in uniq:
-        _k = _r.get("pdf")
+        _k = (_r.get("pdf"), (_r.get("t") or "").strip())
         if _k in _seen2:
             continue
         _seen2.add(_k)
