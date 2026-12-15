@@ -139,8 +139,6 @@
   }catch(e){}
   var isExternal=/^(https?:)?\/\//i.test(RAW);
   var SRC=P.get('local')?P.get('local'):(isExternal?('/api/proxy/pdf?url='+encodeURIComponent(RAW)):RAW);
-  // 站内 PDF 优先走 Release 分段层，支持 206，首屏不用等整包；未入库的会自动 302 回原路径
-  if(!isExternal&&/^\/pdfs\//.test(RAW)) SRC='/api/proxy/fast?p='+encodeURIComponent(RAW);
   // 加载时先露封面，别让用户盯着空白转圈
   try{
     if(/^\/pdfs\//.test(RAW)){
@@ -567,6 +565,13 @@
   }
 
   async function openDoc(){
+    // 只有已进入快速清单的手册才走分段层，避免其它 PDF 被 302 后重复下载
+    if(!isExternal&&/^\/pdfs\//.test(RAW)){
+      try{
+        var fl=await (await fetch('/data/fast_pdfs.json',{cache:'force-cache'})).json();
+        if(Array.isArray(fl)&&fl.indexOf(RAW)>=0){SRC='/api/proxy/fast?p='+encodeURIComponent(RAW);}
+      }catch(e){}
+    }
     var waited=0;
     var timer=setInterval(function(){ waited++; loadmsg.textContent='连接资料库… 已等待 '+waited+' 秒'; },1000);
     try{

@@ -2,23 +2,23 @@
 // 未命中清单时 302 回 /pdfs/*，保持原行为，不影响其它手册。
 const RELEASE_BASE = 'https://github.com/hggghbhj/gongshuku/releases/download/pdf-fast/';
 const MANIFEST_PATH = '/data/fast_pdfs.json';
-let keysCache = null;
-let keysAt = 0;
+let pathsCache = null;
+let pathsAt = 0;
 
 async function sha256Hex(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function fastKeys(context) {
-  if (keysCache && Date.now() - keysAt < 300000) return keysCache;
+async function fastPaths(context) {
+  if (pathsCache && Date.now() - pathsAt < 300000) return pathsCache;
   try {
     const resp = await fetch(new URL(MANIFEST_PATH, context.request.url), { cf: { cacheTtl: 300 } });
     if (!resp.ok) return [];
     const data = await resp.json();
-    keysCache = Array.isArray(data) ? data : [];
-    keysAt = Date.now();
-    return keysCache;
+    pathsCache = Array.isArray(data) ? data : [];
+    pathsAt = Date.now();
+    return pathsCache;
   } catch (e) {
     return [];
   }
@@ -43,9 +43,9 @@ export async function onRequest(context) {
   if (!p.startsWith('/pdfs/')) return new Response('bad path', { status: 400, headers: corsHeaders() });
 
   // 未进入快速清单：直接回原站路径，让 PDF.js 按原方式整包加载。
-  const keys = await fastKeys(context);
+  const paths = await fastPaths(context);
   const key = await sha256Hex(p);
-  if (!keys.includes(key)) {
+  if (!paths.includes(p)) {
     return Response.redirect(new URL(p, url.origin).toString(), 302);
   }
 
