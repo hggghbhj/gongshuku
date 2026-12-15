@@ -1362,13 +1362,23 @@ var _faultData=null,_faultLoading=false;
 function faultQuery(q){
   var s=String(q||'').trim().toUpperCase().replace(/\s+/g,'');
   if(!s)return null;
-  var m=s.match(/^(?:故障码?|报警码?|错误码?|ERR|AL)?[:\-]?(?:F|E|AL)?0*(\d{1,3})$/);
-  if(!m)return null;
-  var hasWord=/故障|报警|错误|ERR|^[FE]\d|^AL\d/.test(s);
-  if(!hasWord)return null;
-  var num=parseInt(m[1],10);
-  if(!num||num>999)return null;
-  return num;
+  var hasWord=/故障|报警|错误|ERR/.test(s);
+  var m=s.match(/^(?:故障码?|报警码?|错误码?|ERR)?[:：\-]?(.+)$/);
+  var raw=m?m[1]:s;
+  if(!raw)return null;
+  if(!/^[A-Z]{0,4}[.\-]?\d{1,4}$/.test(raw)&&!/^[A-Z]{2}$/.test(raw)){
+    if(!hasWord)return null;
+  }
+  if(/^\d{1,3}$/.test(raw)&&!hasWord)return null;
+  var out={};
+  out[raw]=1;
+  var b=raw.replace(/[.\-_]/g,'');out[b]=1;
+  var mm=b.match(/^([A-Z]{0,4})0*(\d{1,3})$/);
+  if(mm){
+    var pre=mm[1]||'F',num=mm[2];
+    out[pre+num]=1;out[pre+('000'+num).slice(-4)]=1;out[num]=1;out[pre+'.'+num]=1;out[pre+'-'+num]=1;
+  }
+  return {cands:Object.keys(out),raw:raw};
 }
 function loadFaults(cb){
   if(_faultData){cb&&cb();return;}
@@ -1383,17 +1393,19 @@ function renderFaultHits(){
   if(!num){box.style.display='none';return;}
   loadFaults(function(){
     var out=[],docs=(_faultData&&_faultData.docs)||[];
+    var cands={};num.cands.forEach(function(c){cands[c]=1;});
     docs.forEach(function(d){
       (d.faults||[]).forEach(function(f){
-        if(f.c===num)out.push({d:d,f:f});
+        var ks=f.k||[String(f.c).toUpperCase()];
+        for(var i=0;i<ks.length;i++){if(cands[ks[i]]){out.push({d:d,f:f});break;}}
       });
     });
     if(!out.length){box.style.display='none';return;}
-    var code='F'+String(num).padStart(4,'0');
-    var html='<div class="ft-h"><b>故障码 '+code+'</b><span>命中 '+out.length+' 份手册 · 点页码直达</span></div>';
+    var codeLabel=function(f){return /^\d+$/.test(String(f.c))?('F'+('000'+f.c).slice(-4)):String(f.c);};
+    var html='<div class="ft-h"><b>故障码 '+codeLabel(out[0].f)+'</b><span>命中 '+out.length+' 份手册 · 点页码直达</span></div>';
     out.slice(0,12).forEach(function(x){
       var rp='reader?pdf='+encodeURIComponent(x.d.pdf)+'&title='+encodeURIComponent(x.d.t||'')+'&brand='+encodeURIComponent(x.d.b||'')+'&page='+x.f.pg;
-      html+='<div class="ft-item"><a class="ft-title" href="'+rp+'">'+esc(x.d.b+' '+(x.d.m||'')+' · '+x.f.n)+'</a>'
+      html+='<div class="ft-item"><a class="ft-title" href="'+rp+'">'+esc(x.d.b+' '+(x.d.m||'')+' · '+codeLabel(x.f)+(x.f.n?' '+x.f.n:''))+'</a>'
         +'<span class="ft-meta">'+esc(x.f.d||'')+' · <a class="ft-page" href="'+rp+'">第'+x.f.pg+'页</a></span></div>';
     });
     box.innerHTML=html;box.style.display='block';
