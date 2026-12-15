@@ -1122,7 +1122,12 @@ function searchDocs(q){
   const terms=smartTerms(raw);
   let res=DOCS.map(d=>({d,sc:terms.length?scoreDoc(d,terms):0}));
   if(terms.length){
-    res=res.filter(r=>{const sx=r.d._sx||'';return terms.every(t=>sx.includes(t)||brandHit(r.d,t))});
+    var strict=res.filter(r=>{const sx=r.d._sx||'';return terms.every(t=>sx.includes(t)||brandHit(r.d,t))});
+    // 多个词全命中太少时，退一步按“任一命中”召回，避免“西门子 G120”这类组合直接 0 结果
+    if(!strict.length&&terms.length>1){
+      strict=res.filter(r=>{const sx=r.d._sx||'';return terms.some(t=>sx.includes(t)||brandHit(r.d,t))});
+    }
+    res=strict;
   }
   if(S.types.size)res=res.filter(r=>S.types.has(r.d.ty));
   if(S.langs.size)res=res.filter(r=>S.langs.has(r.d.l));
@@ -1163,6 +1168,14 @@ function markLatest(docs){
 
 /* ===== 渲染：文档卡片 ===== */
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function cleanSnip(s){
+  s=String(s||'');
+  if(!s)return '';
+  if(/ï¿½|\uFFFD/.test(s))return '';
+  var bad=(s.match(/[\u0080-\u00FF]/g)||[]).length;
+  if(bad/Math.max(1,s.length)>0.06)return '';
+  return s;
+}
 function hl(text,terms){
   text=esc(text);
   terms.forEach(t=>{
@@ -1326,6 +1339,13 @@ function docCard(d,terms){
 /* ===== 列表渲染 ===== */
 function runSearch(){
   const q=S.q; const terms=q.trim().toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+  // 全量索引还没到时不要显示“0 份”，否则会被误判成搜不到
+  if(q&&!window.__fullLoaded&&(!window.DOCS||window.DOCS.length<1000)){
+    const lc=document.getElementById('listCount'); if(lc)lc.textContent='正在加载完整索引…';
+    const dl=document.getElementById('docList');
+    if(dl)dl.innerHTML='<div style="padding:36px 8px;text-align:center;color:#6a737d;font-size:14px">索引加载中，稍等 2–4 秒…</div>';
+    return;
+  }
   let res=searchDocs(q);
   markLatest(res);
   if(S.latestOnly)res=res.filter(d=>d.latest);
@@ -1493,7 +1513,7 @@ function renderFtHits(showAll){
     out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(h.x.t||'说明书')+'</a>'
       +(h.x.ocr?'<span class="ft-ocr" title="OCR 识别，可能有个别误差">OCR</span>':'')
       +'<span class="ft-meta">'+esc(h.x.b||'')+(h.pg?' · <a class="ft-page" href="'+esc(pageHref)+'">第'+h.pg+'页</a>':'')+' · '+h.cnt+' 处</span>'
-      +'<p class="ft-snip">'+hl(h.sn,terms)+'</p></div>';
+      +(cleanSnip(h.sn)?'<p class="ft-snip">'+hl(cleanSnip(h.sn),terms)+'</p>':'<p class="ft-snip" style="color:#9aa3ad">该 PDF 文字层编码异常，摘要暂不展示</p>')+'</div>';
   });
   if(hits.length>5&&!showAll){
     out+='<button class="ft-more" type="button" onclick="renderFtHits(true)">展开全部 '+hits.length+' 份正文命中</button>';
@@ -1546,7 +1566,7 @@ function renderServerFt(hits){
     out+='<div class="ft-item"><a class="ft-title" href="'+esc(href)+'">'+esc(h.t||'说明书')+'</a>'
       +(h.ocr?'<span class="ft-ocr" title="OCR 识别，可能有个别误差">OCR</span>':'')
       +'<span class="ft-meta">'+esc(h.b||'')+(h.pg?' · <a class="ft-page" href="'+esc(pageHref)+'">第'+h.pg+'页</a>':'')+' · '+h.cnt+' 处</span>'
-      +'<p class="ft-snip">'+hl(h.sn||'',terms)+'</p></div>';
+      +(cleanSnip(h.sn)?'<p class="ft-snip">'+hl(cleanSnip(h.sn),terms)+'</p>':'<p class="ft-snip" style="color:#9aa3ad">该 PDF 文字层编码异常，摘要暂不展示</p>')+'</div>';
   });
   box.innerHTML=out;
   box.style.display='block';
@@ -2398,6 +2418,8 @@ async function ping(){
 /* 连上后端且后端索引更新时，自动同步最新数据 */
 let _synced=false;
 async function syncData(){
+  // 纯静态站没有 /api/data 后端，别每次首页都打一个 404
+  if(API_BASE===location.origin)return;
   if(_synced||!API_OK||!SrvStatus)return;
   try{
     if(!SrvStatus.total||SrvStatus.total<=(window.DOCS?DOCS.length:0)){_synced=true;return;}

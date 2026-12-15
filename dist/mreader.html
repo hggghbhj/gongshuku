@@ -92,7 +92,7 @@
   <button id="noteBtn" title="本页笔记" aria-label="本页笔记">✎</button>
   <a id="dl" href="#" aria-label="下载">⬇</a>
 </div>
-<div id="loading"><div class="spin"></div><div class="t">正在加载说明书…</div><div class="s" id="loadmsg"></div></div>
+<div id="loading"><img id="loadcover" alt="" style="display:none;max-width:52vw;max-height:42vh;border-radius:8px;box-shadow:0 8px 28px rgba(16,24,40,.18);margin-bottom:4px"><div class="spin"></div><div class="t">正在加载说明书…</div><div class="s" id="loadmsg"></div></div>
 <div id="err"></div>
 <div id="wrap"><div id="pages"></div></div>
 <div id="tools" aria-label="阅读工具">
@@ -137,6 +137,17 @@
   }catch(e){}
   var isExternal=/^(https?:)?\/\//i.test(RAW);
   var SRC=P.get('local')?P.get('local'):(isExternal?('/api/proxy/pdf?url='+encodeURIComponent(RAW)):RAW);
+  // 站内 PDF 优先走 Release 分段层，支持 206，首屏不用等整包；未入库的会自动 302 回原路径
+  if(!isExternal&&/^\/pdfs\//.test(RAW)) SRC='/api/proxy/fast?p='+encodeURIComponent(RAW);
+  // 加载时先露封面，别让用户盯着空白转圈
+  try{
+    if(/^\/pdfs\//.test(RAW)){
+      var _cv=document.getElementById('loadcover');
+      _cv.onload=function(){this.style.display='block';};
+      _cv.onerror=function(){this.remove();};
+      _cv.src='/covers/'+RAW.slice(6).replace(/\.pdf$/i,'.jpg');
+    }
+  }catch(e){}
   document.title=TITLE+' · 在线预览';
   document.getElementById('ttl').textContent=TITLE;
   document.getElementById('back').onclick=function(){

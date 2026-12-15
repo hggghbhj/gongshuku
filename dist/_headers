@@ -29,6 +29,13 @@
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 
+
+# 静态资源与封面：减少重复下载
+/assets/*
+  Cache-Control: public, max-age=604800
+/covers/*
+  Cache-Control: public, max-age=2592000
+
 # 图标 / manifest
 /icon-*.png
   Cache-Control: public, max-age=31536000, immutable
