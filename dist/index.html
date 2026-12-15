@@ -1382,11 +1382,15 @@ function faultQuery(q){
   }
   return {cands:Object.keys(out),raw:raw};
 }
+var _faultWait=[];
 function loadFaults(cb){
   if(_faultData){cb&&cb();return;}
+  if(cb)_faultWait.push(cb);
   if(_faultLoading)return;
   _faultLoading=true;
-  fetch('data/faults.json').then(function(r){return r.json();}).then(function(j){_faultData=j;_faultLoading=false;cb&&cb();}).catch(function(){_faultLoading=false;});
+  var done=function(){_faultLoading=false;var q=_faultWait.slice();_faultWait.length=0;q.forEach(function(f){try{f();}catch(e){}});};
+  var t=setTimeout(done,8000);
+  fetch('data/faults.json').then(function(r){return r.json();}).then(function(j){_faultData=j;}).catch(function(){}).then(function(){clearTimeout(t);done();});
 }
 function renderFaultHits(){
   var box=document.getElementById('ftFault');
