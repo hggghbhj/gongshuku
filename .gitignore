@@ -27,3 +27,8 @@ crawl/ocr_cache/
 crawl/local_mirror.json
 release/
 crawl/txt_cache/
+# 型号/故障码聚合页由部署时现场生成，避免每次采集提交数千 HTML 导致仓库膨胀
+dist/model/
+dist/fault/
+dist/sitemap-models.xml
+dist/sitemap-faults.xml

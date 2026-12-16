@@ -24,6 +24,17 @@ jobs:
         with:
           node-version: '22'
 
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 生成型号聚合页与故障码详情页（不入库，部署时现场生成）
+        run: |
+          python3 crawl/gen_model_pages.py
+          python3 crawl/gen_fault_page.py
+          python3 crawl/gen_fault_detail_pages.py
+
       - name: 下载站内PDF分发包
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
