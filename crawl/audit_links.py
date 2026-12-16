@@ -143,7 +143,11 @@ def main():
         if u and u not in doc_meta:
             doc_meta[u] = (str(d.get("b") or ""), str(d.get("t") or ""))
     urls = list(dict.fromkeys([d.get("pdf") for d in docs if d.get("pdf")]))
-    print("文档 %d 条，唯一链接 %d 条" % (len(docs), len(urls)))
+    # 台达下载中心链接（downloadCenterCounter.aspx）实测一律 302 到 register.delta-china.com.cn 注册页，
+    # 无法匿名下载 PDF；直接按 need-login 归类，既让前台提示“需登录”，也不再浪费巡检请求。
+    delta_login = set(u for u in urls if "downloadcenter.delta-china.com.cn" in u and "downloadCenterCounter.aspx" in u)
+    urls = [u for u in urls if u not in delta_login]
+    print("文档 %d 条，唯一链接 %d 条，台达需注册链接 %d 条（直接标需登录）" % (len(docs), len(urls), len(delta_login)))
     if args.previewable:
         urls=[u for u in urls if u.startswith("/pdfs/") or re.search(r"\.pdf(\?|#|$)",u,re.I)]
         print("只巡检可预览类型：%d 条" % len(urls))
@@ -204,6 +208,8 @@ def main():
             continue
         if ok is False and reason != "landing" and not (reason == "notpdf" and not previewable(u)):
             bad[u] = reason
+    for u in delta_login:
+        bad.setdefault(u, "need-login")
     # 保留之前已确认坏、但本轮没抽到的链接（超过 7 天没复核的丢弃，给恢复机会）。
     # dead_only 只限制“本轮新判定”，不清空之前已经确认的坏链名单。
     for u, v in checked.items():

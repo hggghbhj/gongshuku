@@ -12,7 +12,9 @@ import os
 import random
 import re
 import urllib.parse
+import time
 from concurrent.futures import ThreadPoolExecutor
+import meta_fail
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
@@ -108,6 +110,7 @@ def main():
     except Exception:
         pass
 
+    failures = meta_fail.load()
     todo, seen = [], set()
     for d in docs:
         u = str(d.get("pdf") or "").strip()
@@ -120,28 +123,37 @@ def main():
             continue
         if u in sizes and not args.refresh:
             continue
+        if not args.refresh and meta_fail.is_failed(failures, u):
+            continue
         todo.append(u)
     # 分片按品牌排序，前几百条常集中在同一个站点；随机化后小批量也能覆盖不同源站。
     random.seed(20261213)
     random.shuffle(todo)
     if args.limit > 0:
         todo = todo[:args.limit]
-    print("待补大小 %d 条，已有映射 %d 条" % (len(todo), len(sizes)), flush=True)
+    print("待补大小 %d 条，已有映射 %d 条，失败缓存 %d 条" % (len(todo), len(sizes), len(failures)), flush=True)
 
     hit = 0
 
     def work(u):
-        return u, size_one(u)[0]
+        return u, size_one(u)
 
     if todo:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
-            for i, (u, n) in enumerate(ex.map(work, todo), 1):
+            for i, (u, (n, why)) in enumerate(ex.map(work, todo), 1):
                 if n:
                     sizes[u] = n
+                    failures.pop(u, None)
                     hit += 1
+                else:
+                    meta_fail.record(failures, u, why)
                 if i % 200 == 0:
+                    write_map(sizes)
+                    meta_fail.save(failures)
                     print("  进度 %d/%d，命中 %d" % (i, len(todo), hit), flush=True)
     write_map(sizes)
+    saved = meta_fail.save(failures)
+    print("失败缓存 %d 条" % len(saved))
     print("写入 %s：%d 条（本轮命中 %d）" % (MAP, len(sizes), hit))
 
 

@@ -14,7 +14,9 @@ import random
 import re
 import urllib.parse
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
+import meta_fail
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
@@ -162,6 +164,7 @@ def main():
     docs = load_docs()
     pages = load_json(MAP, {})
     bad = set(load_json(BAD, {}).keys())
+    failures = meta_fail.load()
     todo, seen = [], set()
     for d in docs:
         u = str(d.get("pdf") or "").strip()
@@ -176,6 +179,8 @@ def main():
             continue
         if u in pages:
             continue
+        if meta_fail.is_failed(failures, u):
+            continue
         todo.append(u)
     random.seed(20261213)
     random.shuffle(todo)
@@ -189,7 +194,7 @@ def main():
             if by_host[h]:
                 ordered.append(by_host[h].pop(0))
     todo = ordered[:args.limit] if args.limit > 0 else ordered
-    print("待补页数 %d 条，已有映射 %d 条" % (len(todo), len(pages)), flush=True)
+    print("待补页数 %d 条，已有映射 %d 条，失败缓存 %d 条" % (len(todo), len(pages), len(failures)), flush=True)
 
     hit = 0
     reasons = {}
@@ -202,11 +207,17 @@ def main():
                 reasons[why] = reasons.get(why, 0) + 1
                 if n:
                     pages[u] = n
+                    failures.pop(u, None)
                     hit += 1
+                else:
+                    meta_fail.record(failures, u, why)
                 if i % 25 == 0:
                     write_map(pages)
+                    meta_fail.save(failures)
                     print("  进度 %d/%d，命中 %d，%s" % (i, len(todo), hit, reasons), flush=True)
     write_map(pages)
+    saved = meta_fail.save(failures)
+    print("失败缓存 %d 条（命中失败的链接 7 天内跳过，超时类 2 天后重试）" % len(saved))
     print("写入 %s：%d 条（本轮命中 %d，原因 %s）" % (MAP, len(pages), hit, reasons))
 
 
