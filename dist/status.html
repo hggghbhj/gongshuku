@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb">
+<title>工书库运行状态</title>
+<meta name="description" content="工书库实时运行状态：采集是否正常、文档总量、可预览数量、故障码、坏链治理与 PDF 抽检结果。">
+<link rel="canonical" href="https://gongshuku.pages.dev/status">
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17212b;--sub:#607080;--line:#dde5ec;--brand:#0b63ce;--ok:#0f766e;--okbg:#e8f7f1;--warn:#a15c00;--warnbg:#fff4e5;--err:#b42318;--errbg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:20px 14px 50px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top a{font-size:13px}.top .sp{flex:1}.top .brand{font-weight:700;color:var(--ink)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;align-items:center;gap:14px}
+.dot{width:14px;height:14px;border-radius:50%;background:#9aa8b5;flex:none;box-shadow:0 0 0 5px rgba(154,168,181,.18)}
+.dot.ok{background:#12a37f;box-shadow:0 0 0 5px rgba(18,163,127,.16)}
+.dot.warn{background:#e39a2d;box-shadow:0 0 0 5px rgba(227,154,45,.16)}
+.dot.err{background:#e0483c;box-shadow:0 0 0 5px rgba(224,72,60,.16)}
+.hero h1{font-size:22px;margin:0}
+.hero .sub{color:var(--sub);font-size:12px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-width:0}
+.card b{display:block;font-size:21px;line-height:1.3}
+.card span{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.sec h2{font-size:15px;margin:0 0 8px}
+.chk{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:13px}
+.chk:first-of-type{border-top:0}
+.chk .st{font-size:11px;border-radius:999px;padding:1px 8px;flex:none}
+.st.ok{color:var(--ok);background:var(--okbg)}.st.warn{color:var(--warn);background:var(--warnbg)}.st.err{color:var(--err);background:var(--errbg)}
+.chk .name{flex:none;font-weight:600}.chk .val{color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links a{display:inline-block;margin:3px 10px 3px 0;font-size:13px}
+.foot{text-align:center;color:#8a9aa8;font-size:11px;margin-top:22px}
+@media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:16px}.hero h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/">← 返回搜索</a><span class="sp"></span><span class="brand">工书库 · 运行状态</span></div>
+  <div class="hero">
+    <div class="dot" id="dot"></div>
+    <div><h1 id="overall">正在检查…</h1><div class="sub" id="updated">加载实时数据中</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><b id="c-total">–</b><span>文档总量</span></div>
+    <div class="card"><b id="c-preview">–</b><span>可在线预览</span></div>
+    <div class="card"><b id="c-new">–</b><span>最近采集新增</span></div>
+    <div class="card"><b id="c-last">–</b><span>最近采集时间</span></div>
+  </div>
+  <div class="sec"><h2>检查项</h2>
+    <div class="chk"><span class="st" id="s-api">…</span><span class="name">站点接口 /api/status</span><span class="val" id="v-api">检测中</span></div>
+    <div class="chk"><span class="st" id="s-collect">…</span><span class="name">自动采集新鲜度</span><span class="val" id="v-collect">检测中</span></div>
+    <div class="chk"><span class="st" id="s-static">…</span><span class="name">静态资源自检</span><span class="val" id="v-static">检测中</span></div>
+    <div class="chk"><span class="st" id="s-pdf">…</span><span class="name">PDF 抽检</span><span class="val" id="v-pdf">检测中</span></div>
+    <div class="chk"><span class="st" id="s-links">…</span><span class="name">坏链治理</span><span class="val" id="v-links">检测中</span></div>
+  </div>
+  <div class="sec links"><h2>常用入口</h2>
+    <a href="/">说明书搜索</a><a href="/faults">故障码速查</a><a href="/fault/">故障码详情</a><a href="/model/">型号索引</a><a href="/brands/">品牌聚合</a><a href="/sitemap.xml">站点地图</a>
+  </div>
+  <div class="foot">本页每 60 秒自动刷新；数据来自公开状态接口，仅反映最近一次检查结果。</div>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function set(id,cls,txt,val){var e=$(id);e.className='st '+cls;e.textContent=txt;if(val!=null)$('v-'+id.slice(2)).textContent=val;}
+  function ago(s){
+    if(!s)return '未知';
+    var t=new Date(String(s).replace(' ','T')+'+08:00').getTime();
+    if(isNaN(t))return String(s);
+    var m=Math.round((Date.now()-t)/60000);
+    if(m<1)return '刚刚';
+    if(m<60)return m+' 分钟前';
+    var h=Math.floor(m/60);return h+' 小时 '+(m%60)+' 分钟前';
+  }
+  function load(){
+    var errs=0;
+    fetch('/api/status?cb='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(st){
+      var ok=st&&st.ok===true;
+      $('c-total').textContent=(st.total!=null?Number(st.total).toLocaleString():'–');
+      $('c-preview').textContent=(st.total_preview!=null?Number(st.total_preview).toLocaleString():'–');
+      $('c-new').textContent=(st.last_new!=null?st.last_new:'–');
+      $('c-last').textContent=st.last_run?String(st.last_run).slice(5,16):'–';
+      set('s-api',ok?'ok':'err',ok?'正常':'异常',ok?'接口返回 ok=true':'接口返回异常');
+      var t=st.last_run?new Date(String(st.last_run).replace(' ','T')+'+08:00').getTime():0;
+      var hrs=t?(Date.now()-t)/3600000:999;
+      if(hrs<=4&&!st.updating){set('s-collect','ok','正常',st.last_run+'（'+ago(st.last_run)+'）');}
+      else if(st.updating){set('s-collect','warn','采集中',st.last_run+'（'+ago(st.last_run)+'，正在采集）');}
+      else {set('s-collect','err','异常','最近采集 '+st.last_run+'（'+ago(st.last_run)+'，超过 4 小时）');}
+      var br=st.link_broken!=null?st.link_broken:0, nl=st.link_need_login!=null?st.link_need_login:0, rs=st.link_restricted!=null?st.link_restricted:0;
+      var lcls=br>500?'warn':'ok';
+      set('s-links',lcls,lcls==='ok'?'正常':'注意','硬死链 '+br+' 条 · 需登录 '+nl+' 条 · 官网限制 '+rs+' 条');
+      return fetch('/api/health?cb='+Date.now());
+    }).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(h){
+      var st=h.staticAssets||{};
+      if(st.ok){set('s-static','ok','正常','静态资源全部可访问');}
+      else {errs++;set('s-static','err','异常','有静态资源自检失败');}
+      var p=h.pdfChecks||{}, total=Number(p.total||0), bad=Number(p.bad||0);
+      if(!total){set('s-pdf','warn','未知','接口未返回抽检数据');}
+      else if(bad>=Math.max(3,Math.floor(total*0.3))){errs++;set('s-pdf','err','异常','异常 '+bad+'/'+total+'，超过 30% 阈值');}
+      else if(bad){set('s-pdf','warn','注意','抽检 '+bad+'/'+total+' 条源站异常（阈值内，不影响搜索与阅读）');}
+      else {set('s-pdf','ok','正常','抽检 '+total+' 条全部正常');}
+      $('updated').textContent='最近检查：'+(h.time?new Date(h.time).toLocaleString('zh-CN'):'刚刚')+' · 每 60 秒自动刷新';
+      var d=$('dot'),o=$('overall');
+      if(errs){d.className='dot err';o.textContent='部分服务异常';}
+      else if(bad>0){d.className='dot ok';o.textContent='服务正常运行';}
+      else {d.className='dot ok';o.textContent='服务正常运行';}
+    }).catch(function(){
+      $('dot').className='dot err';$('overall').textContent='状态接口暂时无法访问';
+      set('s-api','err','异常','无法访问 /api/status');set('s-collect','err','异常','无法获取采集状态');set('s-static','err','异常','无法获取健康检查');set('s-pdf','err','异常','无法获取抽检结果');set('s-links','err','异常','无法获取坏链统计');
+      $('updated').textContent='加载失败，将在 60 秒后重试';
+    });
+  }
+  load(); setInterval(load,60000);
+})();
+</script>
+</body>
+</html>

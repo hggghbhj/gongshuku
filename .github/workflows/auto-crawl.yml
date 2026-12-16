@@ -204,6 +204,9 @@ jobs:
       - name: 去重合并重复 PDF 记录
         run: python crawl/dedupe_docs.py --apply
 
+      - name: 回填历史分片元数据（页数/大小）
+        run: python3 crawl/apply_legacy_meta.py
+
       - name: 剔除非说明书噪声（合规/隐私/安装包）
         run: python crawl/filter_noise.py
 

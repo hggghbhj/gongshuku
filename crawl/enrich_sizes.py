@@ -23,7 +23,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 
 
 def load_docs():
     docs = []
-    for fp in sorted(glob.glob(os.path.join(DIST, "data", "docs-3*.js"))):
+    for fp in sorted(glob.glob(os.path.join(DIST, "data", "docs-*.js"))):
         s = open(fp, encoding="utf-8").read()
         i, j = s.find("["), s.rfind("]")
         if i < 0 or j <= i:

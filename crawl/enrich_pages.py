@@ -27,7 +27,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 
 
 def load_docs():
     docs = []
-    for fp in sorted(glob.glob(os.path.join(DIST, "data", "docs-3*.js"))):
+    for fp in sorted(glob.glob(os.path.join(DIST, "data", "docs-*.js"))):
         s = open(fp, encoding="utf-8").read()
         i, j = s.find("["), s.rfind("]")
         if i < 0 or j <= i:
@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--limit", type=int, default=400, help="本轮最多处理多少条；0=全部")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--max-mb", type=float, default=12)
+    ap.add_argument("--host", default="", help="只处理指定域名的链接（运维定向补全用）")
     args = ap.parse_args()
     max_bytes = int(args.max_mb * 1024 * 1024)
 
@@ -170,6 +171,8 @@ def main():
         if d.get("pages"):
             continue
         if not re.search(r"\.pdf(?:$|[?#])", u, re.I):
+            continue
+        if args.host and urllib.parse.urlsplit(u).netloc != args.host:
             continue
         if u in pages:
             continue

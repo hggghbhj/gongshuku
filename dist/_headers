@@ -79,6 +79,10 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
+/status
+  Cache-Control: no-cache
+/status.html
+  Cache-Control: no-cache
 
 # 数据分片：5 分钟缓存，删除/下架能较快生效
 /data/*

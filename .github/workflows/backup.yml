@@ -37,6 +37,15 @@ jobs:
           cp dist/data/link_audit.json backup/site-data/ 2>/dev/null || true
           cp dist/data/docs-*.js backup/site-data/ 2>/dev/null || true
           cp dist/sitemap-docs.xml backup/site-data/ 2>/dev/null || true
+          cp dist/data/faults.json backup/site-data/ 2>/dev/null || true
+          cp dist/data/site_stats.json backup/site-data/ 2>/dev/null || true
+          cp dist/data/brand_slugs.json backup/site-data/ 2>/dev/null || true
+          cp crawl/pages_map.json backup/site-data/ 2>/dev/null || true
+          cp crawl/size_map.json backup/site-data/ 2>/dev/null || true
+          cp dist/sitemap-models.xml backup/site-data/ 2>/dev/null || true
+          cp dist/sitemap-faults.xml backup/site-data/ 2>/dev/null || true
+          cp dist/robots.txt backup/site-data/ 2>/dev/null || true
+          find dist/model dist/fault -name '*.html' 2>/dev/null | wc -l > backup/site-data/generated_pages.txt
           du -sh backup
           ls -lh backup | head
 

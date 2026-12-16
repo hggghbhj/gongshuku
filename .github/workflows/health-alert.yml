@@ -1,11 +1,11 @@
 name: 工书库健康告警
 
-# 每 2 小时检查一次云端状态；只有明确异常才让任务失败，触发 GitHub 通知。
+# 每 15 分钟做一次合成检查（接口/首页/故障码/详情/阅读器/型号页/PDF）；只有明确异常才让任务失败，触发 GitHub 通知。
 # 异常时自动登记 GitHub Issue（同一故障持续时在同一个 Issue 里追加评论，不刷屏）；
 # 下次检查恢复正常后自动评论并关闭该 Issue。
 on:
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -78,6 +78,48 @@ jobs:
                   errors.append(f"PDF 抽检异常过多：{bad}/{total}")
               elif bad:
                   warnings.append(f"有 {bad} 条抽检异常，未达到告警阈值")
+
+          # 合成检查：首页 / 故障码 / 详情 / 阅读器 / 故障码详情 / 型号页 / PDF 可达性
+          PAGES = [
+              ("/", 'id="qhome"'),
+              ("/faults", "故障码速查"),
+              ("/doc?pdf=%2Fpdfs%2F8658f04d94b2.pdf", 'id="main"'),
+              ("/mreader?pdf=%2Fpdfs%2F8658f04d94b2.pdf", 'id="findInput"'),
+              ("/fault/acs510/1", "故障码"),
+              ("/model/abb/acs510", "说明书"),
+          ]
+          for path, marker in PAGES:
+              try:
+                  req = urllib.request.Request(BASE + path, headers={"User-Agent": "gsk-health-alert"})
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      status_code = r.status
+                      body = r.read().decode("utf-8", "ignore")
+                  if status_code != 200:
+                      errors.append(f"页面 {path} 返回 {status_code}")
+                  elif marker and marker not in body:
+                      errors.append(f"页面 {path} 缺少关键内容 {marker}")
+              except Exception as e:
+                  errors.append(f"页面 {path} 访问失败：{e}")
+          try:
+              req = urllib.request.Request(BASE + "/pdfs/leisai/ls_308c9a02.pdf", method="HEAD",
+                                           headers={"User-Agent": "gsk-health-alert"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  ct = (r.headers.get("Content-Type") or "").lower()
+                  if r.status != 200 or "pdf" not in ct:
+                      errors.append(f"PDF 直链检查异常：status={r.status} ct={ct}")
+          except Exception as e:
+              errors.append(f"PDF 直链访问失败：{e}")
+          try:
+              req = urllib.request.Request(BASE + "/data/faults.json", headers={"User-Agent": "gsk-health-alert"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  fdoc = json.loads(r.read().decode("utf-8"))
+              fdocs = fdoc.get("docs") or []
+              ftotal = sum(len(x.get("faults") or []) for x in fdocs)
+              print(f"故障码数据：{len(fdocs)} 本 / {ftotal} 码")
+              if ftotal < 1500:
+                  errors.append(f"故障码数据偏少：{ftotal}")
+          except Exception as e:
+              errors.append(f"故障码数据读取失败：{e}")
 
           for w in warnings:
               print(f"::warning::{w}")
