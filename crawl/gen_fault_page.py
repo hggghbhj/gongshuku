@@ -53,7 +53,7 @@ def main():
              "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
              "<title>故障码速查 · 工书库</title><style>%s</style></head><body>" % STYLE,
              "<header><a class=\"back\" href=\"/\">← 返回搜索</a><h1>故障码速查</h1>",
-             "<div class=\"meta\">共 %d 个故障/报警码，覆盖 %d 份手册 · 点任意码直达对应页面</div>" % (total, len(docs)),
+             "<div class=\"meta\">共 %d 个故障/报警码，覆盖 %d 份手册 · 点任意码直达对应页面 · <a href=\"/fault/\" style=\"color:#2563eb\">按型号看故障码详情 ›</a></div>" % (total, len(docs)),
              "<input id=\"q\" placeholder=\"输入故障码，如 F0007 / A793 / 7580 / Err07 / ocA\"></header><main id=\"list\">"]
     for doc in docs:
         fs = doc.get("faults", [])
@@ -73,7 +73,7 @@ def main():
                  "q.addEventListener('input',function(){var v=q.value.trim().toUpperCase();"
                  "document.querySelectorAll('.card').forEach(function(c){c.classList.remove('hide')});"
                  "cs.forEach(function(a){var t=a.textContent.toUpperCase();a.style.display=(!v||t.indexOf(v)>=0)?'':'none'});"
-                 "document.querySelectorAll('.card').forEach(function(c){var any=[].some.call(c.querySelectorAll('.fc'),function(a){return a.style.display!=='none'});c.classList.toggle('hide',!any)});});"
+                 "document.querySelectorAll('.card').forEach(function(c){var any=[].some.call(c.querySelectorAll('.fc'),function(a){return a.style.display!=='none'});c.classList.toggle('hide',!any)});});var q0=new URLSearchParams(location.search).get('q');if(q0){q.value=q0;q.dispatchEvent(new Event('input'));}"
                  "</script></body></html>")
     open(OUT, "w", encoding="utf-8").write("".join(parts))
     print("faults.html:", total, "codes /", len(docs), "docs")
