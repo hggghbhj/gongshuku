@@ -100,6 +100,7 @@ def main():
     ap.add_argument("--limit", type=int, default=300, help="本轮最多探测多少条；0=全部")
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--refresh", action="store_true", help="忽略已有映射重新探测")
+    ap.add_argument("--host", default="", help="只处理指定域名的链接（运维定向补全用）")
     args = ap.parse_args()
 
     docs = load_docs()
@@ -120,6 +121,8 @@ def main():
         if d.get("size") and not args.refresh:
             continue
         if not re.search(r"\.pdf(?:$|[?#])", u, re.I):
+            continue
+        if args.host and urllib.parse.urlsplit(u).netloc != args.host:
             continue
         if u in sizes and not args.refresh:
             continue
