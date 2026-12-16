@@ -1,7 +1,8 @@
 name: 工书库健康告警
 
 # 每 2 小时检查一次云端状态；只有明确异常才让任务失败，触发 GitHub 通知。
-# 错开整点高峰，降低 GitHub schedule 延迟/漏跑概率。
+# 异常时自动登记 GitHub Issue（同一故障持续时在同一个 Issue 里追加评论，不刷屏）；
+# 下次检查恢复正常后自动评论并关闭该 Issue。
 on:
   schedule:
     - cron: '17 */2 * * *'
@@ -9,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   check:
@@ -16,6 +18,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - name: 检查云端状态与 PDF 抽检
+        id: check
         run: |
           python3 - <<'PY'
           import datetime, json, sys, urllib.request
@@ -34,6 +37,7 @@ jobs:
               h = get("/api/health?full=1")
           except Exception as e:
               print(f"::error::站点接口请求失败：{e}")
+              open("health_errors.txt", "w", encoding="utf-8").write(f"站点接口请求失败：{e}\n")
               sys.exit(1)
 
           print("status:", json.dumps(st, ensure_ascii=False))
@@ -80,6 +84,37 @@ jobs:
           if errors:
               for e in errors:
                   print(f"::error::{e}")
+              open("health_errors.txt", "w", encoding="utf-8").write("\n".join(errors) + "\n")
               sys.exit(1)
           print("健康告警检查通过")
           PY
+
+      - name: 异常自动登记 GitHub Issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          NOW="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          DETAILS="$(cat health_errors.txt 2>/dev/null || echo '检查步骤异常退出，请查看运行日志')"
+          BODY="$(printf '自动巡检发现异常（%s）：\n\n```\n%s\n```\n\n- 运行日志：%s\n' "$NOW" "$DETAILS" "$RUN_URL")"
+          gh label create auto-alert --color B60205 --description "自动巡检异常" >/dev/null 2>&1 || true
+          NUM="$(gh issue list --label auto-alert --state open --limit 1 --json number -q '.[0].number' 2>/dev/null || true)"
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$BODY"
+            echo "已在 Issue #$NUM 追加评论"
+          else
+            gh issue create --title "工书库巡检异常（自动登记）" --label auto-alert --body "$BODY"
+          fi
+
+      - name: 恢复正常后自动关闭告警 Issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NUM="$(gh issue list --label auto-alert --state open --limit 1 --json number -q '.[0].number' 2>/dev/null || true)"
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "本次巡检已恢复正常（$(date -u '+%Y-%m-%d %H:%M UTC')），自动关闭。"
+            gh issue close "$NUM"
+            echo "已关闭 Issue #$NUM"
+          fi
