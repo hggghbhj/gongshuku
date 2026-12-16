@@ -198,6 +198,9 @@ jobs:
           echo "分片: $(ls dist/data/docs-3*.js | wc -l) 个"
           echo "总条目数: $(grep -ho '"pdf"' dist/data/docs-3*.js | wc -l)"
 
+      - name: 清洗标题（HTML/乱码/垃圾标题/同品牌同标题去重）
+        run: python crawl/clean_titles.py
+
       - name: 去重合并重复 PDF 记录
         run: python crawl/dedupe_docs.py --apply
 
