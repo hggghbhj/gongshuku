@@ -771,7 +771,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
         </div>
       </div>
       <div id="ftFault" class="ft-hits" style="display:none"></div>
-      <div style="margin:2px 0 10px;font-size:12px;color:var(--mut)">支持故障码直查：<a href="/faults" style="color:var(--cyan)">15 份手册 · 715 个码</a>，输入 F0007 / A793 / Err07 / ocA 可直接跳到对应页</div>
+      <div style="margin:2px 0 10px;font-size:12px;color:var(--mut)">支持故障码直查：<a href="/faults" style="color:var(--cyan)" id="faultStatLink">36 份手册 · 1297 个码</a>，输入 F0007 / A793 / Err07 / ocA 可直接跳到对应页</div>
       <div id="ftHits" class="ft-hits" style="display:none"></div>
       <div class="doclist" id="docList"></div>
       <div class="pager" id="pager"></div>
@@ -1421,7 +1421,7 @@ function loadFaults(cb){
   _faultLoading=true;
   var done=function(){_faultLoading=false;var q=_faultWait.slice();_faultWait.length=0;q.forEach(function(f){try{f();}catch(e){}});};
   var t=setTimeout(done,8000);
-  fetch('data/faults.json').then(function(r){return r.json();}).then(function(j){_faultData=j;}).catch(function(){}).then(function(){clearTimeout(t);done();});
+  fetch('data/faults.json').then(function(r){return r.json();}).then(function(j){_faultData=j;try{var el=document.getElementById('faultStatLink');if(el&&j&&j.docs){var n=0;j.docs.forEach(function(d){n+=(d.faults||[]).length});el.textContent=j.docs.length+' 份手册 · '+n+' 个码';}}catch(e){}}).catch(function(){}).then(function(){clearTimeout(t);done();});
 }
 function renderFaultHits(){
   var box=document.getElementById('ftFault');
