@@ -987,8 +987,30 @@ function prepDocIndex(){
     d._sx=norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '));
     d._title=norm(d.t);
     d._dl=(d.hit||d.h||0);
+    d._w=docRankWeight(d);
   });
   applyDocStats();
+}
+/* ===== 排序质量 2.0：官方来源 / 可预览 / 实用手册加权；样本、软件包、招聘类降权 ===== */
+function docRankWeight(d){
+  var w=0, src=String(d.src||''), ty=String(d.ty||''), t=String(d.t||''), pdf=String(d.pdf||'');
+  // 官方/厂商来源小幅加权（工控网等聚合站不加分）
+  if(/官网|官方/.test(src)&&!/工控网/.test(src))w+=4;
+  // 站内镜像 PDF 优先；干净可下载链接小幅加分
+  if(/^\/pdfs\//.test(pdf))w+=6;
+  else if(!(window.BAD_URLS&&window.BAD_URLS[pdf]))w+=1;
+  // 类型加权：样本/软件/图纸/案例/培训降权；手册类优先（个别手册被标成“软件”时按标题纠正）
+  var isManual=/使用手册|用户手册|操作手册|产品手册|说明书|手册|安装|维修|故障|指南|规格书/.test(ty)||(/软件/.test(ty)&&/手册|说明书|指南/.test(t));
+  if(/样本|软件|程序例程|图纸|案例|培训/.test(ty)&&!isManual)w-=6;
+  if(isManual)w+=1;
+  // 标题明确是样本/选型手册/软件包/招聘的再降权，避免搜型号先出样本
+  if(/样本|选型手册|软件包|招聘|简历/.test(t))w-=5;
+  // 同等相关度下中文手册略优先于英文版
+  if(/英文|english/i.test(t))w-=3;
+  // 页数完整的小幅加分
+  var pg=parseInt(String(d.pages||'').replace(/[^0-9]/g,''),10);
+  if(pg>=20)w+=1;
+  return w;
 }
 
 /* ===== 状态 ===== */
@@ -1069,7 +1091,7 @@ function brandHit(d,term){
 
 /* ===== 相关度打分 ===== */
 function scoreDoc(d,terms){
-  const title=d._title||norm(d.t||''), sx=d._sx||norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' ')); let sc=0;
+  const title=d._title||norm(d.t||''), sx=d._sx||norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' ')); let sc=(d._w!=null?d._w:docRankWeight(d));
   for(const t of terms){
     if(!t)continue;
     const isModel=/\d/.test(t);

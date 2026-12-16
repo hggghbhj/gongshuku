@@ -46,13 +46,26 @@ open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(o
 # 文档级 sitemap：每个 PDF 一个可访问详情页，帮助搜索引擎发现长尾型号。
 # 只输出有标题和 pdf 的唯一文件，避免把同一 PDF 的重复记录重复提交。
 from xml.sax.saxutils import escape as _xml_escape
+# 只排除真正打不开的硬死链（404/410 等）；官网需登录、WAF 限制的详情页仍可访问且有内容，继续提交收录
+try:
+    from classify_links import is_hard_bad
+except Exception:
+    def is_hard_bad(r):
+        return bool(r) and r not in ("need-login", "waf-blocked")
 bad = set()
 try:
     _b = json.load(open(os.path.join(DIST, "data", "bad_links.json"), encoding="utf-8"))
     if isinstance(_b, list):
-        bad = {x.get("url") or x.get("pdf") for x in _b if isinstance(x, dict)}
+        for x in _b:
+            if isinstance(x, dict):
+                r = x.get("r") or x.get("reason") or ""
+                if is_hard_bad(r):
+                    bad.add(x.get("url") or x.get("pdf"))
     elif isinstance(_b, dict):
-        bad = set(_b.keys())
+        for k, v in _b.items():
+            r = v.get("r") if isinstance(v, dict) else v
+            if is_hard_bad(r):
+                bad.add(k)
 except Exception as e:
     print("读取 bad_links 失败:", e)
 
