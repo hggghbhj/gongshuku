@@ -11,9 +11,12 @@ import glob
 import json
 import os
 import re
+import sys
 import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+from classify_links import reason_str, classify_reason
 DIST = os.path.normpath(os.path.join(ROOT, "..", "dist"))
 DATA = os.path.join(DIST, "data")
 
@@ -65,12 +68,27 @@ def main():
         preview += 1
         seen.add(url)
 
+    hard = need_login = restricted = 0
+    for u, v in bad.items():
+        b = str(v.get("b") or "") if isinstance(v, dict) else ""
+        r = classify_reason(u, reason_str(v), b)
+        if r == "need-login":
+            need_login += 1
+        elif r == "waf-blocked":
+            restricted += 1
+        else:
+            hard += 1
+
     out = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "total": len(docs),
         "total_preview": preview,
         "unique_preview": len(seen),
+        # bad_urls 保持“所有异常链接”总数；broken_urls 只算真死链（404/410/非 PDF）
         "bad_urls": len(bad),
+        "broken_urls": hard,
+        "need_login": need_login,
+        "restricted": restricted,
     }
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, "site_stats.json"), "w", encoding="utf-8") as f:

@@ -129,7 +129,9 @@ function goBack(e){
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)||/^\/(?!\/)/.test(u)?u:'';}
   function isPdf(u){return /^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u);}
-  function canRead(u){return isPdf(u);}
+  function badReason(u){var v=window.BADM&&window.BADM[u];return typeof v==='string'?v:((v&&v.r)||'');}
+  function isRestricted(u){return /need-login|waf-blocked/i.test(badReason(u));}
+  function canRead(u){return isPdf(u)&&!isRestricted(u);}
   function setMeta(name,content){var m=document.querySelector('meta[name="'+name+'"]');if(m)m.setAttribute('content',content);}
   function setProp(name,content){var m=document.getElementById(name)||document.querySelector('meta[property="'+name+'"]');if(m)m.setAttribute('content',content);}
   function render(){
@@ -151,6 +153,9 @@ function goBack(e){
     if(meta.ty)tags+='<span class="tag">'+esc(meta.ty)+'</span>';
     if(meta.l)tags+='<span class="tag">'+esc(meta.l)+'</span>';
     if(meta.v)tags+='<span class="tag">'+esc(meta.v)+'</span>';
+    var _br=badReason(pdf);
+    if(_br==='need-login')tags+='<span class="tag" style="background:#fff4e5;color:#a15c00;border:1px solid #f0d3a8">需登录</span>';
+    else if(_br==='waf-blocked')tags+='<span class="tag" style="background:#fff4e5;color:#a15c00;border:1px solid #f0d3a8">官网限制</span>';
     var ms=[];
     if(meta.d)ms.push('<div><b>更新时间</b>'+esc(meta.d)+'</div>');
     if(meta.pages)ms.push('<div><b>页数</b>'+esc(meta.pages)+' 页</div>');
@@ -186,6 +191,7 @@ function goBack(e){
     renderTagChips();
     if(!canRead(safe)){var w=document.getElementById('wn');if(w)w.style.display='block';}
     if(meta.bad){var w2=document.getElementById('wn');if(w2){w2.textContent='该资料链接已确认失效，已隐藏预览和下载入口，可搜索同类资料。';w2.style.display='block';}}
+    if(!meta.bad)showBadNotice();
     addJsonLd(title,meta,canonical);
     bindFix();
     bindShare();
@@ -352,24 +358,6 @@ function goBack(e){
       btn.disabled=false;btn.style.opacity=1;
     }
   }
-  /* 链接健康状态提示：登录墙/非 PDF 直接告知，避免用户白点 */
-  (function(){
-    try{
-      var u=new URLSearchParams(location.search).get('pdf')||'';
-      if(!u)return;
-      fetch('/data/bad_links.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-        if(!j||!j[u])return;
-        var kind=j[u].r,w=document.getElementById('wn');
-        var msg='';
-        if(kind==='need-login')msg='该资料在厂商官网需要登录/注册后才能下载。可先看同型号其他版本，或在站内登记求书，我帮你找可直取的版本。';
-        else if(kind==='notpdf')msg='该链接打开后不是 PDF（多为下载页或需二次跳转）。建议点“前往官网以下载”后按页面提示操作，或看同型号其他版本。';
-        if(!msg)return;
-        var box=document.createElement('div');
-        box.className='notice';box.style.display='block';box.textContent=msg;
-        if(w&&w.parentNode){w.style.display='none';w.parentNode.insertBefore(box,w.nextSibling);}else document.body.appendChild(box);
-      }).catch(function(){});
-    }catch(e){}
-  })();
   function bindCopy(){
     var b=document.getElementById('copyBtn');if(!b)return;
     b.onclick=function(){
@@ -546,6 +534,16 @@ function goBack(e){
       if(r.status===404||r.status===410){meta.bad=r.status;render();}
     }).catch(function(){});
   }
+  function showBadNotice(){
+    var u=pdf; if(!u||!window.BADM||meta.bad)return;
+    var kind=badReason(u), w=document.getElementById('wn'); if(!w||!kind)return;
+    var msg='';
+    if(kind==='need-login')msg='该资料在厂商官网需要登录/注册后才能下载。可先点“前往官网下载”登录厂商账号获取，或看同型号其他版本。';
+    else if(kind==='waf-blocked')msg='该厂商官网限制了自动访问，本页不提供站内预览。可点“前往官网下载”用浏览器打开，或看同型号其他版本。';
+    else if(kind==='notpdf')msg='该链接打开后不是 PDF（多为下载页或需二次跳转）。建议点“前往官网下载”后按页面提示操作，或看同型号其他版本。';
+    if(!msg)return;
+    w.style.display='block'; w.textContent=msg;
+  }
   function boot(){
     if(!pdf){render();return;}
     if(meta.t&&meta.b){render();renderRelated();renderModelRelated();checkLink();return;}
@@ -561,7 +559,7 @@ function goBack(e){
       render();renderRelated();renderModelRelated();checkLink();
     }).catch(function(){render();renderRelated();renderModelRelated();checkLink();});
   }
-  boot();
+  fetch('/data/bad_links.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){window.BADM=j||{};boot();});
 })();
 </script>
 <script>

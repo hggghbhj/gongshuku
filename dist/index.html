@@ -771,7 +771,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
         </div>
       </div>
       <div id="ftFault" class="ft-hits" style="display:none"></div>
-      <div style="margin:2px 0 10px;font-size:12px;color:var(--mut)">支持故障码直查：<a href="/faults" style="color:var(--cyan)" id="faultStatLink">36 份手册 · 1280 个码</a>，输入 F0007 / A793 / Err07 / ocA 可直接跳到对应页</div>
+      <div style="margin:2px 0 10px;font-size:12px;color:var(--mut)">支持故障码直查：<a href="/faults" style="color:var(--cyan)" id="faultStatLink">53 份手册 · 1691 个码</a>，输入 F0007 / A793 / Err07 / ocA 可直接跳到对应页</div>
       <div id="ftHits" class="ft-hits" style="display:none"></div>
       <div class="doclist" id="docList"></div>
       <div class="pager" id="pager"></div>
@@ -1244,7 +1244,9 @@ document.addEventListener('click',function(e){
 },true);
 function canPreviewUrl(u){u=String(u||'');if(!(/^\/pdfs\//.test(u)||/\.pdf(\?|#|$)/i.test(u)))return false;return !(window.BAD_URLS&&window.BAD_URLS[u]);}
 /* 只把明确 404/410/失效的链接从搜索结果里去掉；403/WAF 仍保留，避免误伤可打开的官网资料 */
-function needLogin(u){return !!(window.BAD_URLS&&window.BAD_URLS[u]==='need-login');}
+function badKind(u){var v=window.BAD_URLS&&window.BAD_URLS[u];return typeof v==='string'?v:((v&&v.r)||'');}
+function needLogin(u){return /need-login/i.test(badKind(u));}
+function siteRestricted(u){return /waf-blocked/i.test(badKind(u));}
 function isDeadUrl(u){
   var v=window.BAD_URLS&&window.BAD_URLS[u];
   if(!v)return false;
@@ -1256,7 +1258,7 @@ function typeColor(ty){return 'type';}
 function docHref(d){
   var p=new URLSearchParams();
   p.set('pdf',d.pdf||'');p.set('t',d.t||'');p.set('b',d.b||'');p.set('ty',d.ty||'');p.set('d',d.d||'');p.set('size',d.size||'');p.set('l',d.l||'');p.set('v',d.v||'');p.set('src',d.src||'');p.set('pages',d.pages||'');p.set('sum',(d.sum||'').slice(0,300));
-  if(d.dead||(window.BAD_URLS&&window.BAD_URLS[d.pdf]))p.set('bad','1');
+  if(d.dead||isDeadUrl(d.pdf))p.set('bad','1');
   return 'doc?'+p.toString();
 }
 function fmtSizeText(v){
@@ -1274,7 +1276,8 @@ function coverOf(d){
   return m?('/covers/'+m[1]+'.jpg'):'';
 }
 function docCard(d,terms){
-  const dead=!!(d.dead||(window.BAD_URLS&&window.BAD_URLS[d.pdf]));
+  const dead=!!(d.dead||isDeadUrl(d.pdf));
+  const nl=needLogin(d.pdf), waf=siteRestricted(d.pdf);
   const direct=!!d.pdf;
   const fm=(direct&&d.pdf)?((d.pdf.toLowerCase().split('?')[0].match(/\.([a-z0-9]+)$/)||[])[1]||''):'';
   const isArc=['zip','rar','7z','gz'].indexOf(fm)>=0;
@@ -1289,6 +1292,8 @@ function docCard(d,terms){
   if(d.v)tags.push('<span class="tag ver">'+esc(d.v)+'</span>');
   if(d.latest)tags.push('<span class="tag latest">最新版</span>');
   if(dead)tags.push('<span class="tag" style="background:#fff7ed;color:#b45309;border:1px solid #fdba74">来源失效</span>');
+  else if(nl)tags.push('<span class="tag tag-nl">需登录</span>');
+  else if(waf)tags.push('<span class="tag tag-nl">官网限制</span>');
   if(d.l==='英文')tags.push('<span class="tag lang">EN</span>');
   else if(d.l==='中文')tags.push('<span class="tag lang">中</span>');
   else if(d.l==='日文')tags.push('<span class="tag lang">日</span>');
@@ -1306,6 +1311,9 @@ function docCard(d,terms){
   let acts='';
   if(dead){
     acts+='<button class="btn btn-pdf" onclick="try{openReq('+JSON.stringify(d.t||'').replace(/"/g,'&quot;')+')}catch(e){}">'+ICON.pdf+'求这本书</button>';
+    acts+='<a class="btn btn-dl" href="'+esc(docHref(d))+'">查看详情</a>';
+  }else if(nl||waf){
+    acts+='<a class="btn btn-pdf" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+'前往官网下载</a>';
     acts+='<a class="btn btn-dl" href="'+esc(docHref(d))+'">查看详情</a>';
   }else if(direct){
     if(isPdf){
@@ -1327,13 +1335,13 @@ function docCard(d,terms){
   var cover='<div class="doc-cover" style="--ch:'+hueOf(d.b||d.t)+'"><span class="ph">'+esc((d.b||'资料').slice(0,2))+'</span>'
     +(cv?'<img loading="lazy" decoding="async" src="'+esc(cv)+'" alt="" onerror="this.remove()">':'')
     +'<i>'+(isPdf?'PDF':(fm?fm.toUpperCase():'资料'))+'</i></div>';
-  return '<div class="doc '+((isPdf&&!dead)?'direct':'')+'">'
+  return '<div class="doc '+((isPdf&&!dead&&!nl&&!waf)?'direct':'')+'">'
     +'<div class="doc-l">'+cover+'<div class="doc-info"><div class="doc-title"><a data-track="view" data-pdf="'+esc(d.pdf)+'" data-title="'+esc(d.t)+'" data-brand="'+esc(d.b||'')+'" href="'+esc(docHref(d))+'">'+hl(d.t,terms)+'</a></div>'
-    +'<div class="doc-tags">'+tags.join('')+(needLogin(d.pdf)?'<span class="tag tag-nl">需登录</span>':'')+'</div>'
+    +'<div class="doc-tags">'+tags.join('')+'</div>'
     +(d.sum?'<div class="doc-sum">'+(function(){var sm=canPreviewUrl(d.pdf)?d.sum:String(d.sum).replace('支持在线预览与下载','可前往官网下载页面获取').replace('支持在线预览','可前往官网获取');return hl(sm,terms||[]);})()+'</div>':'')
     +'<div class="doc-meta">'+meta.join('')+'</div></div></div>'
     +'<div class="doc-r">'+acts+'</div>'
-    +(dead?'':(direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>'))
+    +((dead||nl||waf)?'':(direct?'<div class="badge-direct"><i></i>免费·在线可看</div>':'<div class="badge-login">可让 AI 帮你找</div>'))
     +'</div>';
 }
 

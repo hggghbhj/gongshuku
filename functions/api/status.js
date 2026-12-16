@@ -20,6 +20,9 @@ export async function onRequestGet({ request }){
     last_run: st.last_run || '',
     last_new: Number(st.last_new || 0),
     last_added: Number(st.last_new || 0),
+    link_broken: Number(site.broken_urls || 0),
+    link_need_login: Number(site.need_login || 0),
+    link_restricted: Number(site.restricted || 0),
     updating: false
   };
   return new Response(JSON.stringify(body), {

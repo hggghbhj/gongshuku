@@ -213,7 +213,10 @@ jobs:
           python scripts/build_lite.py
           python scripts/build_head.py
 
-      - name: 标记来源失效文档（坏链打标）
+      - name: 坏链分级（需登录 / 官网限制 / 真死链）
+        run: python crawl/classify_links.py
+
+      - name: 标记来源失效文档（只给真死链打标）
         run: python crawl/mark_dead.py
 
       - name: 生成标题速查索引
@@ -258,6 +261,14 @@ jobs:
         if: env.GSK_SMOKE != '1'
         run: python crawl/audit_links.py --limit 80 --timeout 12
         continue-on-error: true
+
+      - name: 坏链分级（按本轮巡检结果更新）
+        if: env.GSK_SMOKE != '1'
+        run: python crawl/classify_links.py
+
+      - name: 按本轮巡检更新失效标记
+        if: env.GSK_SMOKE != '1'
+        run: python crawl/mark_dead.py
 
       - name: 生成站内统计快照（统一首页与状态接口口径）
         run: python crawl/gen_site_stats.py
