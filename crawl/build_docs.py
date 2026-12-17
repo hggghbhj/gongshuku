@@ -83,6 +83,7 @@ BRANDS={
  "zctech":{"b":"众辰电子","page":"https://www.zctech.com/","ty_default":"说明书"},
  "lanht":{"b":"蓝海华腾","page":"https://www.lanht.com/","ty_default":"说明书"},
  "sick":{"b":"西克SICK","page":"https://www.sick.com/cn/","ty_default":"说明书"},
+ "fluke":{"b":"福禄克FLUKE","page":"https://www.fluke.com.cn/","ty_default":"说明书"},
  "kinco":{"b":"步科股份","page":"https://www.kinco.cn/","ty_default":"说明书"},
  "samkoon":{"b":"显控科技","page":"https://www.samkoon.com/","ty_default":"说明书"},
  "flexem":{"b":"繁易电子","page":"https://www.flexem.com/","ty_default":"说明书"},
