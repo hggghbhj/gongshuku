@@ -252,13 +252,27 @@
   "key": "weidmuller",
   "brand": "魏德米勒",
   "home": "https://www.weidmueller.com.cn/",
-  "type": "产品手册"
+  "type": "产品样本",
+  "start": [
+   "https://www.weidmueller.com.cn/zh/service/technical_product_catalogues.jsp"
+  ],
+  "allow": [
+   "weidmueller.com.cn",
+   "assets.dam.weidmueller.com"
+  ]
  },
  {
   "key": "phoenix",
   "brand": "菲尼克斯",
   "home": "https://www.phoenixcontact.com/zh-cn/",
-  "type": "产品手册"
+  "type": "产品样本",
+  "start": [
+   "https://www.phoenixcontact.com/zh-cn/service-and-support/catalogs-and-brochures"
+  ],
+  "allow": [
+   "phoenixcontact.com",
+   "assets.phoenixcontact.com"
+  ]
  },
  {
   "key": "pilz",

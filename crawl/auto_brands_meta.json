@@ -87,7 +87,7 @@
  "phoenix": {
   "b": "菲尼克斯",
   "page": "https://www.phoenixcontact.com/zh-cn/",
-  "ty_default": "产品手册"
+  "ty_default": "产品样本"
  },
  "wago": {
   "b": "万可",
@@ -378,5 +378,10 @@
   "b": "图尔克",
   "page": "https://www.turck.com.cn/",
   "ty_default": "产品手册"
+ },
+ "weidmuller": {
+  "b": "魏德米勒",
+  "page": "https://www.weidmueller.com.cn/",
+  "ty_default": "产品样本"
  }
 }
