@@ -189,12 +189,27 @@ jobs:
         run: python crawl/enrich_pages.py --limit 400 --workers 16 --max-mb 15
         continue-on-error: true
 
+      - name: 同步主分支最新构建脚本与品牌清单（避免长任务用旧提交覆盖新样本）
+        run: |
+          git fetch origin main --depth=1 || true
+          for f in $(git diff --name-only HEAD origin/main -- 'crawl/*.py' 'scripts/*.py'); do
+            git checkout origin/main -- "$f"
+          done
+          for f in $(git diff --name-only HEAD origin/main -- 'crawl/*_manifest.json'); do
+            if git diff --quiet HEAD -- "$f"; then
+              git checkout origin/main -- "$f"
+              echo "同步品牌清单：$f"
+            else
+              echo "保留本次采集更新：$f"
+            fi
+          done
+
       - name: 重建数据分片（统一外链+代理，不匹配本地路径）
         run: |
           cd crawl && python build_docs.py
           cd ..
-          rm -f dist/data/docs-3.js
-          cp crawl/docs-3*.js dist/data/
+          rm -f crawl/docs-3.js dist/data/docs-3.js
+          cp crawl/docs-3a.js crawl/docs-3b.js crawl/docs-3c.js crawl/docs-3d.js dist/data/
           echo "分片: $(ls dist/data/docs-3*.js | wc -l) 个"
           echo "总条目数: $(grep -ho '"pdf"' dist/data/docs-3*.js | wc -l)"
 
