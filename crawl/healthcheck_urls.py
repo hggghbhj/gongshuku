@@ -5,7 +5,7 @@
 - 异常链接写入 bad_links.json
 - 对异常品牌自动重跑对应采集器修复
 """
-import os,json,subprocess,time,sys,urllib.request,urllib.error,re,glob,datetime
+import os,json,subprocess,time,sys,urllib.request,urllib.error,re,glob,datetime,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));os.chdir(HERE)
 
 def bj_now():
@@ -214,11 +214,18 @@ def main():
                 print(f"    超时（10分钟）")
             except Exception as e:
                 print(f"    错误: {e}")
-        # 修复后重新生成docs-3.js
-        print("\n重新生成 docs-3.js ...")
+        # 修复后重新生成数据分片（build_docs 会同步 docs-3a..d 到 dist/data）
+        print("\n重新生成 docs-3 分片 ...")
         r=subprocess.run(["python3","build_docs.py"],capture_output=True,text=True)
         if r.returncode==0:
-            subprocess.run(["cp","docs-3.js","../dist/data/docs-3.js"])
+            # 兼容旧部署逻辑：只保留 docs-3a..d，清理单文件 docs-3.js，避免旧数据覆盖新分片
+            for sfx in ("a","b","c","d"):
+                src=f"docs-3{sfx}.js"
+                if os.path.exists(src):
+                    shutil.copyfile(src, os.path.join("..","dist","data",src))
+            for old in ("docs-3.js", os.path.join("..","dist","data","docs-3.js")):
+                if os.path.exists(old):
+                    os.remove(old)
             print("  完成")
         else:
             print(f"  失败: {r.stderr[-200:]}")

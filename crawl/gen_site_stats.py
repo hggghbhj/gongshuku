@@ -93,6 +93,16 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, "site_stats.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
+    # 同步 stats.json 的全站总数，避免 health-check/过滤噪声后 total_all 与首页口径不一致
+    try:
+        sp = os.path.join(DATA, "stats.json")
+        if os.path.exists(sp):
+            st = json.load(open(sp, encoding="utf-8"))
+            st["total_all"] = len(docs)
+            st["brand_count"] = len({str(d.get("b") or "").strip() for d in docs if str(d.get("b") or "").strip()})
+            json.dump(st, open(sp, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception as e:
+        print("同步 stats.total_all 失败:", e)
     print("site_stats:", out)
 
 
