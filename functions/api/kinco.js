@@ -22,11 +22,19 @@ export async function onRequestGet({ request }){
   }
   if(!validPath(p)) return new Response('bad path', { status: 400, headers: CORS });
   try{
-    const r = await fetch(API + encodeURIComponent(p), {
-      headers: { 'User-Agent': UA, 'Accept': 'application/json,text/plain,*/*', 'Referer': 'https://www.kinco.cn/' },
-      cf: { cacheTtl: 0, cacheEverything: false }
-    });
-    if(!r.ok) return new Response('kinco api ' + r.status, { status: 502, headers: CORS });
+    let r = null;
+    for(let i = 0; i < 3; i++){
+      try{
+        r = await fetch(API + encodeURIComponent(p), {
+          headers: { 'User-Agent': UA, 'Accept': 'application/json,text/plain,*/*', 'Referer': 'https://www.kinco.cn/' },
+          cf: { cacheTtl: 0, cacheEverything: false }
+        });
+        if(r.ok) break;
+        try{ await r.arrayBuffer(); }catch(e){}
+      }catch(e){ r = null; }
+      await new Promise(res => setTimeout(res, 500));
+    }
+    if(!r || !r.ok) return new Response('kinco api ' + (r ? r.status : 'error'), { status: 502, headers: CORS });
     const j = await r.json();
     const d = j && (j.data || j.result || j);
     const signed = (d && (d.signedUrl || d.signed_url || d.url || '')) || '';
