@@ -16,7 +16,10 @@ function validPath(p){
 }
 export async function onRequestGet({ request }){
   const u = new URL(request.url);
-  const p = u.searchParams.get('p') || '';
+  let p = u.searchParams.get('p') || '';
+  if(/^https:\/\/cdownload\.kinco\.cn\//i.test(p)){
+    try{ const pu = new URL(p); p = pu.pathname + pu.search; }catch(e){}
+  }
   if(!validPath(p)) return new Response('bad path', { status: 400, headers: CORS });
   try{
     const r = await fetch(API + encodeURIComponent(p), {
