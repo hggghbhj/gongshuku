@@ -593,25 +593,42 @@
   }
 
   async function fetchWithProgress(url, onProgress) {
-    var resp = await fetch(url);
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    var total = parseInt(resp.headers.get('content-length') || '0', 10);
-    if (!resp.body || !resp.body.getReader) {
-      var ab = await resp.arrayBuffer();
-      if (onProgress && total) onProgress(ab.byteLength, total);
-      return ab;
+    var lastErr = null;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        var resp = await fetch(url);
+        if (!resp.ok) {
+          var errHttp = new Error('HTTP ' + resp.status);
+          errHttp.status = resp.status;
+          if (resp.status >= 500 && attempt < 2) {
+            await new Promise(function (r) { setTimeout(r, 800); });
+            continue;
+          }
+          throw errHttp;
+        }
+        var total = parseInt(resp.headers.get('content-length') || '0', 10);
+        if (!resp.body || !resp.body.getReader) {
+          var ab = await resp.arrayBuffer();
+          if (onProgress && total) onProgress(ab.byteLength, total);
+          return ab;
+        }
+        var reader = resp.body.getReader();
+        var chunks = [], loaded = 0;
+        while (true) {
+          var step = await reader.read();
+          if (step.done) break;
+          chunks.push(step.value); loaded += step.value.byteLength;
+          if (onProgress) onProgress(loaded, total);
+        }
+        var out = new Uint8Array(loaded), off = 0;
+        for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+        return out.buffer;
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 2) await new Promise(function (r) { setTimeout(r, 900); });
+      }
     }
-    var reader = resp.body.getReader();
-    var chunks = [], loaded = 0;
-    while (true) {
-      var step = await reader.read();
-      if (step.done) break;
-      chunks.push(step.value); loaded += step.value.byteLength;
-      if (onProgress) onProgress(loaded, total);
-    }
-    var out = new Uint8Array(loaded), off = 0;
-    for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
-    return out.buffer;
+    throw lastErr || new Error('读取失败');
   }
 
   async function loadPdfDoc() {
