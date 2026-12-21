@@ -33,7 +33,10 @@ export async function onRequestGet(context) {
   let m;
   while ((m = re.exec(body))) markers.push({ n: parseInt(m[1], 10), at: m.index, end: re.lastIndex });
   const pages = [];
+  let totalPages = 0;
+  let indexedTruncated = false;
   if (markers.length) {
+    totalPages = markers.length;
     for (let i = 0; i < markers.length; i++) {
       const start = markers[i].end;
       const stop = i + 1 < markers.length ? markers[i + 1].at : body.length;
@@ -41,7 +44,7 @@ export async function onRequestGet(context) {
       pages.push({ n: markers[i].n, text });
     }
   } else {
-    // 普通文字层：pages 是 [[页起点偏移, 页码], ...]
+    // 普通文字层：pages 是 [[页起点偏移, 页码], ...]；正文可能已截断到 15000 字
     let starts = [];
     try {
       const p = typeof row.pages === 'string' ? JSON.parse(row.pages) : row.pages;
@@ -50,8 +53,10 @@ export async function onRequestGet(context) {
         .sort((a, b) => a[0] - b[0]);
     } catch (e) {}
     if (starts.length > 1) {
+      totalPages = starts.length;
       for (let i = 0; i < starts.length; i++) {
-        const from = Math.min(starts[i][0], body.length);
+        const from = starts[i][0];
+        if (from >= body.length) { indexedTruncated = true; break; }
         const to = i + 1 < starts.length ? Math.min(starts[i + 1][0], body.length) : body.length;
         const text = body.slice(from, to).trim();
         pages.push({ n: starts[i][1], text });
@@ -59,9 +64,10 @@ export async function onRequestGet(context) {
     } else {
       const text = body.trim();
       if (text) pages.push({ n: 1, text });
+      totalPages = 1;
     }
   }
-  // 控制响应体积（D1 单行可到 MB 级），超长手册截断后由前端继续翻译已返回部分
+  // 控制响应体积（D1 单行可到 MB 级）
   let chars = 0;
   const limited = [];
   for (const p of pages) {
@@ -70,12 +76,14 @@ export async function onRequestGet(context) {
     limited.push(p);
     chars += p.text.length || 0;
   }
+  const truncated = indexedTruncated || limited.length < pages.length || (totalPages > 0 && limited.length < totalPages);
   return out({
     ok: true,
     pdf: row.pdf,
     title: row.title || '',
     ocr: !!row.ocr,
     pages: limited,
-    truncated: limited.length < pages.length,
+    total_pages: totalPages || limited.length,
+    truncated,
   });
 }

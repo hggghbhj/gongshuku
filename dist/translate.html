@@ -315,10 +315,13 @@
         } else {
           task = pdfjsLib.getDocument({ url: url, disableAutoFetch: true, rangeChunkSize: 262144, cMapUrl: 'vendor/cmaps/', cMapPacked: true, isEvalSupported: false });
         }
-        imageDoc = await task.promise;
+        imageDoc = await Promise.race([
+          task.promise,
+          new Promise(function (_, rej) { setTimeout(function () { rej(new Error('range-timeout')); }, 7000); })
+        ]);
         return imageDoc;
       } catch (e1) {
-        // 源站不支持 Range 或首块被拒时，整包读取一次
+        // 源站不支持 Range、首块被拒或分段超时时，整包读取一次
         var buf = await fetchWithProgress(url, null);
         imageDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), cMapUrl: 'vendor/cmaps/', cMapPacked: true, isEvalSupported: false }).promise;
         return imageDoc;
@@ -692,6 +695,10 @@
       if (!state.pagesData) {
         setStatus('正在检查站内文字层…', false, true);
         serverDoc = await tryFulltextApi();
+      }
+      if (serverDoc && serverDoc.truncated) {
+        // 站内索引只保留了前 15000 字，不能代表整本；改走 PDF 全文提取，避免漏页/漏图
+        serverDoc = null;
       }
       if (serverDoc) {
         state.sourceLabel = serverDoc.ocr ? 'OCR 文字层' : '站内文字层';
