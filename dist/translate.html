@@ -23,7 +23,7 @@
   .top .logo small{font-weight:500;font-size:12px;color:var(--sub);margin-left:6px}
   .top .sp{flex:1}
   .top .orig{font-size:12.5px;font-weight:600;color:var(--brand);text-decoration:none;border:1px solid #cfe2f8;background:#f5f9ff;border-radius:9px;padding:6px 11px;white-space:nowrap}
-  .wrap{max-width:900px;margin:0 auto;padding:14px 12px 60px}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px 12px 60px}
   .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 4px 18px rgba(15,40,70,.05)}
   .hero h1{font-size:20px;line-height:1.45;margin:0 0 8px;word-break:break-word}
   .hero .sub{font-size:12.5px;color:var(--sub);margin-bottom:14px;line-height:1.65}
@@ -55,8 +55,17 @@
   .page .ph .tag{font-weight:500;color:var(--mut);font-size:11.5px;margin-left:auto;white-space:nowrap}
   .page .ph .tag.ok{color:#0f766e}
   .page .ph .tag.fail{color:#b42318}
+  .page-body{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);align-items:start}
+  .page .origimg{padding:12px 12px 14px;background:#f1f5f9;border-right:1px solid var(--line);min-height:220px;display:flex;align-items:center;justify-content:center}
+  .page .origimg img{display:block;width:100%;height:auto;border-radius:4px;background:#fff;box-shadow:0 2px 9px rgba(15,40,70,.18);cursor:zoom-in}
+  .page .origimg .imgph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:26px 8px;font-size:12px;color:var(--sub);text-align:center;line-height:1.6}
+  .page .origimg .imgph .spin{width:18px;height:18px}
+  .page .origimg .imgretry{margin-top:2px;border:1px solid #cfe2f8;background:#fff;color:var(--brand);border-radius:7px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .pages.hide-img .origimg{display:none}
+  .pages.hide-img .page-body{grid-template-columns:1fr}
   .page .tr{padding:14px 16px 15px;font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;color:#1f2933}
   .page .tr .placeholder{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:13px;white-space:normal}
+  .page .tr .nopic-tip{color:var(--sub);font-size:13px;white-space:normal;line-height:1.75}
   .page .src{border-top:1px dashed var(--line);background:#fbfcfd}
   .page .src summary{cursor:pointer;padding:9px 14px;font-size:12px;color:var(--sub);outline:none;user-select:none}
   .page .src pre{margin:0;padding:0 15px 14px;white-space:pre-wrap;word-break:break-word;font:12.5px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#526173;max-height:360px;overflow:auto}
@@ -65,6 +74,11 @@
   .empty a{color:var(--brand);font-weight:600}
   .foot{margin-top:22px;text-align:center;color:var(--mut);font-size:11.5px;line-height:1.7}
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:50;background:rgba(23,33,43,.92);color:#fff;padding:9px 15px;border-radius:9px;font-size:12.5px;display:none;max-width:86vw;text-align:center}
+  @media(max-width:760px){
+    .page-body{grid-template-columns:1fr}
+    .page .origimg{border-right:0;border-bottom:1px solid var(--line);padding:10px;min-height:0}
+    .page .origimg img{max-width:560px;margin:0 auto}
+  }
   @media(max-width:560px){
     .wrap{padding:10px 8px 44px}
     .top{padding-left:9px;padding-right:9px;gap:7px}
@@ -86,6 +100,8 @@
     .hero{border:0;box-shadow:none;padding:0 0 10px}
     .page{border:0;box-shadow:none;page-break-inside:avoid}
     .page .ph{background:#fff}
+    .page-body{display:block}
+    .page .origimg{border:0;padding:0 0 8px;background:#fff}
     .page .tr{padding:8px 0}
   }
 </style>
@@ -101,7 +117,7 @@
 <main class="wrap">
   <section class="hero">
     <h1 id="docTitle">说明书全文翻译</h1>
-    <div class="sub">把外文说明书<b>整本按页译成中文</b>，无需登录、无需配置；译文在浏览器本地按页缓存，同一篇再次打开可秒出。</div>
+    <div class="sub">把外文说明书<b>整本按页译成中文</b>，<b>保留每页原图</b>与中文译文同页对照；无需登录、无需配置，译文在浏览器本地按页缓存，同一篇再次打开可秒出。</div>
     <div class="controls">
       <select id="fromLang" aria-label="原文语言" title="原文语言">
         <option value="auto">自动识别原文</option>
@@ -120,6 +136,7 @@
         <option value="zh-TW">译为：繁体中文</option>
       </select>
       <button class="btn primary" id="startBtn" type="button">开始全文翻译</button>
+      <button class="btn" id="imgToggle" type="button" aria-pressed="true">原图：显示</button>
       <button class="btn" id="copyBtn" type="button" disabled>复制译文</button>
       <button class="btn teal" id="dlBtn" type="button" disabled>下载 TXT</button>
     </div>
@@ -136,6 +153,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="vendor/pdf.min.js?v=20260923-01"></script>
+<script src="vendor/pdf-range.js?v=20261215-02"></script>
 <script>
 (function(){
   'use strict';
@@ -153,6 +171,7 @@
   var startBtn = document.getElementById('startBtn');
   var copyBtn = document.getElementById('copyBtn');
   var dlBtn = document.getElementById('dlBtn');
+  var imgToggle = document.getElementById('imgToggle');
   var fromSel = document.getElementById('fromLang');
   var toSel = document.getElementById('toLang');
   var toastEl = document.getElementById('toast');
@@ -205,11 +224,15 @@
     total: 0,
     done: 0,
     failed: [],
+    emptyCount: 0,
+    pdfDoc: null,
     startedAt: 0,
     sourceLabel: '',
     provider: '',
     cachePrefix: 'gsk_tr:v2:' + TO + ':' + SRC_PDF + ':'
   };
+  var imgShow = true;
+  try { imgShow = localStorage.getItem('gsk_tr_img') !== '0'; } catch (e) {}
 
   function setStatus(text, isErr, spinning) {
     statusEl.classList.toggle('err', !!isErr);
@@ -253,6 +276,165 @@
       // 浏览器存储满了就算了，不影响本次阅读
     }
   }
+
+  // ===== 每页原图渲染（保留接线图/曲线/表格等图片，不再只输出文字）=====
+  var fastListPromise = null;
+  function getFastPdfUrl() {
+    if (!fastListPromise) {
+      fastListPromise = fetch('/data/fast_pdfs.json', { cache: 'force-cache' })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .catch(function () { return []; });
+    }
+    return fastListPromise;
+  }
+  async function resolvePdfUrl() {
+    if (isExternal) return '/api/proxy/pdf?url=' + encodeURIComponent(RAW);
+    var url = SRC_PDF;
+    if (/^\/pdfs\//.test(SRC_PDF)) {
+      try {
+        var list = await getFastPdfUrl();
+        if (Array.isArray(list) && list.indexOf(SRC_PDF) >= 0) url = '/api/proxy/fast?p=' + encodeURIComponent(SRC_PDF);
+      } catch (e) {}
+    }
+    return url;
+  }
+
+  var imageDoc = null, imageDocPromise = null;
+  async function getImageDoc() {
+    if (state.pdfDoc) return state.pdfDoc;
+    if (imageDoc) return imageDoc;
+    if (imageDocPromise) return imageDocPromise;
+    imageDocPromise = (async function () {
+      if (!window.pdfjsLib) throw new Error('PDF 解析组件未加载');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js?v=20260923-01';
+      var url = await resolvePdfUrl();
+      try {
+        var task;
+        if (window.GskRange && window.GskRange.getPdfTask) {
+          task = await window.GskRange.getPdfTask(pdfjsLib, url, {});
+        } else {
+          task = pdfjsLib.getDocument({ url: url, disableAutoFetch: true, rangeChunkSize: 262144, cMapUrl: 'vendor/cmaps/', cMapPacked: true, isEvalSupported: false });
+        }
+        imageDoc = await task.promise;
+        return imageDoc;
+      } catch (e1) {
+        // 源站不支持 Range 或首块被拒时，整包读取一次
+        var buf = await fetchWithProgress(url, null);
+        imageDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), cMapUrl: 'vendor/cmaps/', cMapPacked: true, isEvalSupported: false }).promise;
+        return imageDoc;
+      }
+    })();
+    try {
+      return await imageDocPromise;
+    } catch (e) {
+      imageDocPromise = null;
+      throw e;
+    }
+  }
+
+  var imgQueue = [], imgActive = 0, imgObserver = null;
+  function imgPendingHtml(n) {
+    return '<div class="imgph"><span class="spin"></span><span>正在加载第 ' + esc(n) + ' 页原图…</span></div>';
+  }
+  async function renderPageImage(holder, n) {
+    try {
+      var doc = await getImageDoc();
+      if (!doc || n < 1 || n > doc.numPages) throw new Error('页码超出范围');
+      var page = await doc.getPage(n);
+      var base = page.getViewport({ scale: 1 });
+      var scale = Math.min(2, Math.max(0.8, 920 / Math.max(1, base.width)));
+      var vp = page.getViewport({ scale: scale });
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(vp.width));
+      canvas.height = Math.max(1, Math.floor(vp.height));
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      var blob = await new Promise(function (res) {
+        try { canvas.toBlob(res, 'image/jpeg', 0.86); } catch (e) { res(null); }
+      });
+      if (!blob) throw new Error('原图生成失败');
+      var objUrl = URL.createObjectURL(blob);
+      holder.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = objUrl;
+      img.alt = '第 ' + n + ' 页原图';
+      img.title = '点击查看大图';
+      img.loading = 'lazy';
+      img.addEventListener('click', function () {
+        try { window.open(objUrl, '_blank', 'noopener'); } catch (e) {}
+      });
+      holder.appendChild(img);
+      try { page.cleanup(); } catch (e) {}
+    } catch (e) {
+      holder.innerHTML = '<div class="imgph" style="color:#b42318">原图加载失败：' + esc(String(e && e.message || e).slice(0, 60)) + '<button type="button" class="imgretry">重试</button></div>';
+    }
+  }
+  function pumpImages() {
+    while (imgActive < 2 && imgQueue.length) {
+      var job = imgQueue.shift();
+      imgActive++;
+      renderPageImage(job.holder, job.n).then(function () {
+        imgActive--;
+        pumpImages();
+      });
+    }
+  }
+  function enqueueImage(holder, n) {
+    if (!holder || !n || holder.dataset.queued) return;
+    holder.dataset.queued = '1';
+    holder.innerHTML = imgPendingHtml(n);
+    imgQueue.push({ holder: holder, n: n });
+    pumpImages();
+  }
+  function setupOrigImage(holder, n) {
+    if (!holder) return;
+    holder.dataset.pn = String(n);
+    holder.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.classList && t.classList.contains('imgretry')) {
+        delete holder.dataset.queued;
+        enqueueImage(holder, n);
+      }
+    });
+    if (!('IntersectionObserver' in window)) {
+      enqueueImage(holder, n);
+      return;
+    }
+    if (!imgObserver) {
+      imgObserver = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var en = entries[i];
+          if (!en.isIntersecting) continue;
+          if (pagesEl.classList.contains('hide-img')) return;
+          var h = en.target;
+          imgObserver.unobserve(h);
+          enqueueImage(h, parseInt(h.dataset.pn, 10));
+        }
+      }, { rootMargin: '800px 0px' });
+    }
+    imgObserver.observe(holder);
+  }
+  function applyImgToggle() {
+    pagesEl.classList.toggle('hide-img', !imgShow);
+    imgToggle.textContent = imgShow ? '原图：显示' : '原图：已隐藏';
+    imgToggle.setAttribute('aria-pressed', imgShow ? 'true' : 'false');
+    if (imgShow && imgObserver) {
+      var hs = pagesEl.querySelectorAll('.origimg[data-pn]');
+      for (var i = 0; i < hs.length; i++) {
+        if (!hs[i].dataset.queued) {
+          imgObserver.unobserve(hs[i]);
+          imgObserver.observe(hs[i]);
+        }
+      }
+    }
+  }
+  imgToggle.addEventListener('click', function () {
+    imgShow = !imgShow;
+    try { localStorage.setItem('gsk_tr_img', imgShow ? '1' : '0'); } catch (e) {}
+    applyImgToggle();
+  });
 
   // 把每页正文切成保留自然段的小块：每个块单独送翻译，返回后按段拼接，
   // 避免整页几十行被合成一大坨没有换行的文字。
@@ -330,14 +512,18 @@
     return out.join('\n\n').trim();
   }
 
-  function pageCard(n, srcText, tagText) {
+  function pageCard(n, srcText, tagText, placeholderHtml, hideSrc) {
     var el = document.createElement('article');
     el.className = 'page';
     el.id = 'tp-' + n;
     el.innerHTML = '<div class="ph"><span class="pn">' + esc(n) + '</span><span>第 ' + esc(n) + ' 页</span><span class="tag">' + esc(tagText || '等待翻译') + '</span></div>' +
-      '<div class="tr"><div class="placeholder"><span class="spin"></span>正在翻译本页…</div></div>' +
-      '<details class="src"><summary>查看本页原文</summary><pre>' + esc(srcText || '') + '</pre></details>';
+      '<div class="page-body">' +
+      '<div class="origimg" data-pn="' + esc(n) + '"><div class="imgph"><span class="spin"></span><span>正在加载第 ' + esc(n) + ' 页原图…</span></div></div>' +
+      '<div class="tr">' + (placeholderHtml || '<div class="placeholder"><span class="spin"></span>正在翻译本页…</div>') + '</div>' +
+      '</div>' +
+      (hideSrc ? '' : '<details class="src"><summary>查看本页原文</summary><pre>' + esc(srcText || '') + '</pre></details>');
     pagesEl.appendChild(el);
+    setupOrigImage(el.querySelector('.origimg'), n);
     return el;
   }
   function renderDone(el, tr) {
@@ -347,12 +533,9 @@
     tag.className = 'tag ok';
   }
   function renderEmpty(n, srcText) {
-    var el = document.createElement('article');
-    el.className = 'page';
-    el.innerHTML = '<div class="ph"><span class="pn">' + esc(n) + '</span><span>第 ' + esc(n) + ' 页</span><span class="tag">无可提取文字</span></div>' +
-      '<div class="tr" style="color:var(--sub);font-size:13px">本页没有可提取的文字层（可能是纯图片/扫描页）。可点击右上角“原文阅读”查看原版页面。</div>' +
-      (srcText ? '<details class="src"><summary>查看本页原文</summary><pre>' + esc(srcText) + '</pre></details>' : '');
-    pagesEl.appendChild(el);
+    state.emptyCount = (state.emptyCount || 0) + 1;
+    pageCard(n, srcText || '', '无文字 · 见原图',
+      '<div class="nopic-tip">本页没有可提取的文字层（可能是接线图、曲线、表格或扫描图片），已保留本页原图；点击左侧图片可查看大图。</div>', !srcText);
   }
   function renderFail(el, msg) {
     var tr = el.querySelector('.tr');
@@ -365,9 +548,12 @@
   async function translatePageText(n, text, existingEl) {
     var srcText = String(text || '').trim();
     var el = existingEl || pageCard(n, srcText, '翻译中');
-    if (!el.querySelector('.tr')) pageCard(n, srcText, '翻译中');
     if (!srcText) {
-      renderEmpty(n, '');
+      if (existingEl) {
+        state.emptyCount = (state.emptyCount || 0) + 1;
+        existingEl.querySelector('.tr').innerHTML = '<div class="nopic-tip">本页没有可提取的文字层（可能是纯图片/扫描页），已保留本页原图供查看。</div>';
+        var et = existingEl.querySelector('.tag'); et.textContent = '无文字 · 见原图'; et.className = 'tag';
+      } else renderEmpty(n, '');
       return 'empty';
     }
     var cached = cacheGet(n);
@@ -428,16 +614,7 @@
   async function loadPdfDoc() {
     if (!window.pdfjsLib) throw new Error('PDF 解析组件未加载');
     pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js?v=20260923-01';
-    var url = isExternal ? ('/api/proxy/pdf?url=' + encodeURIComponent(RAW)) : SRC_PDF;
-    if (!isExternal && /^\/pdfs\//.test(SRC_PDF)) {
-      try {
-        var fr = await fetch('/data/fast_pdfs.json', { cache: 'force-cache' });
-        if (fr.ok) {
-          var list = await fr.json();
-          if (Array.isArray(list) && list.indexOf(SRC_PDF) >= 0) url = '/api/proxy/fast?p=' + encodeURIComponent(SRC_PDF);
-        }
-      } catch (e) {}
-    }
+    var url = await resolvePdfUrl();
     var buf;
     try {
       buf = await fetchWithProgress(url, function (loaded, total) {
@@ -490,6 +667,7 @@
   function finishStatus(prefix) {
     var secs = Math.round((Date.now() - state.startedAt) / 1000);
     var msg = (prefix || '全文翻译完成') + '：已译 ' + state.done + ' 页';
+    if (state.emptyCount) msg += '，' + state.emptyCount + ' 页无文字（保留原图）';
     if (state.failed.length) msg += '，失败 ' + state.failed.length + ' 页（可再点“开始全文翻译”重试）';
     msg += '，用时 ' + secs + ' 秒';
     if (state.provider) msg += ' · 免费通道：' + (state.provider === 'google' || state.provider === 'gtranslate' ? 'Google 翻译' : state.provider === 'mymemory' ? 'MyMemory' : state.provider);
@@ -501,6 +679,7 @@
     state.running = true;
     state.failed = [];
     state.done = 0;
+    state.emptyCount = 0;
     state.startedAt = Date.now();
     startBtn.disabled = true;
     startBtn.textContent = '翻译中…';
@@ -518,10 +697,16 @@
         state.sourceLabel = serverDoc.ocr ? 'OCR 文字层' : '站内文字层';
         state.pagesData = serverDoc.pages;
         state.total = serverDoc.pages.length;
-        showNotice('已复用工书库站内 ' + (serverDoc.ocr ? 'OCR 识别文字' : '文字层') + '（' + serverDoc.pages.length + ' 页），无需重新下载整份 PDF。' + (serverDoc.truncated ? ' 正文较长，仅翻译前 ' + serverDoc.pages.length + ' 页。' : ''));
+        showNotice('已复用工书库站内 ' + (serverDoc.ocr ? 'OCR 识别文字' : '文字层') + '（' + serverDoc.pages.length + ' 页）来翻译；每页原图会按需从 PDF 加载并保留在译文旁。' + (serverDoc.truncated ? ' 正文较长，仅翻译前 ' + serverDoc.pages.length + ' 页。' : ''));
         for (var si = 0; si < state.pagesData.length; si++) {
           var item = state.pagesData[si];
           var n = item.n;
+          if (!String(item.text || '').trim()) {
+            renderEmpty(n, '');
+            setStatus('第 ' + n + ' 页没有文字层，已保留原图（' + (si + 1) + ' / ' + state.total + '）…', false, true);
+            setProgress(si + 1, state.total);
+            continue;
+          }
           var el = pageCard(n, item.text, '等待翻译');
           setStatus('正在翻译第 ' + n + ' 页（' + (si + 1) + ' / ' + state.total + '）…', false, true);
           var r = await translatePageText(n, item.text, el);
@@ -532,14 +717,14 @@
       } else {
         setStatus('正在读取并解析 PDF…', false, true);
         var pdfDoc = await loadPdfDoc();
+        state.pdfDoc = pdfDoc;
         state.total = pdfDoc.numPages;
         state.sourceLabel = 'PDF 文字层';
         if (!state.total) throw new Error('PDF 没有可读取的页面');
         for (var pn = 1; pn <= state.total; pn++) {
           var c = cacheGet(pn);
           if (c) {
-            var cel = pageCard(pn, c.src || '', '缓存');
-            cel.querySelector('.src').style.display = c.src ? '' : 'none';
+            var cel = pageCard(pn, c.src || '', '缓存', null, !c.src);
             renderDone(cel, c.tr);
             state.done++;
             setStatus('已载入缓存第 ' + pn + ' 页（' + pn + ' / ' + state.total + '）…', false, true);
@@ -551,7 +736,6 @@
           var page = await pdfDoc.getPage(pn);
           var text = '';
           try { text = await extractPageText(page); } catch (e) {}
-          try { page.cleanup(); } catch (e) {}
           if (!text) {
             renderEmpty(pn, '');
             setStatus('第 ' + pn + ' 页没有文字层，跳过（' + pn + ' / ' + state.total + '）…', false, true);
@@ -568,13 +752,10 @@
       }
 
       if (state.done === 0) {
-        showNotice('没有提取到可翻译的文字。这份 PDF 可能是纯扫描图片且尚未建立 OCR 文字层；你可以点击右上角<a href="' + esc(READER_URL) + '">原文阅读</a>直接看原版。', true);
-        setStatus('未提取到文字，暂时无法翻译', true, false);
+        showNotice('没有提取到可翻译的文字。这份 PDF 可能是纯扫描图片且尚未建立 OCR 文字层；已为你保留并显示每页原图，也可以点击右上角<a href="' + esc(READER_URL) + '">原文阅读</a>查看原版。', true);
+        setStatus('未提取到文字，已显示原页图片', true, false);
       } else {
         finishStatus();
-      }
-      if (state.pagesData && state.pagesData.length) {
-        // 补充统计：空白/跳过页在 status 里体现
       }
     } catch (e) {
       var msg = String(e && e.message || e).slice(0, 160);
@@ -639,6 +820,7 @@
     toast('已开始下载 TXT 译文');
   });
 
+  applyImgToggle();
   // 页面打开即自动开始全文翻译（用户从“全文翻译”入口进入时正是这个意图）
   run();
 })();

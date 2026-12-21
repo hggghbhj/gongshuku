@@ -38,7 +38,7 @@ export async function onRequestGet(context) {
       const start = markers[i].end;
       const stop = i + 1 < markers.length ? markers[i + 1].at : body.length;
       const text = body.slice(start, stop).trim();
-      if (text) pages.push({ n: markers[i].n, text });
+      pages.push({ n: markers[i].n, text });
     }
   } else {
     // 普通文字层：pages 是 [[页起点偏移, 页码], ...]
@@ -54,7 +54,7 @@ export async function onRequestGet(context) {
         const from = Math.min(starts[i][0], body.length);
         const to = i + 1 < starts.length ? Math.min(starts[i + 1][0], body.length) : body.length;
         const text = body.slice(from, to).trim();
-        if (text) pages.push({ n: starts[i][1], text });
+        pages.push({ n: starts[i][1], text });
       }
     } else {
       const text = body.trim();
@@ -65,9 +65,10 @@ export async function onRequestGet(context) {
   let chars = 0;
   const limited = [];
   for (const p of pages) {
-    if (chars + p.text.length > 380000) break;
+    if (limited.length >= 600) break;
+    if (p.text && chars + p.text.length > 380000) break;
     limited.push(p);
-    chars += p.text.length;
+    chars += p.text.length || 0;
   }
   return out({
     ok: true,
