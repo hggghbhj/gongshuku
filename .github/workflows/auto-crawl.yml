@@ -370,7 +370,8 @@ jobs:
             git add dist/data/stats.json
           fi
           # 品牌发现必须回写轮转状态和元数据，否则每轮都会重复挑同一批候选，永远轮不到后面的品牌
-          git add crawl/*_manifest.json crawl/cloud_crawl_state.json crawl/auto_brand_state.json crawl/auto_brands_meta.json crawl/auto_brands_extra.json crawl/link_health.json crawl/size_map.json crawl/pages_map.json crawl/ocr_cache dist/data dist/covers dist/index.html dist/series dist/tags dist/sitemap.xml dist/sitemap-docs.xml dist/sitemap-series.xml dist/sitemap-tags.xml dist/robots.txt dist/brands 2>/dev/null || true
+          # 搜索发现的状态与已见 URL 也必须回写，否则每轮都重复同一批关键词、同一个已见集合
+          git add crawl/*_manifest.json crawl/cloud_crawl_state.json crawl/auto_brand_state.json crawl/auto_brands_meta.json crawl/auto_brands_extra.json crawl/web_pdf_state.json crawl/web_pdf_seen.json crawl/link_health.json crawl/size_map.json crawl/pages_map.json crawl/ocr_cache dist/data dist/covers dist/index.html dist/series dist/tags dist/sitemap.xml dist/sitemap-docs.xml dist/sitemap-series.xml dist/sitemap-tags.xml dist/robots.txt dist/brands 2>/dev/null || true
           git status --porcelain | head -20
           git commit -m "chore(auto): 更新采集清单" || echo "无清单变更"
           git pull --rebase --autostash origin main || true

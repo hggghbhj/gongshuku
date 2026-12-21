@@ -32,6 +32,8 @@ JUNK = re.compile(r"case[\s_-]*study|success[\s_-]*story|impact[\s_-]*report|ann
 PRIORITY = re.compile(r"download|manual|资料|下载|手册|样本|document|support|service|library|resource", re.I)
 PDF_IN_TEXT = re.compile(r'["\']([^"\']+?\.pdf(?:\?[^"\']*)?)["\']', re.I)
 GENERIC_NAME = re.compile(r"^(画册样本|产品样本|样本|产品资料|资料下载|下载|说明书|产品手册|用户手册)$")
+# 说明：下载中心里混着几十上百 MB 的软件安装包/图纸/视频，绝不能当页面下载读取。
+BINARY_EXT = re.compile(r"\.(zip|rar|7z|exe|msi|iso|dwg|dxf|step|stp|igs|iges|docx?|xlsx?|pptx?|csv|apk|bin|img|mp4|avi|mov|mkv|mp3|wav|png|jpe?g|gif|webp|svg|css|js)(?:$|[?#])", re.I)
 
 
 def now_str():
@@ -141,27 +143,42 @@ def _start_urls(home, cfg):
     return out
 
 
+def _fetch_page(url, timeout, max_bytes=2 * 1024 * 1024):
+    """只读取小型文本/HTML 页面；遇到压缩包/安装包/图片等直接按 Content-Type 放弃。"""
+    req = urllib.request.Request(url, headers=cg.HDRS)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        ctype = (r.headers.get("Content-Type") or "").lower()
+        if "pdf" in ctype:
+            return r.status, r.headers, b"", ctype
+        if ctype and not any(x in ctype for x in ("text/", "html", "xml", "json", "javascript")):
+            return r.status, r.headers, b"", ctype
+        return r.status, r.headers, r.read(max_bytes), ctype
+
+
 def discover_html(start_urls, allow, max_pages=26, max_pdfs=160, deadline=None):
     found, seen, queue = [], set(), [(u, 0) for u in start_urls]
     pages = 0
     while queue and pages < max_pages and len(found) < max_pdfs:
-        if deadline and time.time() > deadline:
+        rem = deadline - time.time() if deadline else 7
+        if rem <= 0.8:
             break
         url, depth = queue.pop(0)
         url = _clean_url(url)
-        if url in seen or not cg.host_ok(url, allow):
+        if url in seen or not cg.host_ok(url, allow) or BINARY_EXT.search(urllib.parse.urlparse(url).path):
             continue
         seen.add(url)
-        pages += 1
         try:
-            st, hdrs, data = cg.fetch(url, timeout=7, retries=0)
+            # 单页超时必须受品牌总预算约束；内容类型/大小也要限制，避免误下几百 MB 安装包。
+            st, hdrs, data, ctype = _fetch_page(url, min(6.0, max(1.2, rem)))
         except Exception:
             continue
-        if st != 200 or not data:
+        if st != 200:
             continue
-        ctype = (hdrs.get("Content-Type") or "").lower()
         if "pdf" in ctype:
             found.append((url, ""))
+            continue
+        pages += 1
+        if not data:
             continue
         try:
             text = data[:4 * 1024 * 1024].decode("utf-8", "ignore")
@@ -171,11 +188,20 @@ def discover_html(start_urls, allow, max_pages=26, max_pdfs=160, deadline=None):
         # 1) 普通 <a href>，同时看链接文本，避免 /support 这种不带 download 的入口漏掉
         for m in re.finditer(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', text, re.I | re.S):
             href, label = m.group(1), re.sub(r"<[^>]+>", " ", m.group(2))
+            label = re.sub(r"\s+", " ", label).strip()[:90]
+            # 很多下载中心按钮文字只写“下载”，真正标题放在 download/title 属性里。
+            tag = m.group(0)
+            dm = re.search(r'\bdownload=["\']([^"\']+)["\']', tag, re.I)
+            tm = re.search(r'\b(?:title|data-title|aria-label)=["\']([^"\']+)["\']', tag, re.I)
+            if dm and dm.group(1).strip():
+                label = html_lib.unescape(dm.group(1)).strip()[:90]
+            elif (not label or GENERIC_NAME.match(label)) and tm and tm.group(1).strip():
+                label = html_lib.unescape(tm.group(1)).strip()[:90]
             full = _clean_url(urllib.parse.urljoin(url, href))
             if not cg.host_ok(full, allow):
                 continue
             if cg.is_pdf_url(full):
-                found.append((full, re.sub(r"\s+", " ", label).strip()[:90]))
+                found.append((full, label))
             elif depth < 2 and (INCLUDE.search(full) or INCLUDE.search(label)):
                 if full not in seen and len(queue) < 160:
                     # 下载中心/资料页优先于普通产品页；很多官网的下载入口
@@ -205,8 +231,13 @@ def discover_html(start_urls, allow, max_pages=26, max_pdfs=160, deadline=None):
                     queue.append((full, depth + 1))
         time.sleep(0.25)
 
-    print("  HTML浏览 %d 页，命中 %d 个PDF链接" % (pages, len(found)))
-    return found
+    uniq, seen_pdf = [], set()
+    for u, n in found:
+        if u not in seen_pdf:
+            seen_pdf.add(u)
+            uniq.append((u, n))
+    print("  HTML浏览 %d 页，命中 %d 个PDF链接" % (pages, len(uniq)))
+    return uniq
 
 
 def bing_pdf_urls(home, brand, allow, cap=35, deadline=None):
@@ -324,30 +355,46 @@ def validate(found, brand, src, typ, home, cap=50, deadline=None):
             break
     if deadline and time.time() > deadline:
         return []
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(cg.head_pdf, u, home, 7): (u, a) for u, a in todo}
-        for fu in as_completed(futs):
-            u, a = futs[fu]
-            try:
-                ok, size = fu.result()
-            except Exception:
-                ok, size = False, 0
-            if not ok:
-                continue
-            name = cg.clean_name(u, a)
-            # 下载中心常用“画册样本/产品资料”当锚文本，改用文件名里的型号/主题。
-            if GENERIC_NAME.match(name or ""):
-                fn = urllib.parse.unquote(urllib.parse.urlparse(u).path.split("/")[-1])
-                fn = re.sub(r"\.pdf$", "", fn, flags=re.I)
-                fn = re.sub(r"[-_]+", " ", fn).strip()
-                if len(fn) >= 4:
-                    name = fn[:90]
-            if len(name) <= 32 and not re.search(r"[\u4e00-\u9fa5]", name):
-                name = "%s %s 产品资料" % (brand, name)
-            picked.append({"name": name, "url": u, "pages": 0, "type": typ,
-                           "size": size, "brand": brand, "src": src})
-            if len(picked) >= cap:
+    if not todo:
+        return picked
+    # 命中 cap 或预算耗尽后立刻停止，不要把所有 HEAD 请求都等完；
+    # 否则明明前几个链接已经校验通过，也会白等几十秒把单品牌预算耗光。
+    ex = ThreadPoolExecutor(max_workers=12)
+    futs = {}
+    try:
+        for u, a in todo:
+            left = deadline - time.time() if deadline else 6
+            if left <= 0.5:
                 break
+            futs[ex.submit(cg.head_pdf, u, home, min(6.0, max(1.5, left)))] = (u, a)
+        wait_timeout = max(0.5, deadline - time.time()) if deadline else None
+        try:
+            for fu in as_completed(futs, timeout=wait_timeout):
+                u, a = futs[fu]
+                try:
+                    ok, size = fu.result()
+                except Exception:
+                    ok, size = False, 0
+                if not ok:
+                    continue
+                name = cg.clean_name(u, a)
+                # 下载中心常用“画册样本/产品资料”当锚文本，改用文件名里的型号/主题。
+                if GENERIC_NAME.match(name or ""):
+                    fn = urllib.parse.unquote(urllib.parse.urlparse(u).path.split("/")[-1])
+                    fn = re.sub(r"\.pdf$", "", fn, flags=re.I)
+                    fn = re.sub(r"[-_]+", " ", fn).strip()
+                    if len(fn) >= 4:
+                        name = fn[:90]
+                if len(name) <= 32 and not re.search(r"[\u4e00-\u9fa5]", name):
+                    name = "%s %s 产品资料" % (brand, name)
+                picked.append({"name": name, "url": u, "pages": 0, "type": typ,
+                               "size": size, "brand": brand, "src": src})
+                if len(picked) >= cap:
+                    break
+        except TimeoutError:
+            pass
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
     return picked
 
 
@@ -363,18 +410,18 @@ def crawl_one(cfg, budget=55):
     print("【%s】%s" % (brand, home))
 
     deadline = t0 + budget
-    # sitemap 只给一半预算，剩下留给下载中心 HTML 和 PDF 校验；
-    # 否则一个没有 PDF 的巨大 sitemap 会吃掉整轮。
-    sitemap_deadline = min(deadline, t0 + budget * 0.5)
+    # 给 PDF 校验固定留出至少 20 秒；否则慢站点会让“已发现 40 多个 PDF”
+    # 在预算耗尽后被直接丢弃，表现为候选总是空结果。
+    sitemap_deadline = min(deadline, t0 + budget * 0.4)
     found = discover_sitemap(home, allow, deadline=sitemap_deadline)
-    # HTML 浏览最多占 75% 预算，至少给 Bing 兜底和 PDF 校验留 25%。
-    html_deadline = min(deadline, t0 + budget * 0.75)
+    html_deadline = min(deadline - 20, t0 + budget * 0.68)
     if len(found) < 5 and time.time() < html_deadline:
         found += discover_html(_start_urls(home, cfg), allow, deadline=html_deadline)
-    # 静态页没有结果时先渲染 JS（下载中心常用 AJAX），再走搜索引擎。
-    if len(found) < 5 and deadline - time.time() > 12:
+    # 静态页没有结果时才走 JS 渲染/搜索兜底；两者都偏慢，剩余预算不足就跳过，
+    # 不能挤掉 PDF 校验时间。
+    if len(found) < 5 and deadline - time.time() > 40:
         found += playwright_pdf_urls(_start_urls(home, cfg), allow, deadline=deadline)
-    if len(found) < 5 and time.time() < deadline:
+    if len(found) < 5 and deadline - time.time() > 32:
         found += bing_pdf_urls(home, brand, allow, deadline=deadline)
 
     # URL 去重
@@ -390,7 +437,7 @@ def crawl_one(cfg, budget=55):
         picked = []
     else:
         picked = validate(uniq[:140], brand, cfg.get("src") or host_of(home), typ, home,
-                          cap=min(40, max(3, left // 2)), deadline=deadline)
+                          cap=min(30, max(3, left // 3)), deadline=deadline)
     manifest_path = key + "_manifest.json"
     old = load_json(manifest_path, [])
     if not isinstance(old, list):
@@ -415,6 +462,7 @@ def main():
     ap.add_argument("--budget", type=int, default=360, help="本轮总预算秒")
     ap.add_argument("--per-brand", type=int, default=55, help="单个品牌预算秒")
     ap.add_argument("--force", action="store_true", help="忽略冷却时间")
+    ap.add_argument("--only", default="", help="只处理指定 key（逗号分隔），用于手动验证单个候选")
     a = ap.parse_args()
 
     # 先刷新“低覆盖老品牌”候选池（从 build_docs 品牌表生成）
@@ -433,6 +481,9 @@ def main():
     cands = list(base) + list(extra)
     _seen = set()
     cands = [c for c in cands if c.get("key") and not (c["key"] in _seen or _seen.add(c["key"]))]
+    if a.only:
+        only = {x.strip() for x in a.only.split(",") if x.strip()}
+        cands = [c for c in cands if c.get("key") in only or c.get("brand") in only]
 
     state = load_json(STATE_FILE, {})
     now = time.time()

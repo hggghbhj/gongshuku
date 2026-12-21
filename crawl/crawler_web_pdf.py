@@ -276,8 +276,9 @@ def _title_stem(name):
 def validate(items, limit):
     picked = []
     picked_stems = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(cg.head_pdf, u): (u, t) for u, t in items}
+    ex = ThreadPoolExecutor(max_workers=8)
+    futs = {ex.submit(cg.head_pdf, u): (u, t) for u, t in items}
+    try:
         for fu in as_completed(futs):
             u, title = futs[fu]
             try:
@@ -303,6 +304,8 @@ def validate(items, limit):
                            "name": name[:100], "url": u, "size": size})
             if len(picked) >= limit:
                 break
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
     return picked
 
 
