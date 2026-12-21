@@ -7,7 +7,7 @@
 只把“确定坏”的链接写入 bad_links：404/403/410/5xx（重试后仍失败）或返回 HTML/非 PDF。
 超时、连接重置等不确定情况保持原状态，不误伤正常链接。
 """
-import argparse, glob, json, os, random, re, shutil, sys, threading, time, urllib.parse
+import argparse, glob, json, os, random, re, shutil, sys, threading, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -121,6 +121,29 @@ def check_one(url, timeout=(6, 14), direct=False):
         if status in (301, 302, 303, 307, 308):
             return None, status, ct, "redirect"
         return None, status, ct, "http-%d" % status
+    except UnicodeDecodeError:
+        # 少数厂商（如 gsk.com.cn）重定向 Location 使用非 UTF-8 字节，requests 解码会报错；
+        # 改用 urllib 再取一次，避免把正常 PDF 误判成异常。
+        try:
+            safe_target = urllib.parse.quote(target, safe=":/?&=%#[]@!$&'()*+,;~-")
+            req = urllib.request.Request(safe_target, headers=headers)
+            with urllib.request.urlopen(req, timeout=max(timeout)) as r:
+                status = getattr(r, "status", r.getcode())
+                ct = (r.headers.get("content-type") or "").split(";")[0].strip().lower()
+                try:
+                    clen = int(r.headers.get("content-length") or 0)
+                except Exception:
+                    clen = 0
+                body = r.read(4096) if status in (200, 206) else b""
+            if status in (200, 206) and (body.startswith(b"%PDF") or ("application/pdf" in ct and clen > 200)):
+                return True, status, ct, "pdf"
+            if status in (400, 404, 410, 451):
+                return False, status, ct, "http-%d" % status
+            if status >= 500:
+                return None, status, ct, "http-%d" % status
+            return None, status, ct, "http-%d" % status
+        except Exception as e2:
+            return None, 0, "", type(e2).__name__
     except Exception as e:
         return None, 0, "", type(e).__name__
 
@@ -134,6 +157,7 @@ def main():
     ap.add_argument("--previewable", action="store_true", help="只巡检 .pdf / 站内 /pdfs 链接")
     ap.add_argument("--direct", action="store_true", help="直连源站巡检；仅用于快速全量找 404/410")
     ap.add_argument("--dead-only", action="store_true", help="只把 404/410/451 记为坏链，WAF/HTML 一律记为不确定")
+    ap.add_argument("--recheck-bad", action="store_true", help="强制复核当前仍在库的硬坏链，并清理已恢复/已替换的旧记录")
     args = ap.parse_args()
 
     docs = load_docs()
@@ -147,6 +171,7 @@ def main():
     # 无法匿名下载 PDF；直接按 need-login 归类，既让前台提示“需登录”，也不再浪费巡检请求。
     delta_login = set(u for u in urls if "downloadcenter.delta-china.com.cn" in u and "downloadCenterCounter.aspx" in u)
     urls = [u for u in urls if u not in delta_login]
+    urls_set = set(urls)
     print("文档 %d 条，唯一链接 %d 条，台达需注册链接 %d 条（直接标需登录）" % (len(docs), len(urls), len(delta_login)))
     if args.previewable:
         urls=[u for u in urls if u.startswith("/pdfs/") or re.search(r"\.pdf(\?|#|$)",u,re.I)]
@@ -167,23 +192,42 @@ def main():
         v = checked.get(u)
         return v[0] if isinstance(v, list) and v else 0
 
-    rel = [u for u in urls if u.startswith("/")]
-    stale = [u for u in urls if not u.startswith("/") and last_ts(u) < cutoff]
-    rel = [u for u in rel if last_ts(u) < cutoff]
-    random.seed(now // 3600)
-    random.shuffle(stale)
-    stale.sort(key=last_ts)
-    todo = rel + stale
-    # 去重并截断；limit=0 表示全部检查
-    seen, pick = set(), []
-    for u in todo:
-        if u in seen:
-            continue
-        seen.add(u)
-        pick.append(u)
-        if args.limit > 0 and len(pick) >= args.limit:
-            break
-    print("本轮巡检 %d 条（相对路径 %d 条优先，并发 %d）" % (len(pick), len(rel), max(1, args.workers)))
+    prev_bad = {}
+    if args.recheck_bad:
+        # 定向复核现有的硬坏链（不抽 need-login / waf-blocked 大名单），
+        # 已恢复正常或已被新地址替换的旧 URL 会从 bad_links 中移除。
+        try:
+            prev_bad = json.load(open(os.path.join(DIST, "data", "bad_links.json"), encoding="utf-8"))
+        except Exception:
+            prev_bad = {}
+        rel, pick, seen = [], [], set()
+        for u, v in prev_bad.items():
+            r = str(v.get("r") or "") if isinstance(v, dict) else str(v)
+            if u not in urls_set or u in seen or r in ("need-login", "waf-blocked"):
+                continue
+            seen.add(u)
+            pick.append(u)
+            if u.startswith("/"):
+                rel.append(u)
+        print("定向复核硬坏链 %d 条（相对路径 %d 条，并发 %d）" % (len(pick), len(rel), max(1, args.workers)))
+    else:
+        rel = [u for u in urls if u.startswith("/")]
+        stale = [u for u in urls if not u.startswith("/") and last_ts(u) < cutoff]
+        rel = [u for u in rel if last_ts(u) < cutoff]
+        random.seed(now // 3600)
+        random.shuffle(stale)
+        stale.sort(key=last_ts)
+        todo = rel + stale
+        # 去重并截断；limit=0 表示全部检查
+        seen, pick = set(), []
+        for u in todo:
+            if u in seen:
+                continue
+            seen.add(u)
+            pick.append(u)
+            if args.limit > 0 and len(pick) >= args.limit:
+                break
+        print("本轮巡检 %d 条（相对路径 %d 条优先，并发 %d）" % (len(pick), len(rel), max(1, args.workers)))
 
     results = {}
     def work(u):
@@ -210,16 +254,26 @@ def main():
             bad[u] = reason
     for u in delta_login:
         bad.setdefault(u, "need-login")
+    if args.recheck_bad:
+        # 超时/连接错误等不确定结果保持原判定，不因为一次网络波动误清死链标记。
+        for u, (ok, status, ct, reason) in results.items():
+            if ok is None and u in prev_bad:
+                v = prev_bad[u]
+                rr = str(v.get("r") or "") if isinstance(v, dict) else str(v)
+                if rr not in ("need-login", "waf-blocked", "landing", ""):
+                    bad.setdefault(u, rr)
     # 保留之前已确认坏、但本轮没抽到的链接（超过 7 天没复核的丢弃，给恢复机会）。
     # dead_only 只限制“本轮新判定”，不清空之前已经确认的坏链名单。
     for u, v in checked.items():
-        if u in results:
+        if u in results or u not in urls_set:
             continue
         if isinstance(v, list) and len(v) >= 3 and v[1] == 0 and now - v[0] < 7 * 86400:
             rr = v[3] if len(v) > 3 else "bad"
             if rr != "landing" and not (rr == "notpdf" and not previewable(u)):
                 bad[u] = rr
 
+    if args.recheck_bad:
+        checked = {u: v for u, v in checked.items() if u in urls_set}
     state["checked"] = checked
     state["last_run"] = time.strftime("%Y-%m-%d %H:%M:%S")
     write_json(STATE, state)

@@ -45,7 +45,9 @@ def main():
                     d["dead"] = 1
                     n += 1
                     dirty = True
-            elif r and not is_hard_bad(r):
+            else:
+                # 已恢复正常、被替换或不在坏链名单里的记录，一律清除旧的 dead 标记，
+                # 避免旧巡检留下的死链标记一直挂在页面上。
                 if d.pop("dead", None):
                     cleared += 1
                     dirty = True

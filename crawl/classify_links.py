@@ -37,6 +37,12 @@ def classify_reason(url, reason, brand=""):
         return "need-login"
     if host.endswith("kinco.cn") and reason in ("notpdf", "waf-blocked"):
         return "waf-blocked"
+    # 欧姆龙中文站会对自动请求返回腾讯验证码 HTML / 403 / 超时，属于官网访问限制，不是文档失效。
+    if (host.endswith("fa.omron.com.cn") or brand == "欧姆龙") and reason in (
+        "notpdf", "waf-blocked", "http-403", "http-503",
+        "ReadTimeout", "ConnectTimeout", "Timeout", "ReadTimeoutError", "ConnectionError"
+    ):
+        return "waf-blocked"
     return reason
 
 
