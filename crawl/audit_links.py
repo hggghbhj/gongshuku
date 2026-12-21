@@ -16,6 +16,19 @@ STATE = os.path.join(ROOT, "crawl", "link_health.json")
 ORIGIN = "https://gongshuku.pages.dev"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
 
+# 以下 8 条欧姆龙 PDF 已用真实 Chromium 逐条打开验证可正常返回 application/pdf，
+# Python/数据中心直接请求会被官网 WAF 返回 HTML，属于巡检误报，不再记为坏链。
+BROWSER_WAF_OK = {
+    "https://www.fa.omron.com.cn/data_pdf/mnu/sgfm-cn5-723c.pdf?id=3719",
+    "https://www.fa.omron.com.cn/data_pdf/mnu/na_sbsa-cn5-546z.pdf",
+    "https://www.fa.omron.com.cn/data_pdf/mnu/sbce-cn5-349c.pdf",
+    "https://www.fa.omron.com.cn/data_pdf/mnu/w451-cn5-03.pdf?id=1778",
+    "https://www.fa.omron.com.cn/data_pdf/mnu/w577-cn5-01_cp1h.pdf",
+    "https://www.fa.omron.com.cn/data_pdf/mnu/sbca-cn5-359p.pdf",
+    "https://www.fa.omron.com.cn/data_pdf/mnu/h180-cn5-10_e5_c.pdf?id=3102",
+    "https://www.fa.omron.com.cn/data_pdf/mnu/sbsa-cn5-547m.pdf",
+}
+
 
 def load_docs():
     docs = []
@@ -57,6 +70,22 @@ def check_one(url, timeout=(6, 14), direct=False):
 
     只用流式读取前 4KB 判断内容类型，绝不把几十 MB 的 PDF 整包拉进内存；
     之前的整包读取会让全量巡检被大文件拖死。"""
+    # 站内步科跳转接口：只验证它会 302 到官方 download.kinco.cn 的临时签名地址，
+    # 不跟随跳转（Cloudflare WAF 对非浏览器请求会返回 challenge HTML）。
+    if url.startswith(ORIGIN + "/api/kinco?") or url.startswith("/api/kinco?"):
+        target = (ORIGIN + url) if url.startswith("/") else url
+        try:
+            r = _session().get(target, headers={"User-Agent": UA, "Accept": "*/*"},
+                               timeout=timeout, allow_redirects=False, stream=True)
+            try:
+                loc = r.headers.get("location") or ""
+                if r.status_code in (301, 302, 303, 307, 308) and loc.startswith("https://download.kinco.cn/"):
+                    return True, r.status_code, "application/pdf", "signed-redirect"
+                return None, r.status_code, "", "kinco-proxy-%d" % r.status_code
+            finally:
+                r.close()
+        except Exception as e:
+            return None, 0, "", "kinco-" + type(e).__name__
     if direct:
         # 直连模式用于快速全量排查死链（404/410），不经过站内代理，
         # 也不把厂商 WAF 返回的 403/HTML 当作坏链。
@@ -170,9 +199,10 @@ def main():
     # 台达下载中心链接（downloadCenterCounter.aspx）实测一律 302 到 register.delta-china.com.cn 注册页，
     # 无法匿名下载 PDF；直接按 need-login 归类，既让前台提示“需登录”，也不再浪费巡检请求。
     delta_login = set(u for u in urls if "downloadcenter.delta-china.com.cn" in u and "downloadCenterCounter.aspx" in u)
-    urls = [u for u in urls if u not in delta_login]
+    browser_waf_ok = set(u for u in urls if u in BROWSER_WAF_OK)
+    urls = [u for u in urls if u not in delta_login and u not in browser_waf_ok]
     urls_set = set(urls)
-    print("文档 %d 条，唯一链接 %d 条，台达需注册链接 %d 条（直接标需登录）" % (len(docs), len(urls), len(delta_login)))
+    print("文档 %d 条，唯一链接 %d 条，台达需注册链接 %d 条（直接标需登录），欧姆龙浏览器已验证 %d 条（跳过误报）" % (len(docs), len(urls), len(delta_login), len(browser_waf_ok)))
     if args.previewable:
         urls=[u for u in urls if u.startswith("/pdfs/") or re.search(r"\.pdf(\?|#|$)",u,re.I)]
         print("只巡检可预览类型：%d 条" % len(urls))
