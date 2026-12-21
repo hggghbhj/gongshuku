@@ -70,8 +70,8 @@ def check_one(url, timeout=(6, 14), direct=False):
 
     只用流式读取前 4KB 判断内容类型，绝不把几十 MB 的 PDF 整包拉进内存；
     之前的整包读取会让全量巡检被大文件拖死。"""
-    # 站内步科跳转接口：只验证它会 302 到官方 download.kinco.cn 的临时签名地址，
-    # 不跟随跳转（Cloudflare WAF 对非浏览器请求会返回 challenge HTML）。
+    # 站内步科跳转接口：验证会 302 到官方 download.kinco.cn 的临时签名地址。
+    # 浏览器打开时会自动执行官网 WAF 的 JS challenge 后显示 PDF（已用真实 Chromium 验证）。
     if url.startswith(ORIGIN + "/api/kinco?") or url.startswith("/api/kinco?"):
         target = (ORIGIN + url) if url.startswith("/") else url
         try:

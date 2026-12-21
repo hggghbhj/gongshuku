@@ -1,5 +1,6 @@
-// 步科（Kinco）官网下载 WAF 需要浏览器来源，且直链会 403。
-// 这里服务端向步科官网公开接口换取短时签名地址，再 302 跳转给浏览器打开官方 PDF。
+// 步科（Kinco）官网下载链接被 WAF 拦截自动请求（403 / challenge），直链不可长期保存。
+// 服务端调用官网公开的 getSignedUrl 接口换取短时签名地址，再 302 交给浏览器打开；
+// 真实浏览器会自动完成官网的 JS challenge 并显示官方 PDF。
 const API = 'https://www.kinco.cn/api/getSignedUrl?objectPath=';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const CORS = {
@@ -10,13 +11,13 @@ const CORS = {
 export async function onRequestOptions(){
   return new Response(null, { status: 204, headers: CORS });
 }
+function validPath(p){
+  return p && p.startsWith('/Download/') && !/\.\./.test(p) && !/[\0\r\n]/.test(p) && /\.pdf$/i.test(p.split('?')[0]);
+}
 export async function onRequestGet({ request }){
   const u = new URL(request.url);
   const p = u.searchParams.get('p') || '';
-  // 仅允许步科官网下载目录内的 PDF，防止成为任意地址代理。
-  if(!p.startsWith('/Download/') || /\.\./.test(p) || /[\0\r\n]/.test(p) || !/\.pdf$/i.test(p.split('?')[0])){
-    return new Response('bad path', { status: 400, headers: CORS });
-  }
+  if(!validPath(p)) return new Response('bad path', { status: 400, headers: CORS });
   try{
     const r = await fetch(API + encodeURIComponent(p), {
       headers: { 'User-Agent': UA, 'Accept': 'application/json,text/plain,*/*', 'Referer': 'https://www.kinco.cn/' },
@@ -25,7 +26,7 @@ export async function onRequestGet({ request }){
     if(!r.ok) return new Response('kinco api ' + r.status, { status: 502, headers: CORS });
     const j = await r.json();
     const d = j && (j.data || j.result || j);
-    const signed = d && (d.signedUrl || d.signed_url || d.url || '');
+    const signed = (d && (d.signedUrl || d.signed_url || d.url || '')) || '';
     let target = '';
     try{ target = new URL(signed, 'https://download.kinco.cn/').href; }catch(e){}
     if(!target.startsWith('https://download.kinco.cn/')){
