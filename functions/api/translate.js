@@ -51,7 +51,16 @@ async function googleOne(text, from, to) {
   return data[0].map(seg => (Array.isArray(seg) ? String(seg[0] || '') : '')).join('');
 }
 
-// Google Chrome 扩展同款 translate-pa 接口（备用；可一次带多条文本）
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'")
+    .replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(Number(n)); } catch (e) { return m; } })
+    .replace(/&#x([0-9a-f]+);/gi, (m, n) => { try { return String.fromCodePoint(parseInt(n, 16)); } catch (e) { return m; } })
+    .replace(/&amp;/g, '&');
+}
+
+// Google Chrome 扩展同款 translate-pa 接口（主力通道；可一次带多条文本）
 async function translatePa(texts, from, to) {
   const sl = from && from !== 'auto' ? from : 'auto';
   const body = [[texts, sl, to], 'wt_lib'];
@@ -69,7 +78,7 @@ async function translatePa(texts, from, to) {
   // 常见返回：[ [译文1, 译文2, ...], ... ] 或 [ [ [译文...], ... ] ]
   const arr = Array.isArray(data) ? data[0] : null;
   if (!Array.isArray(arr)) throw new Error('gpa_bad_json');
-  const out = arr.map(x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y[0] : y).join('') : String(x || ''));
+  const out = arr.map(x => decodeEntities(Array.isArray(x) ? x.map(y => Array.isArray(y) ? y[0] : y).join('') : String(x || '')));
   if (out.length !== texts.length) throw new Error('gpa_count_' + out.length);
   return out;
 }
@@ -170,8 +179,8 @@ async function handleTranslate(body) {
   const to = TARGETS.has(body.to) ? body.to : 'zh-CN';
   const errors = [];
   const providers = [
-    ['google', viaGoogle],
     ['gtranslate', viaTranslatePa],
+    ['google', viaGoogle],
     ['mymemory', viaMyMemory],
   ];
   for (const [name, fn] of providers) {

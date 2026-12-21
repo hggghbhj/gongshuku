@@ -14,14 +14,14 @@ export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   let pdf = String(url.searchParams.get('pdf') || '').trim();
   try { pdf = decodeURIComponent(pdf); } catch (e) {}
-  if (!/^\/pdfs\/[A-Za-z0-9._%\-/]+\.pdf$/i.test(pdf) || pdf.includes('..')) {
-    return out({ ok: false, error: '仅支持站内 /pdfs/ 手册' }, 400);
+  if (!pdf || pdf.length > 600 || !(/^\/pdfs\/[A-Za-z0-9._%\-/]+\.pdf$/i.test(pdf) || /^https?:\/\//i.test(pdf))) {
+    return out({ ok: false, error: '缺少有效的手册地址' }, 400);
   }
   const db = context.env.DB;
   if (!db) return out({ ok: false, error: 'fulltext unavailable' }, 503);
   let row;
   try {
-    row = await db.prepare('SELECT pdf,title,ocr,body,chars FROM ft_docs WHERE pdf=?1').bind(pdf).first();
+    row = await db.prepare('SELECT pdf,title,ocr,body,pages,chars FROM ft_docs WHERE pdf=?1').bind(pdf).first();
   } catch (e) {
     return out({ ok: false, error: 'fulltext query failed' }, 500);
   }
@@ -41,8 +41,25 @@ export async function onRequestGet(context) {
       if (text) pages.push({ n: markers[i].n, text });
     }
   } else {
-    const text = body.trim();
-    if (text) pages.push({ n: 1, text });
+    // 普通文字层：pages 是 [[页起点偏移, 页码], ...]
+    let starts = [];
+    try {
+      const p = typeof row.pages === 'string' ? JSON.parse(row.pages) : row.pages;
+      if (Array.isArray(p)) starts = p.filter(x => Array.isArray(x) && Number.isFinite(Number(x[0])) && Number.isFinite(Number(x[1])))
+        .map(x => [Math.max(0, Number(x[0])), Number(x[1])])
+        .sort((a, b) => a[0] - b[0]);
+    } catch (e) {}
+    if (starts.length > 1) {
+      for (let i = 0; i < starts.length; i++) {
+        const from = Math.min(starts[i][0], body.length);
+        const to = i + 1 < starts.length ? Math.min(starts[i + 1][0], body.length) : body.length;
+        const text = body.slice(from, to).trim();
+        if (text) pages.push({ n: starts[i][1], text });
+      }
+    } else {
+      const text = body.trim();
+      if (text) pages.push({ n: 1, text });
+    }
   }
   // 控制响应体积（D1 单行可到 MB 级），超长手册截断后由前端继续翻译已返回部分
   let chars = 0;

@@ -254,49 +254,46 @@
     }
   }
 
+  // 把每页正文切成保留自然段的小块：每个块单独送翻译，返回后按段拼接，
+  // 避免整页几十行被合成一大坨没有换行的文字。
   function splitBlocks(text) {
     var MAX = 1400;
     text = String(text || '').replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     if (!text) return [];
     var paras = text.split(/\n\s*\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
     if (!paras.length) paras = [text];
-    var chunks = [], cur = '';
-    function flush() { if (cur.trim()) chunks.push(cur.trim()); cur = ''; }
-    function addPiece(piece) {
-      piece = piece.trim();
-      if (!piece) return;
-      if (piece.length <= MAX) {
-        if (cur && cur.length + piece.length + 2 > MAX) flush();
-        cur = cur ? (cur + '\n\n' + piece) : piece;
-        return;
+    var blocks = [];
+    function pushLongLine(line) {
+      var rest = line.trim();
+      while (rest.length > MAX) {
+        var cut = Math.max(rest.lastIndexOf('. ', MAX), rest.lastIndexOf('。', MAX), rest.lastIndexOf('; ', MAX), rest.lastIndexOf('；', MAX), rest.lastIndexOf(' ', MAX));
+        if (cut < Math.floor(MAX * 0.45)) cut = MAX;
+        var seg = rest.slice(0, cut + 1).trim();
+        if (seg) blocks.push(seg);
+        rest = rest.slice(cut + 1).trim();
       }
-      // 超长段落：优先按行/句切成小块
-      var lines = piece.split('\n');
-      var acc = '';
-      function flushAcc() { if (acc.trim()) addPiece(acc); acc = ''; }
-      for (var i = 0; i < lines.length; i++) {
-        var ln = lines[i];
-        if (ln.length > MAX) {
-          flushAcc();
-          var rest = ln;
-          while (rest.length > MAX) {
-            var cut = Math.max(rest.lastIndexOf('. ', MAX), rest.lastIndexOf('。', MAX), rest.lastIndexOf('; ', MAX), rest.lastIndexOf('；', MAX), rest.lastIndexOf(' ', MAX));
-            if (cut < Math.floor(MAX * 0.45)) cut = MAX;
-            var seg = rest.slice(0, cut + 1).trim();
-            if (seg) { flush(); chunks.push(seg); }
-            rest = rest.slice(cut + 1).trim();
-          }
-          if (rest) addPiece(rest);
-          continue;
-        }
-        if (acc.length + ln.length + 1 > MAX) flushAcc();
-        acc = acc ? (acc + '\n' + ln) : ln;
-      }
-      flushAcc();
+      if (rest) blocks.push(rest);
     }
-    for (var i = 0; i < paras.length; i++) addPiece(paras[i]);
-    flush();
-    return chunks;
+    for (var pi = 0; pi < paras.length; pi++) {
+      var lines = paras[pi].split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!lines.length) continue;
+      var group = [], gl = 0;
+      function flushGroup() {
+        if (group.length) blocks.push(group.join('\n'));
+        group = []; gl = 0;
+      }
+      for (var li = 0; li < lines.length; li++) {
+        var ln = lines[li];
+        if (ln.length > MAX) { flushGroup(); pushLongLine(ln); continue; }
+        var prev = group.length ? group[group.length - 1] : '';
+        // 到 4 行 / 约 620 字，或上一行已结束一句话且累计超过 180 字时，另起一段
+        var sentenceEnd = /[.!?。！？:：;；]\s*$/.test(prev);
+        if (group.length && (gl + ln.length + 1 > 620 || group.length >= 4 || (sentenceEnd && gl > 180))) flushGroup();
+        group.push(ln); gl += ln.length + 1;
+      }
+      flushGroup();
+    }
+    return blocks;
   }
 
   async function translateBlocks(blocks) {
@@ -397,9 +394,8 @@
   }
 
   async function tryFulltextApi() {
-    if (isExternal) return null;
     try {
-      var r = await fetch('/api/pdftext?pdf=' + encodeURIComponent(SRC_PDF), { cache: 'force-cache' });
+      var r = await fetch('/api/pdftext?pdf=' + encodeURIComponent(RAW), { cache: 'force-cache' });
       if (!r.ok) return null;
       var d = await r.json();
       if (d && d.ok && Array.isArray(d.pages) && d.pages.length) return d;
@@ -496,7 +492,7 @@
     var msg = (prefix || '全文翻译完成') + '：已译 ' + state.done + ' 页';
     if (state.failed.length) msg += '，失败 ' + state.failed.length + ' 页（可再点“开始全文翻译”重试）';
     msg += '，用时 ' + secs + ' 秒';
-    if (state.provider) msg += ' · 通道：' + (state.provider === 'google' ? 'Google 免费翻译' : state.provider === 'gtranslate' ? 'Google 备用通道' : state.provider === 'mymemory' ? 'MyMemory 备用通道' : state.provider);
+    if (state.provider) msg += ' · 免费通道：' + (state.provider === 'google' || state.provider === 'gtranslate' ? 'Google 翻译' : state.provider === 'mymemory' ? 'MyMemory' : state.provider);
     setStatus(msg, state.failed.length > 0, false);
   }
 
