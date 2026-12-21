@@ -91,6 +91,7 @@
   <a href="javascript:void(0)" id="back" aria-label="返回">‹</a>
   <div id="ttl">说明书</div>
   <span id="pginfo"></span>
+  <button id="trBtn" title="全文翻译" aria-label="全文翻译" style="color:#0b63ce;font-weight:700">译</button>
   <button id="twoBtn" title="双页模式" aria-label="双页模式">⧉</button>
   <button id="noteBtn" title="本页笔记" aria-label="本页笔记">✎</button>
   <a id="dl" href="#" aria-label="下载">⬇</a>
@@ -159,6 +160,8 @@
   };
   var dl=document.getElementById('dl');
   dl.href=isExternal?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(RAW)):RAW;
+  var trBtn=document.getElementById('trBtn');
+  if(trBtn) trBtn.onclick=function(){ location.href='translate?pdf='+encodeURIComponent(RAW)+'&title='+encodeURIComponent(TITLE); };
   var pginfo=document.getElementById('pginfo');
   var notePanel=document.getElementById('notePanel'),noteText=document.getElementById('noteText'),noteStatus=document.getElementById('noteStatus'),noteShownPage=0,noteTimer=0;
   function loadNote(){

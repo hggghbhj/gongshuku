@@ -1,10 +1,17 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
-<title>原文预览 · 工书库</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全文翻译 · 工书库</title>
 <script>
 (function(){
   var p=new URLSearchParams(location.search);
   var pdf=p.get('pdf')||'', title=p.get('title')||'说明书';
-  if(pdf){location.replace('reader?pdf='+encodeURIComponent(pdf)+'&title='+encodeURIComponent(title)+'&ret='+encodeURIComponent('/'));}
-  else{document.write('<p style="font-family:system-ui;padding:40px">缺少文件地址，<a href="/">返回首页</a></p>');}
+  if(pdf){
+    var q='pdf='+encodeURIComponent(pdf)+'&title='+encodeURIComponent(title);
+    if(p.get('from'))q+='&from='+encodeURIComponent(p.get('from'));
+    if(p.get('to'))q+='&to='+encodeURIComponent(p.get('to'));
+    location.replace('translate?'+q);
+  }else{
+    document.write('<p style="font-family:system-ui;padding:40px">缺少文件地址，<a href="/">返回首页</a></p>');
+  }
 })();
 </script></head><body></body></html>

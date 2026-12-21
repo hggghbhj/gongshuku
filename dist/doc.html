@@ -168,6 +168,7 @@ function goBack(e){
         acts+='<span class="btn ghost" style="opacity:.65;cursor:default">链接异常，已隐藏</span>';
       }else{
         acts+='<a class="btn p" href="reader?pdf='+encodeURIComponent(safe)+'&title='+encodeURIComponent(meta.t||'说明书')+'&brand='+encodeURIComponent(meta.b||'')+'">在线预览</a>';
+        acts+='<a class="btn" href="translate?pdf='+encodeURIComponent(safe)+'&title='+encodeURIComponent(meta.t||'说明书')+'">全文翻译</a>';
         acts+='<a class="btn d" data-dl="1" target="_blank" rel="noopener" href="'+((/\/api\/kinco\?/i.test(safe)||!/^https?:/i.test(safe))?esc(safe):('/api/proxy/pdf?dl=1&url='+encodeURIComponent(safe)))+'">下载 PDF</a>';
       }
     }else{

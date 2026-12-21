@@ -60,6 +60,7 @@ body{background:#eef1f5;color:#17212b}
     <span class="badge" id="srcBadge">在线预览</span>
     <span id="pginfo"></span>
     <span class="spacer"></span>
+    <button class="btn btn-y" id="btnTr">全文翻译</button>
     <button class="btn" id="btnOpen">↗ 新窗口</button>
   </div>
 </div>
@@ -188,6 +189,7 @@ else if(!isLocalPdf(RAW)&&!directOk(RAW)){
     '</div>';
   report(false,{reason:'external'});
 }else{
+document.getElementById('btnTr').onclick=()=>{location.href='translate?pdf='+encodeURIComponent(RAW)+'&title='+encodeURIComponent(TITLE);};
 document.getElementById('btnOpen').onclick=()=>window.open(safeOpen(RAW),'_blank','noopener');
 document.getElementById('btnDl').onclick=()=>window.open(safeOpen(RAW),'_blank','noopener');
 }

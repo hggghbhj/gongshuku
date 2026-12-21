@@ -1344,6 +1344,7 @@ function docCard(d,terms){
       acts+='<a class="btn btn-pdf" data-track="view"'+trackBase+' onclick="try{saveListState();sessionStorage.setItem(\'gsk_return\',location.href)}catch(e){}" href="'+esc(rdHref)+'">'+ICON.pdf+'在线预览</a>';
       const dlHref=/^https?:/i.test(d.pdf)?('/api/proxy/pdf?dl=1&url='+encodeURIComponent(d.pdf)):d.pdf;
       acts+='<a class="btn btn-dl" data-track="download"'+trackBase+' target="_blank" rel="noopener" href="'+esc(dlHref)+'">'+ICON.dl+'下载</a>';
+      acts+='<a class="btn btn-tr" href="translate?pdf='+encodeURIComponent(d.pdf)+'&title='+encodeURIComponent(d.t||'说明书')+'">全文翻译</a>';
 
     }else{
       const lab=isArc?'下载压缩包':(isDoc?'下载文档':'前往官网下载');
@@ -2023,11 +2024,9 @@ function renderAllBrands(){
   }).join('');
 }
 
-/* ===== 翻译跳转 ===== */
-function translate(pdfEnc,titleEnc){
-  var u=decodeURIComponent(pdfEnc);
-  var title=titleEnc?decodeURIComponent(titleEnc):'说明书';
-  location.href='viewer.html?pdf='+encodeURIComponent(u)+'&title='+encodeURIComponent(title);
+/* ===== 全文翻译入口 ===== */
+function translate(pdf,title){
+  location.href='translate?pdf='+encodeURIComponent(pdf||'')+'&title='+encodeURIComponent(title||'说明书');
 }
 
 /* ===== 全网兜底 ===== */

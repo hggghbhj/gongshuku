@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fb">
+<title>全文翻译 · 工书库</title>
+<meta name="description" content="工书库全文翻译：把外文工业设备说明书按页译为中文，支持在线对照原文、复制和下载译文。">
+<meta property="og:site_name" content="工书库">
+<meta property="og:type" content="article">
+<meta property="og:title" content="说明书全文翻译 · 工书库">
+<meta property="og:image" content="https://gongshuku.pages.dev/assets/og-cover.jpg">
+<style>
+  :root{--bg:#eef2f5;--card:#fff;--ink:#17212b;--sub:#607080;--line:#dde5ec;--brand:#0b63ce;--teal:#0f766e;--mut:#8a9aa8;--warn-bg:#fff8ed;--warn-bd:#fde3bf;--warn-ink:#8a4b0c}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:inherit}
+  button,select{font:inherit}
+  .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(9px + env(safe-area-inset-top)) 14px 9px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+  .top .back{text-decoration:none;font-size:24px;line-height:1;padding:2px 7px;border-radius:8px;color:var(--ink)}
+  .top .back:hover{background:#eef5ff}
+  .top .logo{font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+  .top .logo small{font-weight:500;font-size:12px;color:var(--sub);margin-left:6px}
+  .top .sp{flex:1}
+  .top .orig{font-size:12.5px;font-weight:600;color:var(--brand);text-decoration:none;border:1px solid #cfe2f8;background:#f5f9ff;border-radius:9px;padding:6px 11px;white-space:nowrap}
+  .wrap{max-width:900px;margin:0 auto;padding:14px 12px 60px}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 4px 18px rgba(15,40,70,.05)}
+  .hero h1{font-size:20px;line-height:1.45;margin:0 0 8px;word-break:break-word}
+  .hero .sub{font-size:12.5px;color:var(--sub);margin-bottom:14px;line-height:1.65}
+  .hero .sub b{color:var(--teal);font-weight:700}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .controls select{min-height:36px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;color:var(--ink);font-size:12.5px;outline:none}
+  .controls select:focus{border-color:#8fb8ea;background:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:#9dc3ef;background:#f8fbff}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn.primary:hover{background:#0a58b8}
+  .btn.teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .progress{margin-top:14px}
+  .barLine{height:7px;background:#e8eef5;border-radius:99px;overflow:hidden}
+  .barLine i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0b63ce,#0f9b8e);border-radius:99px;transition:width .25s ease}
+  .status{margin-top:7px;font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:6px;min-height:20px}
+  .status.err{color:#b42318}
+  .spin{width:14px;height:14px;border:2px solid #cfdae6;border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:-2px;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .notice{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-ink);font-size:12.5px;line-height:1.65;display:none}
+  .notice.show{display:block}
+  .notice a{color:var(--brand);font-weight:600}
+  .notice.errbox{background:#fef3f2;border-color:#fecdca;color:#912018}
+  .pages{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+  .page{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(15,40,70,.04)}
+  .page .ph{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f7fafc;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:#334a5f}
+  .page .ph .pn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:#e4f0ff;color:#0b4fb0;font-size:12px;font-weight:800}
+  .page .ph .tag{font-weight:500;color:var(--mut);font-size:11.5px;margin-left:auto;white-space:nowrap}
+  .page .ph .tag.ok{color:#0f766e}
+  .page .ph .tag.fail{color:#b42318}
+  .page .tr{padding:14px 16px 15px;font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;color:#1f2933}
+  .page .tr .placeholder{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:13px;white-space:normal}
+  .page .src{border-top:1px dashed var(--line);background:#fbfcfd}
+  .page .src summary{cursor:pointer;padding:9px 14px;font-size:12px;color:var(--sub);outline:none;user-select:none}
+  .page .src pre{margin:0;padding:0 15px 14px;white-space:pre-wrap;word-break:break-word;font:12.5px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#526173;max-height:360px;overflow:auto}
+  .empty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--sub);font-size:13px;line-height:1.8}
+  .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+  .empty a{color:var(--brand);font-weight:600}
+  .foot{margin-top:22px;text-align:center;color:var(--mut);font-size:11.5px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:50;background:rgba(23,33,43,.92);color:#fff;padding:9px 15px;border-radius:9px;font-size:12.5px;display:none;max-width:86vw;text-align:center}
+  @media(max-width:560px){
+    .wrap{padding:10px 8px 44px}
+    .top{padding-left:9px;padding-right:9px;gap:7px}
+    .top .logo small{display:none}
+    .hero{padding:15px 13px 13px;border-radius:13px}
+    .hero h1{font-size:17.5px}
+    .controls{gap:6px}
+    .controls select{flex:1 1 42%;min-width:0}
+    .controls .btn{flex:1 1 42%;padding:0 8px;font-size:12.5px}
+    .page .tr{padding:12px 13px 13px;font-size:14.5px;line-height:1.8}
+    .page .ph{padding:9px 12px}
+    .page .src summary{padding:8px 12px}
+    .page .src pre{padding:0 12px 12px}
+  }
+  @media print{
+    .top,.hero .controls,.progress,.foot,.toast,.page .src{display:none!important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .hero{border:0;box-shadow:none;padding:0 0 10px}
+    .page{border:0;box-shadow:none;page-break-inside:avoid}
+    .page .ph{background:#fff}
+    .page .tr{padding:8px 0}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" id="backLink" href="/" aria-label="返回">‹</a>
+  <div class="logo">工书库<small>全文翻译</small></div>
+  <span class="sp"></span>
+  <a class="orig" id="origLink" href="/">原文阅读</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 id="docTitle">说明书全文翻译</h1>
+    <div class="sub">把外文说明书<b>整本按页译成中文</b>，无需登录、无需配置；译文在浏览器本地按页缓存，同一篇再次打开可秒出。</div>
+    <div class="controls">
+      <select id="fromLang" aria-label="原文语言" title="原文语言">
+        <option value="auto">自动识别原文</option>
+        <option value="en">英语</option>
+        <option value="ja">日语</option>
+        <option value="de">德语</option>
+        <option value="fr">法语</option>
+        <option value="ko">韩语</option>
+        <option value="es">西班牙语</option>
+        <option value="it">意大利语</option>
+        <option value="ru">俄语</option>
+        <option value="pt">葡萄牙语</option>
+      </select>
+      <select id="toLang" aria-label="目标语言" title="目标语言">
+        <option value="zh-CN">译为：简体中文</option>
+        <option value="zh-TW">译为：繁体中文</option>
+      </select>
+      <button class="btn primary" id="startBtn" type="button">开始全文翻译</button>
+      <button class="btn" id="copyBtn" type="button" disabled>复制译文</button>
+      <button class="btn teal" id="dlBtn" type="button" disabled>下载 TXT</button>
+    </div>
+    <div class="progress">
+      <div class="barLine"><i id="bar"></i></div>
+      <div class="status" id="status" role="status" aria-live="polite"><span class="spin"></span><span id="statusText">正在准备…</span></div>
+    </div>
+    <div class="notice" id="notice"></div>
+  </section>
+
+  <div class="pages" id="pages"></div>
+  <div class="foot">译文由云端免费翻译通道自动生成，仅供阅读参考；技术参数、接线和故障代码请以原文及厂商为准。<br>工书库 · 说明书全文翻译</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/pdf.min.js?v=20260923-01"></script>
+<script>
+(function(){
+  'use strict';
+  var P = new URLSearchParams(location.search);
+  var RAW = P.get('pdf') || '';
+  var TITLE = P.get('title') || '说明书';
+  var FROM = P.get('from') || 'auto';
+  var TO = P.get('to') === 'zh-TW' ? 'zh-TW' : 'zh-CN';
+  var mirrorMap = {};
+  var pagesEl = document.getElementById('pages');
+  var statusEl = document.getElementById('status');
+  var statusText = document.getElementById('statusText');
+  var barEl = document.getElementById('bar');
+  var noticeEl = document.getElementById('notice');
+  var startBtn = document.getElementById('startBtn');
+  var copyBtn = document.getElementById('copyBtn');
+  var dlBtn = document.getElementById('dlBtn');
+  var fromSel = document.getElementById('fromLang');
+  var toSel = document.getElementById('toLang');
+  var toastEl = document.getElementById('toast');
+  var backLink = document.getElementById('backLink');
+  var origLink = document.getElementById('origLink');
+  var titleEl = document.getElementById('docTitle');
+
+  titleEl.textContent = TITLE;
+  document.title = TITLE + ' · 全文翻译 · 工书库';
+
+  // 原始 PDF 地址：站内镜像 / 外部代理，与阅读器保持一致
+  var SRC_PDF = RAW;
+  try {
+    var mk = (RAW.match(/([0-9a-f]{32})\.pdf/i) || [])[1];
+    if (mk === '42ec1668906f41d2b7125e13ae9f7c0e') SRC_PDF = '/assets/acs510.pdf';
+  } catch (e) {}
+  var isExternal = /^(https?:)?\/\//i.test(SRC_PDF);
+  var DOC_URL = 'doc?pdf=' + encodeURIComponent(SRC_PDF) + '&title=' + encodeURIComponent(TITLE);
+  var READER_URL = 'reader?pdf=' + encodeURIComponent(SRC_PDF) + '&title=' + encodeURIComponent(TITLE);
+  origLink.href = READER_URL;
+  backLink.href = DOC_URL;
+  backLink.addEventListener('click', function (ev) {
+    try {
+      if (document.referrer && new URL(document.referrer).origin === location.origin) {
+        ev.preventDefault(); history.back();
+      }
+    } catch (e) {}
+  });
+
+  fromSel.value = Array.prototype.some.call(fromSel.options, function (o) { return o.value === FROM; }) ? FROM : 'auto';
+  toSel.value = TO;
+  function reloadWith(sel, key) {
+    var u = new URL(location.href);
+    u.searchParams.set(key, sel.value);
+    location.href = u.toString();
+  }
+  fromSel.addEventListener('change', function () { reloadWith(fromSel, 'from'); });
+  toSel.addEventListener('change', function () { reloadWith(toSel, 'to'); });
+
+  if (!RAW) {
+    pagesEl.innerHTML = '<div class="empty"><b>缺少手册地址</b>请从说明书详情页或阅读器点击“全文翻译”。<br><a href="/">返回工书库首页</a></div>';
+    setStatus('无法开始：缺少 PDF 地址', true, false);
+    startBtn.disabled = true;
+    return;
+  }
+
+  var state = {
+    running: false,
+    pagesData: null,      // [{n, text}] 来自 D1 OCR 或 PDF.js
+    total: 0,
+    done: 0,
+    failed: [],
+    startedAt: 0,
+    sourceLabel: '',
+    provider: '',
+    cachePrefix: 'gsk_tr:v2:' + TO + ':' + SRC_PDF + ':'
+  };
+
+  function setStatus(text, isErr, spinning) {
+    statusEl.classList.toggle('err', !!isErr);
+    statusEl.innerHTML = (spinning === false ? '' : '<span class="spin"></span>') + '<span id="statusText"></span>';
+    statusEl.querySelector('#statusText').textContent = text;
+  }
+  function showNotice(html, isErr) {
+    noticeEl.innerHTML = html;
+    noticeEl.classList.toggle('show', !!html);
+    noticeEl.classList.toggle('errbox', !!isErr);
+  }
+  var toastTimer = 0;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = 'none'; }, 2200);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function setProgress(done, total) {
+    var pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+    barEl.style.width = pct + '%';
+  }
+  function cacheGet(n) {
+    try {
+      var raw = localStorage.getItem(state.cachePrefix + n);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj.tr === 'string' && obj.tr.trim()) return obj;
+    } catch (e) {}
+    return null;
+  }
+  function cacheSet(n, src, tr) {
+    try {
+      localStorage.setItem(state.cachePrefix + n, JSON.stringify({ src: src, tr: tr, ts: Date.now() }));
+    } catch (e) {
+      // 浏览器存储满了就算了，不影响本次阅读
+    }
+  }
+
+  function splitBlocks(text) {
+    var MAX = 1400;
+    text = String(text || '').replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (!text) return [];
+    var paras = text.split(/\n\s*\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!paras.length) paras = [text];
+    var chunks = [], cur = '';
+    function flush() { if (cur.trim()) chunks.push(cur.trim()); cur = ''; }
+    function addPiece(piece) {
+      piece = piece.trim();
+      if (!piece) return;
+      if (piece.length <= MAX) {
+        if (cur && cur.length + piece.length + 2 > MAX) flush();
+        cur = cur ? (cur + '\n\n' + piece) : piece;
+        return;
+      }
+      // 超长段落：优先按行/句切成小块
+      var lines = piece.split('\n');
+      var acc = '';
+      function flushAcc() { if (acc.trim()) addPiece(acc); acc = ''; }
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        if (ln.length > MAX) {
+          flushAcc();
+          var rest = ln;
+          while (rest.length > MAX) {
+            var cut = Math.max(rest.lastIndexOf('. ', MAX), rest.lastIndexOf('。', MAX), rest.lastIndexOf('; ', MAX), rest.lastIndexOf('；', MAX), rest.lastIndexOf(' ', MAX));
+            if (cut < Math.floor(MAX * 0.45)) cut = MAX;
+            var seg = rest.slice(0, cut + 1).trim();
+            if (seg) { flush(); chunks.push(seg); }
+            rest = rest.slice(cut + 1).trim();
+          }
+          if (rest) addPiece(rest);
+          continue;
+        }
+        if (acc.length + ln.length + 1 > MAX) flushAcc();
+        acc = acc ? (acc + '\n' + ln) : ln;
+      }
+      flushAcc();
+    }
+    for (var i = 0; i < paras.length; i++) addPiece(paras[i]);
+    flush();
+    return chunks;
+  }
+
+  async function translateBlocks(blocks) {
+    var out = [];
+    for (var i = 0; i < blocks.length;) {
+      var batch = [], chars = 0;
+      while (i < blocks.length && batch.length < 5 && chars + blocks[i].length <= 7500) {
+        batch.push(blocks[i]); chars += blocks[i].length; i++;
+      }
+      if (!batch.length) { batch = [blocks[i]]; i++; }
+      var lastErr = null;
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          var resp = await fetch('/api/translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ texts: batch, from: FROM, to: TO })
+          });
+          var data = null;
+          try { data = await resp.json(); } catch (e) {}
+          if (!resp.ok || !data || !data.ok) throw new Error((data && data.error) || ('翻译服务 HTTP ' + resp.status));
+          if (!Array.isArray(data.translations) || data.translations.length !== batch.length) throw new Error('翻译结果数量不符');
+          if (data.provider) state.provider = data.provider;
+          out.push.apply(out, data.translations);
+          lastErr = null;
+          break;
+        } catch (e) {
+          lastErr = e;
+          if (attempt === 0) await new Promise(function (r) { setTimeout(r, 700); });
+        }
+      }
+      if (lastErr) throw lastErr;
+    }
+    return out.join('\n\n').trim();
+  }
+
+  function pageCard(n, srcText, tagText) {
+    var el = document.createElement('article');
+    el.className = 'page';
+    el.id = 'tp-' + n;
+    el.innerHTML = '<div class="ph"><span class="pn">' + esc(n) + '</span><span>第 ' + esc(n) + ' 页</span><span class="tag">' + esc(tagText || '等待翻译') + '</span></div>' +
+      '<div class="tr"><div class="placeholder"><span class="spin"></span>正在翻译本页…</div></div>' +
+      '<details class="src"><summary>查看本页原文</summary><pre>' + esc(srcText || '') + '</pre></details>';
+    pagesEl.appendChild(el);
+    return el;
+  }
+  function renderDone(el, tr) {
+    el.querySelector('.tr').textContent = tr;
+    var tag = el.querySelector('.tag');
+    tag.textContent = '已翻译 · 中文';
+    tag.className = 'tag ok';
+  }
+  function renderEmpty(n, srcText) {
+    var el = document.createElement('article');
+    el.className = 'page';
+    el.innerHTML = '<div class="ph"><span class="pn">' + esc(n) + '</span><span>第 ' + esc(n) + ' 页</span><span class="tag">无可提取文字</span></div>' +
+      '<div class="tr" style="color:var(--sub);font-size:13px">本页没有可提取的文字层（可能是纯图片/扫描页）。可点击右上角“原文阅读”查看原版页面。</div>' +
+      (srcText ? '<details class="src"><summary>查看本页原文</summary><pre>' + esc(srcText) + '</pre></details>' : '');
+    pagesEl.appendChild(el);
+  }
+  function renderFail(el, msg) {
+    var tr = el.querySelector('.tr');
+    tr.innerHTML = '<div class="placeholder" style="color:#b42318">本页翻译失败：' + esc(msg || '网络异常') + '（稍后会自动跳过，可点“开始全文翻译”重试）</div>';
+    var tag = el.querySelector('.tag');
+    tag.textContent = '翻译失败';
+    tag.className = 'tag fail';
+  }
+
+  async function translatePageText(n, text, existingEl) {
+    var srcText = String(text || '').trim();
+    var el = existingEl || pageCard(n, srcText, '翻译中');
+    if (!el.querySelector('.tr')) pageCard(n, srcText, '翻译中');
+    if (!srcText) {
+      renderEmpty(n, '');
+      return 'empty';
+    }
+    var cached = cacheGet(n);
+    if (cached) {
+      renderDone(el, cached.tr);
+      return 'ok';
+    }
+    var blocks = splitBlocks(srcText);
+    if (!blocks.length) {
+      renderEmpty(n, srcText);
+      return 'empty';
+    }
+    try {
+      var tr = await translateBlocks(blocks);
+      if (!tr) throw new Error('译文为空');
+      cacheSet(n, srcText, tr);
+      renderDone(el, tr);
+      return 'ok';
+    } catch (e) {
+      renderFail(el, String(e && e.message || e).slice(0, 100));
+      state.failed.push({ n: n, text: srcText, el: el });
+      return 'fail';
+    }
+  }
+
+  async function tryFulltextApi() {
+    if (isExternal) return null;
+    try {
+      var r = await fetch('/api/pdftext?pdf=' + encodeURIComponent(SRC_PDF), { cache: 'force-cache' });
+      if (!r.ok) return null;
+      var d = await r.json();
+      if (d && d.ok && Array.isArray(d.pages) && d.pages.length) return d;
+    } catch (e) {}
+    return null;
+  }
+
+  async function fetchWithProgress(url, onProgress) {
+    var resp = await fetch(url);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    var total = parseInt(resp.headers.get('content-length') || '0', 10);
+    if (!resp.body || !resp.body.getReader) {
+      var ab = await resp.arrayBuffer();
+      if (onProgress && total) onProgress(ab.byteLength, total);
+      return ab;
+    }
+    var reader = resp.body.getReader();
+    var chunks = [], loaded = 0;
+    while (true) {
+      var step = await reader.read();
+      if (step.done) break;
+      chunks.push(step.value); loaded += step.value.byteLength;
+      if (onProgress) onProgress(loaded, total);
+    }
+    var out = new Uint8Array(loaded), off = 0;
+    for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+    return out.buffer;
+  }
+
+  async function loadPdfDoc() {
+    if (!window.pdfjsLib) throw new Error('PDF 解析组件未加载');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js?v=20260923-01';
+    var url = isExternal ? ('/api/proxy/pdf?url=' + encodeURIComponent(RAW)) : SRC_PDF;
+    if (!isExternal && /^\/pdfs\//.test(SRC_PDF)) {
+      try {
+        var fr = await fetch('/data/fast_pdfs.json', { cache: 'force-cache' });
+        if (fr.ok) {
+          var list = await fr.json();
+          if (Array.isArray(list) && list.indexOf(SRC_PDF) >= 0) url = '/api/proxy/fast?p=' + encodeURIComponent(SRC_PDF);
+        }
+      } catch (e) {}
+    }
+    var buf;
+    try {
+      buf = await fetchWithProgress(url, function (loaded, total) {
+        if (total) setStatus('正在读取 PDF… ' + Math.min(99, Math.round(loaded / total * 100)) + '%', false, true);
+        else setStatus('正在读取 PDF… ' + Math.round(loaded / 1024) + ' KB', false, true);
+      });
+    } catch (e) {
+      if (isExternal) {
+        setStatus('云端代理读取失败，尝试直连原站…', false, true);
+        buf = await fetchWithProgress(RAW, null);
+      } else throw e;
+    }
+    setStatus('正在解析 PDF 页面…', false, true);
+    var task = pdfjsLib.getDocument({
+      data: new Uint8Array(buf),
+      cMapUrl: 'vendor/cmaps/',
+      cMapPacked: true,
+      isEvalSupported: false
+    });
+    task.onPassword = function (cb) { cb(new Error('该文件有密码保护，无法提取文字')); };
+    return await task.promise;
+  }
+
+  async function extractPageText(page) {
+    var content = await page.getTextContent({ normalizeWhitespace: true, disableCombineTextItems: false });
+    var lines = [], cur = '';
+    for (var i = 0; i < content.items.length; i++) {
+      var it = content.items[i];
+      if (typeof it.str !== 'string') continue;
+      cur += it.str;
+      if (it.hasEOL) {
+        lines.push(cur); cur = '';
+      } else if (cur && it.str && !/\s$/.test(cur) && !/^\s/.test(it.str)) {
+        cur += ' ';
+      }
+    }
+    if (cur.trim()) lines.push(cur);
+    var out = [];
+    for (var j = 0; j < lines.length; j++) {
+      var ln = lines[j].replace(/\u0000/g, '').replace(/[ \t]+/g, ' ').trim();
+      if (ln) out.push(ln);
+    }
+    return out.join('\n').trim();
+  }
+
+  function updateButtons() {
+    copyBtn.disabled = !(state.done > 0);
+    dlBtn.disabled = !(state.done > 0);
+  }
+  function finishStatus(prefix) {
+    var secs = Math.round((Date.now() - state.startedAt) / 1000);
+    var msg = (prefix || '全文翻译完成') + '：已译 ' + state.done + ' 页';
+    if (state.failed.length) msg += '，失败 ' + state.failed.length + ' 页（可再点“开始全文翻译”重试）';
+    msg += '，用时 ' + secs + ' 秒';
+    if (state.provider) msg += ' · 通道：' + (state.provider === 'google' ? 'Google 免费翻译' : state.provider === 'gtranslate' ? 'Google 备用通道' : state.provider === 'mymemory' ? 'MyMemory 备用通道' : state.provider);
+    setStatus(msg, state.failed.length > 0, false);
+  }
+
+  async function run() {
+    if (state.running) return;
+    state.running = true;
+    state.failed = [];
+    state.done = 0;
+    state.startedAt = Date.now();
+    startBtn.disabled = true;
+    startBtn.textContent = '翻译中…';
+    copyBtn.disabled = true; dlBtn.disabled = true;
+    showNotice('', false);
+    pagesEl.innerHTML = '';
+
+    try {
+      var serverDoc = null;
+      if (!state.pagesData) {
+        setStatus('正在检查站内文字层…', false, true);
+        serverDoc = await tryFulltextApi();
+      }
+      if (serverDoc) {
+        state.sourceLabel = serverDoc.ocr ? 'OCR 文字层' : '站内文字层';
+        state.pagesData = serverDoc.pages;
+        state.total = serverDoc.pages.length;
+        showNotice('已复用工书库站内 ' + (serverDoc.ocr ? 'OCR 识别文字' : '文字层') + '（' + serverDoc.pages.length + ' 页），无需重新下载整份 PDF。' + (serverDoc.truncated ? ' 正文较长，仅翻译前 ' + serverDoc.pages.length + ' 页。' : ''));
+        for (var si = 0; si < state.pagesData.length; si++) {
+          var item = state.pagesData[si];
+          var n = item.n;
+          var el = pageCard(n, item.text, '等待翻译');
+          setStatus('正在翻译第 ' + n + ' 页（' + (si + 1) + ' / ' + state.total + '）…', false, true);
+          var r = await translatePageText(n, item.text, el);
+          if (r === 'ok') state.done++;
+          setProgress(si + 1, state.total);
+          updateButtons();
+        }
+      } else {
+        setStatus('正在读取并解析 PDF…', false, true);
+        var pdfDoc = await loadPdfDoc();
+        state.total = pdfDoc.numPages;
+        state.sourceLabel = 'PDF 文字层';
+        if (!state.total) throw new Error('PDF 没有可读取的页面');
+        for (var pn = 1; pn <= state.total; pn++) {
+          var c = cacheGet(pn);
+          if (c) {
+            var cel = pageCard(pn, c.src || '', '缓存');
+            cel.querySelector('.src').style.display = c.src ? '' : 'none';
+            renderDone(cel, c.tr);
+            state.done++;
+            setStatus('已载入缓存第 ' + pn + ' 页（' + pn + ' / ' + state.total + '）…', false, true);
+            setProgress(pn, state.total);
+            updateButtons();
+            continue;
+          }
+          setStatus('正在提取第 ' + pn + ' / ' + state.total + ' 页文字…', false, true);
+          var page = await pdfDoc.getPage(pn);
+          var text = '';
+          try { text = await extractPageText(page); } catch (e) {}
+          try { page.cleanup(); } catch (e) {}
+          if (!text) {
+            renderEmpty(pn, '');
+            setStatus('第 ' + pn + ' 页没有文字层，跳过（' + pn + ' / ' + state.total + '）…', false, true);
+            setProgress(pn, state.total);
+            continue;
+          }
+          setStatus('正在翻译第 ' + pn + ' / ' + state.total + ' 页…', false, true);
+          var el2 = pageCard(pn, text, '翻译中');
+          var res = await translatePageText(pn, text, el2);
+          if (res === 'ok') state.done++;
+          setProgress(pn, state.total);
+          updateButtons();
+        }
+      }
+
+      if (state.done === 0) {
+        showNotice('没有提取到可翻译的文字。这份 PDF 可能是纯扫描图片且尚未建立 OCR 文字层；你可以点击右上角<a href="' + esc(READER_URL) + '">原文阅读</a>直接看原版。', true);
+        setStatus('未提取到文字，暂时无法翻译', true, false);
+      } else {
+        finishStatus();
+      }
+      if (state.pagesData && state.pagesData.length) {
+        // 补充统计：空白/跳过页在 status 里体现
+      }
+    } catch (e) {
+      var msg = String(e && e.message || e).slice(0, 160);
+      if (/Failed to fetch|NetworkError|load/i.test(msg)) {
+        showNotice('读取 PDF 失败（' + esc(msg) + '）。可能是源站限制、文件过大或网络中断，请稍后重试，或直接<a href="' + esc(READER_URL) + '">打开原文阅读</a>。', true);
+      } else {
+        showNotice('翻译中断：' + esc(msg), true);
+      }
+      if (state.done > 0) finishStatus('部分完成');
+      else setStatus('翻译失败：' + msg, true, false);
+    } finally {
+      state.running = false;
+      startBtn.disabled = false;
+      startBtn.textContent = state.done > 0 ? '继续 / 重试翻译' : '开始全文翻译';
+      updateButtons();
+    }
+  }
+
+  startBtn.addEventListener('click', function () { run(); });
+
+  function collectText() {
+    var list = pagesEl.querySelectorAll('.page');
+    var parts = [];
+    for (var i = 0; i < list.length; i++) {
+      var tag = list[i].querySelector('.tag');
+      if (!tag || !/已翻译/.test(tag.textContent)) continue;
+      var pn = (list[i].querySelector('.pn') || {}).textContent || '';
+      var tr = (list[i].querySelector('.tr') || {}).textContent || '';
+      if (tr.trim()) parts.push('【第 ' + pn + ' 页】\n' + tr.trim());
+    }
+    return parts.join('\n\n');
+  }
+
+  copyBtn.addEventListener('click', async function () {
+    var txt = collectText();
+    if (!txt) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(txt);
+      } else throw new Error('no clipboard');
+      toast('已复制全部译文');
+    } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('已复制全部译文'); }
+      catch (e2) { toast('复制失败，请长按选择文字'); }
+      ta.remove();
+    }
+  });
+
+  dlBtn.addEventListener('click', function () {
+    var txt = '《' + TITLE + '》中文译文\n由工书库全文翻译生成（仅供参考，请以原文为准）\n\n' + collectText();
+    if (!txt.trim()) return;
+    var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    var safeName = (TITLE || '说明书').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60);
+    a.href = URL.createObjectURL(blob);
+    a.download = safeName + '-中文译文.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('已开始下载 TXT 译文');
+  });
+
+  // 页面打开即自动开始全文翻译（用户从“全文翻译”入口进入时正是这个意图）
+  run();
+})();
+</script>
+</body>
+</html>
