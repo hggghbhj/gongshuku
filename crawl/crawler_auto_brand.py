@@ -8,10 +8,10 @@
   4. HEAD + Range GET 双重校验后写入 <key>_manifest.json，
      并登记 auto_brands_meta.json 供建站使用。
 每轮只处理最久未尝试的 N 个品牌，失败也记录时间，避免死磕同一家。
-用法：python3 crawler_auto_brand.py --limit 6 --budget 360 --per-brand 55
+用法：python3 crawler_auto_brand.py --limit 18 --workers 3 --budget 660 --per-brand 65
 """
-import argparse, base64, html as html_lib, json, os, re, sys, time, urllib.parse, urllib.request
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import argparse, base64, html as html_lib, json, os, re, sys, threading, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
 from datetime import datetime, timezone, timedelta
 
 import crawler_generic as cg
@@ -23,6 +23,7 @@ EXTRA_FILE = "auto_brands_extra.json"
 STATE_FILE = "auto_brand_state.json"
 META_FILE = "auto_brands_meta.json"
 BJ = timezone(timedelta(hours=8))
+META_LOCK = threading.Lock()
 UA = cg.UA
 
 INCLUDE = re.compile(r"download|manual|pdf|资料|下载|手册|样本|document|support|service|library|resource|技术|支持", re.I)
@@ -449,18 +450,20 @@ def crawl_one(cfg, budget=55):
     # 即使这次没有新增，只要校验通过或已有清单，就保证品牌元数据存在，
     # 否则 build_docs 不会把这个品牌并入站点。
     if new or picked or old:
-        meta = load_json(META_FILE, {})
-        meta[key] = {"b": brand, "page": home, "ty_default": typ}
-        save_json(META_FILE, meta)
+        with META_LOCK:
+            meta = load_json(META_FILE, {})
+            meta[key] = {"b": brand, "page": home, "ty_default": typ}
+            save_json(META_FILE, meta)
     print("  校验通过 %d，新增 %d，累计 %d" % (len(picked), len(new), len(old) + len(new)))
     return len(picked), len(new), len(found)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=6)
-    ap.add_argument("--budget", type=int, default=360, help="本轮总预算秒")
-    ap.add_argument("--per-brand", type=int, default=55, help="单个品牌预算秒")
+    ap.add_argument("--limit", type=int, default=18)
+    ap.add_argument("--budget", type=int, default=660, help="本轮总预算秒")
+    ap.add_argument("--per-brand", type=int, default=65, help="单个品牌预算秒")
+    ap.add_argument("--workers", type=int, default=3, help="并发品牌数")
     ap.add_argument("--force", action="store_true", help="忽略冷却时间")
     ap.add_argument("--only", default="", help="只处理指定 key（逗号分隔），用于手动验证单个候选")
     a = ap.parse_args()
@@ -485,16 +488,15 @@ def main():
         only = {x.strip() for x in a.only.split(",") if x.strip()}
         cands = [c for c in cands if c.get("key") in only or c.get("brand") in only]
 
+    base_keys = {c.get("key") for c in base if c.get("key")}
     state = load_json(STATE_FILE, {})
     now = time.time()
     due = []
     for c in cands:
         st = state.get(c["key"], {})
         last = st.get("ts", 0)
-        # 正常 3 天冷却；连续空结果 7 天后再试；异常 1 天后再试。
         if st.get("status") == "empty":
-            # 空结果多来自单品牌时间不足或站点临时拦截，2 天即可重试，
-            # 不再一次性冷却 7 天，否则候选轮转看起来像“永远不动”。
+            # 空结果多来自单品牌时间不足或站点临时拦截，2 天即可重试。
             cool = 2 * 86400
         elif st.get("status") == "error":
             cool = 1 * 86400
@@ -502,32 +504,56 @@ def main():
             # 成功入库后 2 天复查一次，兼顾增量更新与候选池轮转速度
             cool = 2 * 86400
         if a.force or now - last > cool:
-            due.append((last, c))
-    due.sort(key=lambda x: x[0])
-    todo = [c for _, c in due[:a.limit]]
+            # 新品牌候选（auto_brands.json）优先于低覆盖老品牌扩充池。
+            due.append((0 if c["key"] in base_keys else 1, last, c))
+    due.sort(key=lambda x: (x[0], x[1]))
+    todo = [c for _, _, c in due[:a.limit]]
 
-    print("候选 %d 个，本轮处理 %d 个：%s" % (len(cands), len(todo), "、".join(c["brand"] for c in todo)))
+    workers = max(1, int(a.workers))
+    print("候选 %d 个，本轮处理 %d 个（并发 %d）：%s" % (
+        len(cands), len(todo), workers, "、".join(c["brand"] for c in todo)))
     total_new = total_found = 0
     t_all = time.time()
-    for c in todo:
-        remaining = a.budget - (time.time() - t_all)
-        if remaining < 15:
-            print("本轮预算用尽，剩余品牌下轮继续")
-            break
+    deadline_all = t_all + a.budget
+    pending = list(todo)
+
+    def run_one(c, budget):
         st = {"ts": now, "status": "empty", "found": 0, "added": 0, "time": now_str()}
         try:
-            # 单个品牌绝不能吃掉整轮预算：按剩余时间收紧。
-            found, added, raw = crawl_one(c, budget=min(a.per_brand, remaining))
-            total_found += found
-            total_new += added
+            found, added, raw = crawl_one(c, budget=budget)
             st.update({"found": found, "added": added,
                        "status": "ok" if added else ("partial" if found else "empty")})
         except Exception as e:
             st["status"] = "error"
             st["error"] = str(e)[:200]
-            print("  异常：%s" % e)
-        state[c["key"]] = st
-        save_json(STATE_FILE, state)
+            print("  【%s】异常：%s" % (c["brand"], str(e)[:160]), flush=True)
+        return st
+
+    running = {}
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        while pending or running:
+            while pending and len(running) < workers and time.time() < deadline_all - 12:
+                c = pending.pop(0)
+                budget = max(15, min(a.per_brand, int(deadline_all - time.time())))
+                running[ex.submit(run_one, c, budget)] = c
+            if not running:
+                break
+            done, _ = wait(list(running), return_when=FIRST_COMPLETED)
+            for fut in done:
+                c = running.pop(fut)
+                try:
+                    st = fut.result()
+                except Exception as e:
+                    st = {"ts": now, "status": "error", "found": 0, "added": 0,
+                          "time": now_str(), "error": str(e)[:200]}
+                state[c["key"]] = st
+                save_json(STATE_FILE, state)
+                total_found += st.get("found", 0)
+                total_new += st.get("added", 0)
+                print("  【%s】状态=%s，校验通过=%d，新增=%d" % (
+                    c["brand"], st.get("status"), st.get("found", 0), st.get("added", 0)), flush=True)
+    if pending:
+        print("本轮预算用尽，剩余 %d 个品牌下轮继续" % len(pending))
 
     print("=" * 50)
     print("自动发现完成：新增可访问 %d 份，发现候选 %d 个，耗时 %.0fs" % (

@@ -40,6 +40,14 @@ QUERIES = [
     "液压泵 样本 pdf",
     "空压机 说明书 pdf",
     "工业机器人 操作手册 pdf",
+    "制冷机组 说明书 pdf",
+    "冷水机组 选型样本 pdf",
+    "工业除湿机 说明书 pdf",
+    "冷冻冷藏 控制器 说明书 pdf",
+    "PLC 模块 用户手册 filetype:pdf",
+    "伺服电机 选型手册 pdf",
+    "工业触摸屏 说明书 filetype:pdf",
+    "压力传感器 说明书 filetype:pdf",
 ]
 
 # 第三方搜索源：Bing 结果页里的官网/下载中心页，再向下抓一层 PDF。
@@ -322,7 +330,7 @@ def main():
     print("本轮关键词：", "；".join(batch))
 
     found = []
-    deadline = time.time() + 150
+    deadline = time.time() + 210
     for q in batch:
         if time.time() > deadline:
             break
