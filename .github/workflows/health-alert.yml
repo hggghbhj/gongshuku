@@ -21,7 +21,7 @@ jobs:
         id: check
         run: |
           python3 - <<'PY'
-          import datetime, json, sys, urllib.request
+          import datetime, json, sys, time, urllib.request
 
           BASE = "https://gongshuku.pages.dev"
 
@@ -100,15 +100,25 @@ jobs:
                       errors.append(f"页面 {path} 缺少关键内容 {marker}")
               except Exception as e:
                   errors.append(f"页面 {path} 访问失败：{e}")
-          try:
-              req = urllib.request.Request(BASE + "/pdfs/leisai/ls_308c9a02.pdf", method="HEAD",
-                                           headers={"User-Agent": "gsk-health-alert"})
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  ct = (r.headers.get("Content-Type") or "").lower()
-                  if r.status != 200 or "pdf" not in ct:
-                      errors.append(f"PDF 直链检查异常：status={r.status} ct={ct}")
-          except Exception as e:
-              errors.append(f"PDF 直链访问失败：{e}")
+          last_pdf_err = None
+          for attempt in range(4):
+              try:
+                  req = urllib.request.Request(BASE + "/pdfs/leisai/ls_308c9a02.pdf", method="HEAD",
+                                               headers={"User-Agent": "gsk-health-alert"})
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      ct = (r.headers.get("Content-Type") or "").lower()
+                      if r.status == 200 and "pdf" in ct:
+                          last_pdf_err = None
+                          print(f"PDF 直链检查通过：status={r.status} ct={ct}")
+                          break
+                      last_pdf_err = f"PDF 直链检查异常：status={r.status} ct={ct}"
+              except Exception as e:
+                  last_pdf_err = f"PDF 直链访问失败：{e}"
+              if attempt < 3:
+                  print(f"PDF 直链检查未通过（第 {attempt + 1} 次）：{last_pdf_err}，5 秒后重试")
+                  time.sleep(5)
+          if last_pdf_err:
+              errors.append(last_pdf_err)
           try:
               req = urllib.request.Request(BASE + "/data/faults.json", headers={"User-Agent": "gsk-health-alert"})
               with urllib.request.urlopen(req, timeout=30) as r:
@@ -135,6 +145,7 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           NOW="$(date -u '+%Y-%m-%d %H:%M UTC')"
@@ -153,6 +164,7 @@ jobs:
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           NUM="$(gh issue list --label auto-alert --state open --limit 1 --json number -q '.[0].number' 2>/dev/null || true)"
           if [ -n "$NUM" ]; then
