@@ -180,16 +180,16 @@
   "type": "产品手册"
  },
  {
-  "key": "huibang",
-  "brand": "汇邦科技",
-  "home": "https://www.hbkj.com.cn/download-39-0-1.html",
-  "type": "说明书"
- },
- {
   "key": "microsensor",
   "brand": "麦克传感器",
   "home": "https://www.microsensor.cn/download",
   "type": "产品说明书"
+ },
+ {
+  "key": "huibang",
+  "brand": "汇邦科技",
+  "home": "https://www.hbkj.com.cn/download-39-0-1.html",
+  "type": "说明书"
  },
  {
   "key": "banner",
@@ -300,12 +300,6 @@
   "type": "说明书"
  },
  {
-  "key": "alpha",
-  "brand": "阿尔法电气",
-  "home": "http://www.szalpha.cn/zw/download/index.aspx",
-  "type": "用户手册"
- },
- {
   "key": "delixi",
   "brand": "德力西变频器",
   "home": "https://www.delixidrive.com/list-26-1.html",
@@ -322,6 +316,12 @@
   "brand": "三友",
   "home": "https://www.sanyourelay.com/pc/download",
   "type": "产品手册"
+ },
+ {
+  "key": "alpha",
+  "brand": "阿尔法电气",
+  "home": "http://www.szalpha.cn/zw/download/index.aspx",
+  "type": "用户手册"
  },
  {
   "key": "schneider",
