@@ -10,11 +10,14 @@
 import argparse
 import glob
 import hashlib
+import html
 import json
 import os
+import posixpath
 import re
 import shutil
 import sys
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
@@ -34,20 +37,40 @@ def load_docs():
     return docs
 
 
+def clean_ref(raw):
+    raw = html.unescape(str(raw or "")).strip()
+    raw = raw.split("?", 1)[0].split("#", 1)[0]
+    if raw.startswith("/pdfs/"):
+        raw = raw[len("/pdfs/"):]
+    elif raw.startswith("pdfs/"):
+        raw = raw[len("pdfs/"):]
+    raw = urllib.parse.unquote(raw).lstrip("/")
+    norm = posixpath.normpath(raw) if raw else ""
+    if not norm or norm in (".", "..") or norm.startswith("../") or norm.startswith("/"):
+        return None
+    return norm
+
+
 def collect_pdf_refs(docs):
     refs = set()
     for d in docs:
         u = str(d.get("pdf") or "").strip()
         if u.startswith("/pdfs/"):
-            refs.add(u.split("?", 1)[0].split("#", 1)[0][len("/pdfs/"):])
-    # 页面里也可能硬编码站内 PDF（如演示/快捷入口）
+            ref = clean_ref(u)
+            if ref:
+                refs.add(ref)
+    # 页面里也可能硬编码站内 PDF（如演示/快捷入口）；支持中文/空格路径和 %xx 编码
     for fp in glob.glob(os.path.join(DIST, "*.html")):
         try:
             txt = open(fp, encoding="utf-8").read()
         except Exception:
             continue
-        for m in re.findall(r"/pdfs/[A-Za-z0-9._%\-/]+", txt):
-            refs.add(m[len("/pdfs/"):])
+        candidates = re.findall(r"""["'](/pdfs/[^"']+)["']""", txt)
+        candidates += re.findall(r"/pdfs/[A-Za-z0-9._%\-/]+", txt)
+        for m in candidates:
+            ref = clean_ref(m)
+            if ref and ref.lower().endswith(".pdf"):
+                refs.add(ref)
     return refs
 
 
@@ -95,7 +118,9 @@ def main():
         for d in fd.get("docs", []):
             u = str(d.get("pdf") or "").strip()
             if u.startswith("/pdfs/"):
-                refs.add(u[len("/pdfs/"):])
+                ref = clean_ref(u)
+                if ref:
+                    refs.add(ref)
     except Exception:
         pass
     os.makedirs(os.path.join(out, "pdfs"), exist_ok=True)
@@ -140,8 +165,8 @@ def main():
           "缺失:", len(missing), "总文件:", total_files)
     if missing:
         print("缺失PDF（不影响部署）:", missing[:10], file=sys.stderr)
-    if linked == 0:
-        sys.exit("没有可部署的站内PDF，停止部署以免误删线上文件")
+    if linked == 0 or (len(refs) >= 20 and linked < max(10, len(refs) // 2)):
+        sys.exit(f"站内PDF缺失过多：已链接 {linked}/{len(refs)}，停止部署以免误删线上文件")
 
 
 if __name__ == "__main__":
