@@ -13,9 +13,11 @@
  <url><loc>https://gongshuku.pages.dev/series/ga500</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/h131024pg13m</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/s7200</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+ <url><loc>https://gongshuku.pages.dev/series/rosemount00825</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/c2000</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/ms300</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/vlt5000</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+ <url><loc>https://gongshuku.pages.dev/series/rosemount00813</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/s7300</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/cv3000</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/ecs180</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -26,8 +28,6 @@
  <url><loc>https://gongshuku.pages.dev/series/da200</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/ecu16036h24s108m</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/et200sp</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
- <url><loc>https://gongshuku.pages.dev/series/rosemount00813</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
- <url><loc>https://gongshuku.pages.dev/series/rosemount00825</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/aksm800a</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/s101024pg10m</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/s1wr2</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -82,6 +82,7 @@
  <url><loc>https://gongshuku.pages.dev/series/gd350a</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/icf15</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/kv7500</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+ <url><loc>https://gongshuku.pages.dev/series/rosemount00809</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/sds2000x</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/sj2108</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/ts600</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -309,7 +310,6 @@
  <url><loc>https://gongshuku.pages.dev/series/pg16m0406</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/pg26m0021</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/psh019</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
- <url><loc>https://gongshuku.pages.dev/series/rosemount00809</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/sd20e</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/sdg7000a</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
  <url><loc>https://gongshuku.pages.dev/series/sdm3045x</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
