@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """自动发现新的工业品牌官网，写入 auto_brands_pending.json。
 
-思路：按工业品类在 360 搜索结果里找“官网/有限公司/集团”站点，过滤媒体、电商、
-文库与经销商页面，校验首页可访问后排队。crawler_auto_brand.py 会在下一轮优先
+思路：按工业品类在夸克/神马移动搜索结果里找“官网/有限公司/集团”站点，过滤媒体、
+电商、文库与经销商页面，校验首页可访问后写入待处理队列。crawler_auto_brand.py 会在下一轮优先
 处理 pending 队列，形成“发现官网 -> 抓取说明书 -> 自动入库”的滚雪球。
 
 用法：python3 discover_brand_sites.py --queries 6 --limit 12
