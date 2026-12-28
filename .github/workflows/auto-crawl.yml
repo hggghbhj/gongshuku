@@ -318,6 +318,8 @@ jobs:
           git checkout origin/main -- dist/lookup dist/me functions 2>/dev/null || true
           git show origin/main:dist/data/health_report.json > dist/data/health_report.json || true
           echo "已同步主分支前端/后台/健康报告"
+      - name: 重建PDF代理白名单（避免同步主分支覆盖本轮新增域名）
+        run: python crawl/gen_hosts.py
       - name: 再次刷新数据分片版本号
         run: |
           python - <<'PY'
