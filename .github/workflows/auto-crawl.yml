@@ -306,7 +306,7 @@ jobs:
           p='dist/index.html'
           s=open(p,encoding='utf-8').read()
           v=time.strftime('%Y%m%d-%H%M')
-          s=re.sub(r'docs-([0-9a-d]+)\.js\?v=[0-9-]+', r'docs-\1.js?v='+v, s)
+          s=re.sub(r'((?:docs-[0-9a-d]+|idx-head|idx-lite)\.js)\?v=[0-9-]+', r'\1?v='+v, s)
           open(p,'w',encoding='utf-8').write(s)
           print('data version ->',v)
           PY
@@ -325,7 +325,7 @@ jobs:
           p='dist/index.html'
           s=open(p,encoding='utf-8').read()
           v=time.strftime('%Y%m%d-%H%M')
-          s=re.sub(r'docs-([0-9a-d]+)\.js\?v=[0-9-]+', r'docs-\1.js?v='+v, s)
+          s=re.sub(r'((?:docs-[0-9a-d]+|idx-head|idx-lite)\.js)\?v=[0-9-]+', r'\1?v='+v, s)
           open(p,'w',encoding='utf-8').write(s)
           print('data version ->',v)
           PY
