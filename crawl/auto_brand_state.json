@@ -812,11 +812,12 @@
   "time": "2026-12-28 13:37:31"
  },
  "haier": {
-  "ts": 1798270551.9862113,
+  "ts": 1798493592.7092738,
   "status": "empty",
   "found": 0,
   "added": 0,
-  "time": "2026-12-26 15:35:51"
+  "time": "2026-12-29 05:36:36",
+  "fails": 1
  },
  "nachi": {
   "ts": 1798270551.9862113,
@@ -826,11 +827,12 @@
   "time": "2026-12-26 15:35:51"
  },
  "gree": {
-  "ts": 1798270551.9862113,
+  "ts": 1798493592.7092738,
   "status": "empty",
   "found": 0,
   "added": 0,
-  "time": "2026-12-26 15:35:51"
+  "time": "2026-12-29 05:36:06",
+  "fails": 1
  },
  "wilo": {
   "ts": 1798270551.9862113,
@@ -1469,6 +1471,134 @@
   "found": 0,
   "added": 0,
   "time": "2026-12-29 02:42:36",
+  "fails": 1
+ },
+ "site_maxongroup_com_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:33:12",
+  "fails": 1
+ },
+ "site_aochenkongtiao_com": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:33:12",
+  "fails": 1
+ },
+ "site_snowman_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:33:12",
+  "fails": 1
+ },
+ "site_szvector_com": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:33:44",
+  "fails": 1
+ },
+ "site_ettgroup_com_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:33:52",
+  "fails": 1
+ },
+ "site_weiservo_com": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:33:46",
+  "fails": 1
+ },
+ "site_we_con_com_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:34:24",
+  "fails": 1
+ },
+ "site_yosemitech_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:34:30",
+  "fails": 1
+ },
+ "site_elotouch_com_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:34:25",
+  "fails": 1
+ },
+ "site_sendx_de": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:35:02",
+  "fails": 1
+ },
+ "site_shengongpump_com": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:35:04",
+  "fails": 1
+ },
+ "site_ziqi_group_cn": {
+  "ts": 1798493592.7092738,
+  "status": "ok",
+  "found": 9,
+  "added": 9,
+  "time": "2026-12-29 05:35:10",
+  "fails": 0
+ },
+ "site_atazpower_com": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:35:47",
+  "fails": 1
+ },
+ "site_zjlok_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:35:32",
+  "fails": 1
+ },
+ "site_westinghouse_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:36:03",
+  "fails": 1
+ },
+ "site_tp_link_com_cn": {
+  "ts": 1798493592.7092738,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 05:35:45",
   "fails": 1
  }
 }
