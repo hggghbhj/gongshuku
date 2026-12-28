@@ -83,7 +83,9 @@ STEPS=[
  ("三菱电机",["python3","crawler_mitsubishi.py"]),
  ("无锡科思",["python3","crawler_cocis.py"]),
  ("ABB电机",["python3","crawler_abb_motor.py"]),
- # 自动发现：轮转尝试 auto_brands.json 里的新品牌官网，成功即入库
+ # 先用行业关键词发现新的品牌官网写入 pending，再统一扫描官网说明书。
+ ("品牌官网发现",["python3","discover_brand_sites.py","--queries","4","--limit","10"]),
+ # 自动发现：轮转尝试人工名单/种子/新发现官网，成功即入库
  # 并发 3 路、每轮最多 18 个、单品牌 65 秒；新品牌候选优先于低覆盖老品牌。
  ("自动发现品牌",["python3","crawler_auto_brand.py","--limit","18","--workers","3","--budget","660","--per-brand","65"]),
  # 开放式发现：Bing filetype:pdf 按品类滚雪球，自动识别新品牌/新文档
@@ -109,13 +111,13 @@ def count_manifests():
     return counts
 
 # 发现类步骤放在品牌采集之后单独跑；品牌采集则并行，避免 70 多个源站串行拖到 70 分钟。
-DISCOVERY_NAMES={"自动发现品牌","搜索发现","Playwright采集"}
+DISCOVERY_NAMES={"品牌官网发现","自动发现品牌","搜索发现","Playwright采集"}
 DEFAULT_TIMEOUT=180
 STEP_TIMEOUTS={
     "西门子":300,"汇川":300,"施耐德":300,"台达电子":300,
     "固纬电子":240,"德力西变频器":240,"金升阳":240,"鸣志":240,
     "海为":240,"汇辰":240,
-    "自动发现品牌":720,"搜索发现":300,"Playwright采集":360,
+    "品牌官网发现":210,"自动发现品牌":720,"搜索发现":300,"Playwright采集":360,
     "金田链接":180,
 }
 def _run_cmd(cmd, timeout):

@@ -19,6 +19,8 @@ import crawler_generic as cg
 BASE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(BASE)
 CAND_FILE = "auto_brands.json"
+SEED_FILE = "auto_brands_seed.json"
+PENDING_FILE = "auto_brands_pending.json"
 EXTRA_FILE = "auto_brands_extra.json"
 STATE_FILE = "auto_brand_state.json"
 META_FILE = "auto_brands_meta.json"
@@ -475,20 +477,35 @@ def main():
     except Exception as e:
         print("刷新扩充候选池失败:", e)
 
-    # 低覆盖老品牌与新品牌交替轮转：
-    # 既补已有品牌缺口，也持续发现冰箱/制冷等新品牌官网。
+    # 新品牌来源：人工名单 + 高质量种子 + 自动发现官网队列；最后补低覆盖老品牌。
+    # 自动发现的新官网进入 pending 后，下一轮优先处理，不再被固定 70 个名单卡住。
     base = load_json(CAND_FILE, [])
+    seed = load_json(SEED_FILE, [])
+    pending = load_json(PENDING_FILE, [])
     extra = load_json(EXTRA_FILE, [])
-    # 新品牌优先：auto_brands.json 是待发现的新品牌官网（含制冷/空调类），
-    # 先把它们轮完，再补 auto_brands_extra 里的低覆盖老品牌。
-    cands = list(base) + list(extra)
-    _seen = set()
-    cands = [c for c in cands if c.get("key") and not (c["key"] in _seen or _seen.add(c["key"]))]
+    fresh = list(base) + list(seed) + list(pending)
+    cands = []
+    _seen_keys = set()
+    _seen_hosts = set()
+    for c in fresh + list(extra):
+        key = c.get("key")
+        if not key or key in _seen_keys:
+            continue
+        home_host = host_of(c.get("home") or "").lower()
+        if home_host.startswith("www."):
+            home_host = home_host[4:]
+        # 同一官网只保留优先级最高的一条，避免同一站点反复占用轮转名额。
+        if home_host and home_host in _seen_hosts:
+            continue
+        _seen_keys.add(key)
+        if home_host:
+            _seen_hosts.add(home_host)
+        cands.append(c)
     if a.only:
         only = {x.strip() for x in a.only.split(",") if x.strip()}
         cands = [c for c in cands if c.get("key") in only or c.get("brand") in only]
 
-    base_keys = {c.get("key") for c in base if c.get("key")}
+    base_keys = {c.get("key") for c in fresh if c.get("key")}
     state = load_json(STATE_FILE, {})
     now = time.time()
     due = []
