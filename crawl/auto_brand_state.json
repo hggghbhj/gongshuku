@@ -1326,5 +1326,149 @@
   "added": 0,
   "time": "2026-12-28 23:39:28",
   "fails": 1
+ },
+ "kuka": {
+  "ts": 1798483148.2648609,
+  "status": "ok",
+  "found": 1,
+  "added": 1,
+  "time": "2026-12-29 02:39:08",
+  "fails": 0
+ },
+ "universal_robots": {
+  "ts": 1798483148.2648609,
+  "status": "ok",
+  "found": 2,
+  "added": 2,
+  "time": "2026-12-29 02:39:08",
+  "fails": 0
+ },
+ "siasun": {
+  "ts": 1798483148.2648609,
+  "status": "ok",
+  "found": 3,
+  "added": 3,
+  "time": "2026-12-29 02:39:08",
+  "fails": 0
+ },
+ "lovato": {
+  "ts": 1798483148.2648609,
+  "status": "ok",
+  "found": 2,
+  "added": 2,
+  "time": "2026-12-29 02:39:53",
+  "fails": 0
+ },
+ "carlo_gavazzi": {
+  "ts": 1798483148.2648609,
+  "status": "ok",
+  "found": 6,
+  "added": 6,
+  "time": "2026-12-29 02:39:53",
+  "fails": 0
+ },
+ "schurter": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:39:55",
+  "fails": 1
+ },
+ "winters": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:40:38",
+  "fails": 1
+ },
+ "azbil": {
+  "ts": 1798483148.2648609,
+  "status": "ok",
+  "found": 8,
+  "added": 8,
+  "time": "2026-12-29 02:40:37",
+  "fails": 0
+ },
+ "site_euroklimat_com_cn": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:40:39",
+  "fails": 1
+ },
+ "site_bingshan_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:40:59",
+  "fails": 1
+ },
+ "site_spsb114_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:41:17",
+  "fails": 1
+ },
+ "site_ao_xue_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:41:27",
+  "fails": 1
+ },
+ "site_cofcoet_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:41:22",
+  "fails": 1
+ },
+ "site_fyicooler_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:42:02",
+  "fails": 1
+ },
+ "site_jxhrtf_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:42:01",
+  "fails": 1
+ },
+ "site_risheng_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:42:01",
+  "fails": 1
+ },
+ "site_zgbdkj_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:42:32",
+  "fails": 1
+ },
+ "site_gdhengyouzl_com": {
+  "ts": 1798483148.2648609,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-29 02:42:36",
+  "fails": 1
  }
 }
