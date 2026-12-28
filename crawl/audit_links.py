@@ -60,6 +60,8 @@ def note_for(url, reason, brand=""):
             return "链接已失效并跳转官网首页"
     if reason == "http-404" and "anthone.com.cn" in host:
         return "返回 404，用浏览器打开会跳回官网首页（不是原 PDF）"
+    if reason == "need-login" and "downloadcenter.delta-china.com.cn" in host:
+        return "下载中心链接会跳转台达注册/登录页，需登录后下载"
     return ""
 
 

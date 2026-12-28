@@ -6590,5 +6590,9 @@
  "https://www.gsk.com.cn/uploadfiles/2021/09/GSK27iMC系列加工中心系统PLC安装连接手册2021年7月第1版0803.pdf": {
   "r": "waf-blocked",
   "note": "浏览器可正常打开 PDF，站内代理受官网编码跳转限制"
+ },
+ "https://www.fa.omron.com.cn/data_pdf/mnu/w450-cn5-06.pdf": {
+  "r": "waf-blocked",
+  "note": "官网对自动访问返回验证页，站内代理无法获取 PDF，可前往官网下载中心获取"
  }
 }

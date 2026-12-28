@@ -334,7 +334,7 @@
       $('healthStats').innerHTML=
         '<div class="hstat"><b style="color:'+(badCount?'var(--red)':'var(--green)')+'">'+badCount+'</b><span>确认坏链（404 / 非 PDF）</span></div>'+
         '<div class="hstat"><b style="color:var(--amber)">'+loginCount+'</b><span>需登录（官网登录墙）</span></div>'+
-        '<div class="hstat"><b style="color:var(--amber)">'+restrictedCount+'</b><span>官网限制（WAF）</span></div>'+
+        '<div class="hstat"><b style="color:var(--amber)">'+restrictedCount+'</b><span>官网限制（代理受限）</span></div>'+
         '<div class="hstat"><b style="color:var(--amber)">'+warnCount+'</b><span>警告 / 待复核</span></div>'+
         '<div class="hstat"><b>'+sample+'</b><span>本轮巡检样本</span></div>'+
         '<div class="hstat"><b style="font-size:12px;line-height:1.5">'+esc(last||'未知')+'</b><span>最近巡检时间</span></div>';
@@ -436,6 +436,7 @@
       });
       var badCount=linkCounts.bad, loginCount=linkCounts.login, restrictedCount=linkCounts.restricted;
       var warnCount=(report.warn_links||[]).length;
+      var unverifiedCount=Number(report.unverified_count||0);
       var last=status.last_run||stats.last_run||'--';
       var lastShort=String(last).length>=16?String(last).slice(0,16):String(last);
       var totalAll=Number(stats.total_all||status.total||0).toLocaleString('zh-CN');
@@ -451,7 +452,7 @@
         '<div class="crawl-stat"><b style="color:'+(fail?'var(--red)':'var(--green)')+'">'+ok+' / '+fail+'</b><span>采集任务正常 / 异常</span></div>'+
         '<div class="crawl-stat"><b style="color:'+(badCount?'var(--red)':'var(--green)')+'">'+badCount.toLocaleString('zh-CN')+'</b><span>确认坏链（404 / 非 PDF）</span></div>'+
         '<div class="crawl-stat"><b style="color:var(--amber)">'+loginCount.toLocaleString('zh-CN')+'</b><span>需登录（官网登录墙）</span></div>'+
-        '<div class="crawl-stat"><b style="color:var(--amber)">'+restrictedCount.toLocaleString('zh-CN')+'</b><span>官网限制（WAF）</span></div>'+
+        '<div class="crawl-stat"><b style="color:var(--amber)">'+restrictedCount.toLocaleString('zh-CN')+'</b><span>官网限制（代理受限）</span></div>'+
         '<div class="crawl-stat"><b>'+Number(ft.docs||0).toLocaleString('zh-CN')+'</b><span>正文索引 / OCR '+Number(ft.ocr||0).toLocaleString('zh-CN')+'</span></div>'+
         '<div class="crawl-stat"><b>'+Number(tag.no_tag||0).toLocaleString('zh-CN')+' / '+Number(tag.multi_tag||0).toLocaleString('zh-CN')+'</b><span>无标签 / 多标签</span></div>';
       var failHtml=failItems.length?('<div class="crawl-chips">'+failItems.slice(0,40).map(function(x){return '<span class="crawl-chip fail"><i></i>'+esc(x.k)+' · '+esc(x.v)+'</span>'}).join('')+'</div>'):'';
@@ -461,7 +462,7 @@
       var checked=audit.total_checked||audit.checked||report.total||0;
       var nb=stats.new_by_brand||{}; var nbParts=[];
       Object.keys(nb).forEach(function(k){var n=Number(nb[k]||0);if(n)nbParts.push(k+' '+n)});
-      foot.innerHTML='最近采集：<b>'+esc(lastShort)+'</b> · 已巡检链接：<b>'+Number(checked).toLocaleString('zh-CN')+'</b> 条 · 警告：<b>'+warnCount+'</b> 条 · 健康抽检：<b>'+Number(report.total||0).toLocaleString('zh-CN')+'</b> 条'+
+      foot.innerHTML='最近采集：<b>'+esc(lastShort)+'</b> · 已巡检链接：<b>'+Number(checked).toLocaleString('zh-CN')+'</b> 条 · 警告：<b>'+warnCount+'</b> 条 · 未验证（5xx/超时）：<b>'+unverifiedCount+'</b> 条 · 健康抽检：<b>'+Number(report.total||0).toLocaleString('zh-CN')+'</b> 条'+
         (report.check_time?'（'+esc(report.check_time)+'）':'')+
         (nbParts.length?'<br>本次新增分布：'+esc(nbParts.slice(0,12).join(' · ')):'')+
         '<br>首页已隐藏采集状态和坏链提示，数据仍保留在这里供运营复核。'+
