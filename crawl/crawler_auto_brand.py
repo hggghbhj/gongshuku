@@ -512,7 +512,12 @@ def main():
     for c in cands:
         st = state.get(c["key"], {})
         last = st.get("ts", 0)
-        if st.get("status") == "empty":
+        fails = int(st.get("fails", 0) or 0)
+        dead = 1 if fails >= 2 else 0
+        if dead:
+            # 连续两轮没有可访问 PDF 的站点降权，7 天后再低频尝试
+            cool = 7 * 86400
+        elif st.get("status") == "empty":
             # 空结果多来自单品牌时间不足或站点临时拦截，2 天即可重试。
             cool = 2 * 86400
         elif st.get("status") == "error":
@@ -521,10 +526,10 @@ def main():
             # 成功入库后 2 天复查一次，兼顾增量更新与候选池轮转速度
             cool = 2 * 86400
         if a.force or now - last > cool:
-            # 新品牌候选（auto_brands.json）优先于低覆盖老品牌扩充池。
-            due.append((0 if c["key"] in base_keys else 1, last, c))
-    due.sort(key=lambda x: (x[0], x[1]))
-    todo = [c for _, _, c in due[:a.limit]]
+            # 新品牌候选（种子官网/新发现官网）优先于低覆盖老品牌扩充池；死站排最后。
+            due.append((dead, 0 if c["key"] in base_keys else 1, last, c))
+    due.sort(key=lambda x: (x[0], x[1], x[2]))
+    todo = [x[3] for x in due[:a.limit]]
 
     workers = max(1, int(a.workers))
     print("候选 %d 个，本轮处理 %d 个（并发 %d）：%s" % (
@@ -535,6 +540,7 @@ def main():
     pending = list(todo)
 
     def run_one(c, budget):
+        prev_fails = int(state.get(c["key"], {}).get("fails", 0) or 0)
         st = {"ts": now, "status": "empty", "found": 0, "added": 0, "time": now_str()}
         try:
             found, added, raw = crawl_one(c, budget=budget)
@@ -544,6 +550,7 @@ def main():
             st["status"] = "error"
             st["error"] = str(e)[:200]
             print("  【%s】异常：%s" % (c["brand"], str(e)[:160]), flush=True)
+        st["fails"] = 0 if st.get("found", 0) else prev_fails + 1
         return st
 
     running = {}
@@ -561,8 +568,9 @@ def main():
                 try:
                     st = fut.result()
                 except Exception as e:
+                    prev_fails = int(state.get(c["key"], {}).get("fails", 0) or 0)
                     st = {"ts": now, "status": "error", "found": 0, "added": 0,
-                          "time": now_str(), "error": str(e)[:200]}
+                          "time": now_str(), "error": str(e)[:200], "fails": prev_fails + 1}
                 state[c["key"]] = st
                 save_json(STATE_FILE, state)
                 total_found += st.get("found", 0)
