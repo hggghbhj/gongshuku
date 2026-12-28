@@ -894,5 +894,149 @@
   "found": 0,
   "added": 0,
   "time": "2026-12-26 15:37:44"
+ },
+ "orientalmotor": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 19,
+  "added": 19,
+  "time": "2026-12-28 15:23:17",
+  "fails": 0
+ },
+ "leadshine": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:23:24",
+  "fails": 1
+ },
+ "nord": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 2,
+  "added": 2,
+  "time": "2026-12-28 15:23:17",
+  "fails": 0
+ },
+ "bonfiglioli": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 1,
+  "added": 1,
+  "time": "2026-12-28 15:23:17",
+  "fails": 0
+ },
+ "faulhaber": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:23:50",
+  "fails": 1
+ },
+ "beckhoff": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:23:55",
+  "fails": 1
+ },
+ "advantech": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 20,
+  "added": 20,
+  "time": "2026-12-28 15:24:37",
+  "fails": 0
+ },
+ "br_automation": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:24:01",
+  "fails": 1
+ },
+ "krohne": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:24:45",
+  "fails": 1
+ },
+ "idec": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 8,
+  "added": 8,
+  "time": "2026-12-28 15:24:20",
+  "fails": 0
+ },
+ "endress": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:25:00",
+  "fails": 1
+ },
+ "moxa": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 7,
+  "added": 7,
+  "time": "2026-12-28 15:24:41",
+  "fails": 0
+ },
+ "vaisala": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 10,
+  "added": 10,
+  "time": "2026-12-28 15:25:01",
+  "fails": 0
+ },
+ "sulzer": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 19,
+  "added": 19,
+  "time": "2026-12-28 15:25:36",
+  "fails": 0
+ },
+ "xylem": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 1,
+  "added": 1,
+  "time": "2026-12-28 15:25:22",
+  "fails": 0
+ },
+ "keller": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:25:16",
+  "fails": 1
+ },
+ "flowserve": {
+  "ts": 1798442597.438171,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-28 15:25:56",
+  "fails": 1
+ },
+ "ksb": {
+  "ts": 1798442597.438171,
+  "status": "ok",
+  "found": 7,
+  "added": 7,
+  "time": "2026-12-28 15:25:43",
+  "fails": 0
  }
 }

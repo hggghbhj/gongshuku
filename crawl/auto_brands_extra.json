@@ -198,21 +198,27 @@
   "type": "产品手册"
  },
  {
+  "key": "hollysys",
+  "brand": "和利时",
+  "home": "https://www.hollysys.com/download/products",
+  "type": "产品手册"
+ },
+ {
   "key": "coolmay",
   "brand": "顾美科技",
   "home": "http://www.coolmay.com",
   "type": "使用手册"
  },
  {
-  "key": "easydrive",
-  "brand": "易驱电气",
-  "home": "https://www.szeasydrive.com/download/",
-  "type": "用户手册"
- },
- {
   "key": "simphoenix",
   "brand": "四方电气",
   "home": "https://www.simphoenix.com/download/manual/",
+  "type": "用户手册"
+ },
+ {
+  "key": "easydrive",
+  "brand": "易驱电气",
+  "home": "https://www.szeasydrive.com/download/",
   "type": "用户手册"
  },
  {
@@ -226,12 +232,6 @@
   "brand": "吉泰科",
   "home": "https://www.gtake.com/downloads/",
   "type": "用户手册"
- },
- {
-  "key": "hollysys",
-  "brand": "和利时",
-  "home": "https://www.hollysys.com/download/products",
-  "type": "产品手册"
  },
  {
   "key": "chint",
@@ -300,6 +300,12 @@
   "type": "说明书"
  },
  {
+  "key": "alpha",
+  "brand": "阿尔法电气",
+  "home": "http://www.szalpha.cn/zw/download/index.aspx",
+  "type": "用户手册"
+ },
+ {
   "key": "delixi",
   "brand": "德力西变频器",
   "home": "https://www.delixidrive.com/list-26-1.html",
@@ -340,12 +346,6 @@
   "brand": "上润仪表",
   "home": "https://www.wideplus.com/companyfile/2/",
   "type": "使用手册"
- },
- {
-  "key": "alpha",
-  "brand": "阿尔法电气",
-  "home": "http://www.szalpha.cn/zw/download/index.aspx",
-  "type": "用户手册"
  },
  {
   "key": "gclsi",
