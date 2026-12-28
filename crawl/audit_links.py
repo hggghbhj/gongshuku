@@ -29,6 +29,39 @@ BROWSER_WAF_OK = {
     "https://www.fa.omron.com.cn/data_pdf/mnu/sbsa-cn5-547m.pdf",
 }
 
+# 人工复核过的特殊链接：浏览器可直接打开，但站内代理无法稳定预览/需登录。
+# 这些 URL 跳过自动探测，结果由 crawl/link_overrides.json 统一维护，避免再次误报。
+OVERRIDES_FILE = os.path.join(ROOT, "crawl", "link_overrides.json")
+BROWSER_SKIP_HOSTS = ("device.panasonic.cn", "www.gsk.com.cn", "gsk.com.cn", "fa.omron.com.cn")
+
+
+def load_overrides():
+    try:
+        data = json.load(open(OVERRIDES_FILE, encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def skip_browser_host(url):
+    host = urllib.parse.urlsplit(str(url or "")).netloc.lower()
+    return any(host == h or host.endswith("." + h) for h in BROWSER_SKIP_HOSTS)
+
+
+def note_for(url, reason, brand=""):
+    """给后台异常队列补充人话说明，避免把“跳到官网首页/下载中心”误当成文档可打开。"""
+    host = urllib.parse.urlsplit(str(url or "")).netloc.lower()
+    if reason == "notpdf":
+        if "szalpha.cn" in host:
+            return "原 PDF 已下线，链接会跳转官网下载中心（不是原文件）"
+        if "fatek.com" in host:
+            return "原下载入口返回官网下载页，未直接提供 PDF"
+        if "hrgs.com.cn" in host:
+            return "链接已失效并跳转官网首页"
+    if reason == "http-404" and "anthone.com.cn" in host:
+        return "返回 404，用浏览器打开会跳回官网首页（不是原 PDF）"
+    return ""
+
 
 def load_docs():
     docs = []
@@ -196,13 +229,19 @@ def main():
         if u and u not in doc_meta:
             doc_meta[u] = (str(d.get("b") or ""), str(d.get("t") or ""))
     urls = list(dict.fromkeys([d.get("pdf") for d in docs if d.get("pdf")]))
+    all_urls_set = set(urls)
+    overrides = load_overrides()
     # 台达下载中心链接（downloadCenterCounter.aspx）实测一律 302 到 register.delta-china.com.cn 注册页，
     # 无法匿名下载 PDF；直接按 need-login 归类，既让前台提示“需登录”，也不再浪费巡检请求。
     delta_login = set(u for u in urls if "downloadcenter.delta-china.com.cn" in u and "downloadCenterCounter.aspx" in u)
     browser_waf_ok = set(u for u in urls if u in BROWSER_WAF_OK)
-    urls = [u for u in urls if u not in delta_login and u not in browser_waf_ok]
+    browser_skip = set(u for u in urls if skip_browser_host(u))
+    manual = set(u for u in urls if u in overrides)
+    urls = [u for u in urls if u not in delta_login and u not in browser_waf_ok
+            and u not in browser_skip and u not in manual]
     urls_set = set(urls)
-    print("文档 %d 条，唯一链接 %d 条，台达需注册链接 %d 条（直接标需登录），欧姆龙浏览器已验证 %d 条（跳过误报）" % (len(docs), len(urls), len(delta_login), len(browser_waf_ok)))
+    print("文档 %d 条，唯一链接 %d 条，台达需注册 %d 条，人工复核 %d 条，浏览器专用站点 %d 条（均跳过误报）" % (
+        len(docs), len(all_urls_set), len(delta_login), len(manual), len(browser_skip)))
     if args.previewable:
         urls=[u for u in urls if u.startswith("/pdfs/") or re.search(r"\.pdf(\?|#|$)",u,re.I)]
         print("只巡检可预览类型：%d 条" % len(urls))
@@ -302,21 +341,35 @@ def main():
             if rr != "landing" and not (rr == "notpdf" and not previewable(u)):
                 bad[u] = rr
 
+    # 人工复核过的链接（Panasonic 下载落地页/登录页、GSK 中文文件名 PDF 等）永远以复核结果为准。
+    for u, ov in overrides.items():
+        if u in all_urls_set and isinstance(ov, dict):
+            bad[u] = str(ov.get("r") or "waf-blocked")
+
     if args.recheck_bad:
         checked = {u: v for u, v in checked.items() if u in urls_set}
     state["checked"] = checked
     state["last_run"] = time.strftime("%Y-%m-%d %H:%M:%S")
     write_json(STATE, state)
+    soft = {"need-login", "waf-blocked"}
+    hard_bad = sum(1 for r in bad.values() if r not in soft)
     audit_meta = {"last_run": state["last_run"], "checked": len(results),
-                  "total_checked": len(checked), "bad": len(bad),
+                  "total_checked": len(checked), "bad": len(bad), "hard_bad": hard_bad,
                   "workers": max(1, args.workers), "mode": "direct" if args.direct else "proxy"}
     write_json(os.path.join(DIST, "data", "link_audit.json"), audit_meta)
     # 前端只读这个轻量文件；b/n 附带品牌和标题，后台异常队列无需再拉全量索引
-    out = {u: {"r": r, "t": state["last_run"],
-               "b": doc_meta.get(u, ("", ""))[0],
-               "n": doc_meta.get(u, ("", ""))[1]} for u, r in bad.items()}
+    out = {}
+    for u, r in bad.items():
+        b, n = doc_meta.get(u, ("", ""))
+        ov = overrides.get(u) if isinstance(overrides.get(u), dict) else {}
+        note = str(ov.get("note") or "") or note_for(u, r, b)
+        item = {"r": r, "t": state["last_run"], "b": b, "n": n}
+        if note:
+            item["note"] = note
+        out[u] = item
     write_json(os.path.join(DIST, "data", "bad_links.json"), out)
-    print("确认坏链 %d 条 / 本轮 %d 条，累计已检查 %d 条" % (len(bad), len(results), len(checked)))
+    print("异常链接 %d 条（硬坏链 %d、需登录/官网限制 %d）/ 本轮 %d 条，累计已检查 %d 条" % (
+        len(bad), hard_bad, len(bad) - hard_bad, len(results), len(checked)))
     for u, r in list(bad.items())[:12]:
         print("  BAD", r, u[:110])
 

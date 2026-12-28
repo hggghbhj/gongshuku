@@ -189,7 +189,7 @@
         <button id="healthRefresh">刷新</button>
       </div>
     </div>
-    <p class="hint" style="margin:0 0 8px">“确认坏链”只统计 404/410、返回非 PDF 等真正失效的链接，前台会隐藏；“需登录”是厂商登录墙，“官网限制”是厂商 WAF 限制，二者不计入坏链，链接仍保留。</p>
+    <p class="hint" style="margin:0 0 8px">“确认坏链”只统计 404/410、返回非 PDF 等真正失效的链接，前台会隐藏；“需登录”是厂商登录墙，“官网限制”是浏览器可打开但站内无法直接代理（页面跳转/编码/反爬限制），二者不计入坏链，链接仍保留，可点“打开链接”用浏览器访问。</p>
     <div class="health-stats" id="healthStats"></div>
     <div class="health-tools">
       <input id="healthSearch" placeholder="过滤品牌 / 标题 / URL">
@@ -315,7 +315,7 @@
         var v=badMap[u]||{}, m=meta[u]||{};
         seen[u]=1;
         var rs=(v&&v.r)||'bad';
-        rows.push({kind:linkKind(rs),url:u,reason:rs,t:(v&&v.t)||'',brand:(v&&v.b)||m.brand||'',title:(v&&v.n)||m.title||'',note:m.reason||''});
+        rows.push({kind:linkKind(rs),url:u,reason:rs,t:(v&&v.t)||'',brand:(v&&v.b)||m.brand||'',title:(v&&v.n)||m.title||'',note:(v&&v.note)||m.reason||''});
       });
       (report.warn_links||[]).forEach(function(x){
         if(!x||!x.url||seen[x.url])return;seen[x.url]=1;

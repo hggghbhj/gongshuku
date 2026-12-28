@@ -5,8 +5,12 @@
 - 异常链接写入 bad_links.json
 - 对异常品牌自动重跑对应采集器修复
 """
-import os,json,subprocess,time,sys,urllib.request,urllib.error,re,glob,datetime,shutil
+import os,json,subprocess,time,sys,urllib.request,urllib.error,urllib.parse,re,glob,datetime,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));os.chdir(HERE)
+OVERRIDES_FILE="link_overrides.json"
+# 这些官网用普通 HTTP 客户端会拿到登录落地页/编码跳转/反爬页，但用浏览器可正常下载；
+# 统一由 link_overrides.json 人工归类，健康自检不再把它们当“疑似坏链”反复告警。
+BROWSER_SKIP_HOSTS=("device.panasonic.cn","www.gsk.com.cn","gsk.com.cn","fa.omron.com.cn","cdownload.kinco.cn")
 
 def bj_now():
     """GitHub runner 是 UTC；报告统一写北京时间（UTC+8）。"""
@@ -138,6 +142,17 @@ def main():
     # 只检查有PDF直链的
     pdf_docs=[d for d in docs if d.get("pdf") and (".pdf" in str(d.get("pdf","")).lower())]
     print(f"其中PDF直链 {len(pdf_docs)} 份")
+    try:
+        overrides=json.load(open(OVERRIDES_FILE,encoding="utf-8"))
+        if not isinstance(overrides,dict): overrides={}
+    except Exception:
+        overrides={}
+    def skip_browser_only(url):
+        host=(urllib.parse.urlsplit(str(url or "")).netloc or "").lower()
+        return any(host==h or host.endswith("."+h) for h in BROWSER_SKIP_HOSTS)
+    before=len(pdf_docs)
+    pdf_docs=[d for d in pdf_docs if str(d.get("pdf","")) not in overrides and not skip_browser_only(d.get("pdf",""))]
+    print(f"跳过人工复核/浏览器专用站点 {before-len(pdf_docs)} 份")
     # 全量2.8万条在60分钟内查不完：每轮抽检1200条，按偏移滚动覆盖全站
     LIMIT=int(os.environ.get("HEALTH_LIMIT","1200"))
     state_fp="health_state.json"
@@ -155,6 +170,8 @@ def main():
     bad_by_brand={}
     warn=[]
     warn_by_brand={}
+    unverified=[]
+    unverified_by_brand={}
     checked=0
     for i,d in enumerate(pdf_docs):
         url=d.get("pdf","")
@@ -170,14 +187,19 @@ def main():
                 bad.append({"brand":brand,"title":title,"url":url,"reason":reason})
                 bad_by_brand.setdefault(brand,[]).append(url)
                 print(f"  [死链] {brand} | {title} | {reason}")
-            else:
+            elif status in (200,206) and ct and ("html" in str(ct).lower() or "text/" in str(ct).lower()):
+                # 仅真正的 200 非 PDF 页面列为“疑似/待复核”；
+                # 5xx、超时、连接错误、403 等多为临时波动或官网限制，不制造假坏链。
                 warn.append({"brand":brand,"title":title,"url":url,"reason":reason})
                 warn_by_brand.setdefault(brand,[]).append(url)
                 print(f"  [警告] {brand} | {title} | {reason}")
+            else:
+                unverified.append({"brand":brand,"title":title,"url":url,"reason":reason})
+                unverified_by_brand.setdefault(brand,[]).append(url)
         if (i+1)%50==0:
             print(f"  已检查 {i+1}/{len(pdf_docs)}，异常 {len(bad)}")
         time.sleep(0.1)  # 避免请求过快
-    print(f"\n检查完成：共 {checked} 份，确认死链 {len(bad)} 份，警告 {len(warn)} 份")
+    print(f"\n检查完成：共 {checked} 份，确认死链 {len(bad)} 份，警告 {len(warn)} 份，未验证（5xx/超时等）{len(unverified)} 份")
     # 写入异常报告：bad_* 只放确认死链；warn_* 放反爬/超时，不参与前端隐藏
     report={
         "check_time":bj_now(),
@@ -188,6 +210,8 @@ def main():
         "warn_count":len(warn),
         "warn_by_brand":{k:len(v) for k,v in warn_by_brand.items()},
         "warn_links":warn,
+        "unverified_count":len(unverified),
+        "unverified_by_brand":{k:len(v) for k,v in unverified_by_brand.items()},
     }
     with open("../dist/data/health_report.json","w",encoding="utf-8") as f:
         json.dump(report,f,ensure_ascii=False,indent=1)

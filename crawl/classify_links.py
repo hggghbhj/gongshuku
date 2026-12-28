@@ -4,7 +4,7 @@
 
 audit_links.py 巡检后会写 dist/data/bad_links.json（{url: {r, t, b, n}}）。
 其中相当一部分并不是文档没了：
-  * device.panasonic.cn 的下载必须先登录 → 统一记为 need-login（含被误记为 notpdf 的 351 条）
+  * device.panasonic.cn 既有可直接下载的下载落地页，也有必须登录后下载的页面 → 人工复核后写入 link_overrides.json
   * cdownload.kinco.cn 返回阿里云 WAF 的 denied by custom_acl HTML → waf-blocked
 只有其余 404/410/notpdf 才算硬坏链（mark_dead 才会打 dead:1，前端才显示“来源失效”）。
 
@@ -33,8 +33,6 @@ def reason_str(v):
 def classify_reason(url, reason, brand=""):
     host = urllib.parse.urlsplit(str(url or "")).netloc.lower()
     reason = str(reason or "")
-    if ("panasonic.cn" in host or brand == "松下电器") and reason in ("need-login", "notpdf", "waf-blocked"):
-        return "need-login"
     if host.endswith("kinco.cn") and reason in ("notpdf", "waf-blocked"):
         return "waf-blocked"
     # 欧姆龙中文站会对自动请求返回腾讯验证码 HTML / 403 / 超时，属于官网访问限制，不是文档失效。
