@@ -94,6 +94,36 @@ STEPS=[
  # Playwright采集：处理JS动态渲染的困难品牌（台达/欧姆龙/SMC等）
  ("Playwright采集",["python3","generic_pw_crawl.py"]),
 ]
+def snapshot_manifests():
+    """保存本轮开始前的清单快照，防止单个采集器接口改版把非空清单写空。"""
+    snap={}
+    for fp in glob.glob("*_manifest.json"):
+        try:
+            snap[fp]=open(fp,"rb").read()
+        except Exception:
+            pass
+    return snap
+
+def guard_manifests(snap):
+    """清单异常缩水（非空->空，或 >=20 条缩到不足 50%）时自动回滚并提示。"""
+    restored=[]
+    for fp,oldb in snap.items():
+        try:
+            old=json.loads(oldb.decode("utf-8"))
+            if not isinstance(old,list) or len(old)<20: continue
+            try:
+                new=json.load(open(fp,encoding="utf-8"))
+                n=len(new) if isinstance(new,list) else -1
+            except Exception:
+                n=-1
+            if n==0 or (n>=0 and n < len(old)*0.5):
+                with open(fp,"wb") as f: f.write(oldb)
+                restored.append((fp,len(old),n))
+                print("【清单保护】%s 从 %d 异常缩水到 %d，已回滚"%(fp,len(old),n),flush=True)
+        except Exception:
+            continue
+    return restored
+
 def count_manifests():
     """统计所有 manifest 的记录数（按品牌key）"""
     counts={}
@@ -244,6 +274,7 @@ def _run_discovery_steps(steps, deadline, summary, fail_counts, last_fail, lock)
 def main():
     only = sys.argv[1:]
     before = count_manifests()
+    manifest_snap = snapshot_manifests()
     summary = {}
     fail_counts = {}
     last_fail = {}
@@ -313,6 +344,7 @@ def main():
         _run_discovery_steps(runnable_disc, t_start + brand_budget + discovery_budget,
                              summary, fail_counts, last_fail, lock)
 
+    guard_manifests(manifest_snap)
     print("=" * 50, flush=True)
     print("生成 docs-3.js ...", flush=True)
     try:
