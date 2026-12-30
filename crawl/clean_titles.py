@@ -148,6 +148,9 @@ def main():
                 dropped += 1
                 continue
             key = (d.get("b"), norm_title(t))
+            # 台达下载中心有官方分类（安装手册/尺寸图/安规证书等），同名不同类是不同的资料，不能互相去重
+            if d.get("b") == "台达电子":
+                key = (d.get("b"), norm_title(t), str(d.get("ty") or ""))
             if len(key[1]) < 3:
                 continue
             sc = score(d)
