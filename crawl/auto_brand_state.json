@@ -1303,91 +1303,91 @@
   "fails": 0
  },
  "sundyne": {
-  "ts": 1798459797.1347547,
-  "status": "ok",
+  "ts": 1798651222.8313172,
+  "status": "partial",
   "found": 2,
-  "added": 2,
-  "time": "2026-12-28 20:12:38",
+  "added": 0,
+  "time": "2026-12-31 01:21:40",
   "fails": 0
  },
  "gouldspumps": {
-  "ts": 1798472213.0780818,
+  "ts": 1798651222.8313172,
   "status": "empty",
   "found": 0,
   "added": 0,
-  "time": "2026-12-28 23:36:53",
-  "fails": 1
+  "time": "2026-12-31 01:21:41",
+  "fails": 2
  },
  "taco": {
-  "ts": 1798472213.0780818,
+  "ts": 1798651222.8313172,
   "status": "ok",
-  "found": 20,
-  "added": 20,
-  "time": "2026-12-28 23:37:14",
+  "found": 18,
+  "added": 2,
+  "time": "2026-12-31 01:22:08",
   "fails": 0
  },
  "armstrong": {
-  "ts": 1798472213.0780818,
+  "ts": 1798651222.8313172,
   "status": "ok",
-  "found": 11,
-  "added": 11,
-  "time": "2026-12-28 23:36:53",
+  "found": 12,
+  "added": 1,
+  "time": "2026-12-31 01:22:06",
   "fails": 0
  },
  "samson": {
-  "ts": 1798472213.0780818,
+  "ts": 1798651222.8313172,
   "status": "empty",
   "found": 0,
   "added": 0,
-  "time": "2026-12-28 23:36:53",
-  "fails": 1
+  "time": "2026-12-31 01:21:59",
+  "fails": 2
  },
  "mersen": {
-  "ts": 1798472213.0780818,
-  "status": "ok",
+  "ts": 1798651222.8313172,
+  "status": "partial",
   "found": 1,
-  "added": 1,
-  "time": "2026-12-28 23:37:17",
+  "added": 0,
+  "time": "2026-12-31 01:22:18",
   "fails": 0
  },
  "finder": {
-  "ts": 1798472213.0780818,
-  "status": "ok",
+  "ts": 1798651222.8313172,
+  "status": "partial",
   "found": 3,
-  "added": 3,
-  "time": "2026-12-28 23:37:24",
+  "added": 0,
+  "time": "2026-12-31 01:22:32",
   "fails": 0
  },
  "baumueller": {
-  "ts": 1798472213.0780818,
+  "ts": 1798651222.8313172,
   "status": "ok",
-  "found": 20,
-  "added": 20,
-  "time": "2026-12-28 23:38:02",
+  "found": 21,
+  "added": 2,
+  "time": "2026-12-31 01:23:09",
   "fails": 0
  },
  "hager": {
-  "ts": 1798472213.0780818,
+  "ts": 1798651222.8313172,
   "status": "empty",
   "found": 0,
   "added": 0,
-  "time": "2026-12-28 23:37:32",
-  "fails": 1
+  "time": "2026-12-31 01:22:34",
+  "fails": 2
  },
  "legrand": {
-  "ts": 1798472213.0780818,
-  "status": "ok",
+  "ts": 1798651222.8313172,
+  "status": "partial",
   "found": 12,
-  "added": 12,
-  "time": "2026-12-28 23:37:57",
+  "added": 0,
+  "time": "2026-12-31 01:22:55",
   "fails": 0
  },
  "lg_hvac": {
-  "ts": 1798472213.0780818,
-  "status": "ok",
+  "ts": 1798651222.8313172,
+  "status": "partial",
   "found": 3,
-  "added": 3,
-  "time": "2026-12-28 23:38:06",
+  "added": 0,
+  "time": "2026-12-31 01:23:12",
   "fails": 0
  },
  "honeywell": {
@@ -1908,6 +1908,62 @@
   "found": 0,
   "added": 0,
   "time": "2026-12-30 20:40:53",
+  "fails": 1
+ },
+ "site_wxxkzl_com": {
+  "ts": 1798651222.8313172,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-31 01:20:22",
+  "fails": 1
+ },
+ "site_yixuezl_com": {
+  "ts": 1798651222.8313172,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-31 01:20:22",
+  "fails": 1
+ },
+ "site_cnzlj_com": {
+  "ts": 1798651222.8313172,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-31 01:20:22",
+  "fails": 1
+ },
+ "site_gzhstars_net": {
+  "ts": 1798651222.8313172,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-31 01:20:51",
+  "fails": 1
+ },
+ "site_yhtkt_com_cn": {
+  "ts": 1798651222.8313172,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-31 01:20:57",
+  "fails": 1
+ },
+ "site_huabotezhileng_com": {
+  "ts": 1798651222.8313172,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-31 01:21:06",
+  "fails": 1
+ },
+ "site_taiyasuji_com": {
+  "ts": 1798651222.8313172,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2026-12-31 01:21:25",
   "fails": 1
  }
 }
