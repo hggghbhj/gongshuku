@@ -172,7 +172,8 @@ function goBack(e){
         acts+='<a class="btn d" data-dl="1" target="_blank" rel="noopener" href="'+((/\/api\/kinco\?/i.test(safe)||!/^https?:/i.test(safe))?esc(safe):('/api/proxy/pdf?dl=1&url='+encodeURIComponent(safe)))+'">下载 PDF</a>';
       }
     }else{
-      acts+='<a class="btn d" data-dl="1" target="_blank" rel="noopener" href="'+esc(safe)+'">前往官网下载</a>';
+      var goLabel=_br==='need-login'?'前往官网下载（需登录）':(_br==='waf-blocked'?'前往官网查看':'前往官网下载');
+      acts+='<a class="btn d" data-dl="1" target="_blank" rel="noopener" href="'+esc(safe)+'">'+goLabel+'</a>';
     }
     acts+='<a class="btn ghost" href="/?q='+encodeURIComponent(meta.t||meta.b||'')+'">搜索同类</a>';
     if(meta.b)acts+='<a class="btn ghost" href="/?q='+encodeURIComponent(meta.b)+'">同品牌资料</a>';

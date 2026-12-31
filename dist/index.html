@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // 版本自动检测：发现新版本自动刷新
-var PAGE_VERSION='20261211-1105';
+var PAGE_VERSION='20261231-1125';
 try{
   if(localStorage.getItem('gs_ver')!==PAGE_VERSION){
     localStorage.setItem('gs_ver',PAGE_VERSION);
@@ -147,6 +147,9 @@ input{font-family:inherit}
   background:linear-gradient(90deg,#fff,#7dd3fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .toolbar h2 .hl{color:var(--orange);-webkit-text-fill-color:var(--orange)}
 .toolbar .count{font-family:var(--mono);font-size:12px;color:var(--cyan);background:var(--bluebg);border:1px solid var(--line2);padding:5px 12px;border-radius:20px}
+.quick-prev{font-size:12px;color:var(--cyan);background:var(--card);border:1px solid var(--line2);padding:5px 11px;border-radius:20px;font-weight:700;white-space:nowrap;transition:.15s}
+.quick-prev:hover{border-color:var(--cyan)}
+.quick-prev.on{background:var(--green);border-color:var(--green);color:#fff}
 .spacer{flex:1}
 .sortsel{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;backdrop-filter:blur(8px)}
 .sortsel button{padding:9px 15px;font-size:12.5px;color:var(--mut);font-weight:600;transition:.15s}
@@ -710,6 +713,11 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       <div class="doclist" id="recentDocs"></div>
     </div>
 
+    <div id="favWrap" style="display:none">
+      <div class="sec-h"><div class="bar"></div><h3>我的收藏</h3><span>本机收藏 · 点星标可取消</span></div>
+      <div class="doclist" id="favDocs"></div>
+    </div>
+
     <div class="sec-h"><div class="bar"></div><h3>最新入库</h3><span>按文档日期排序 · 持续收录</span></div>
     <div class="live-connect">
       <span class="lc-dot"></span>
@@ -762,6 +770,7 @@ footer a:hover{color:#fff;text-shadow:0 0 10px rgba(34,211,238,.4)}
       <div class="toolbar">
         <h2 id="listTitle"></h2>
         <span class="count" id="listCount"></span>
+        <button class="quick-prev" id="quickPreviewBtn" type="button" onclick="togglePdf()">只看可预览</button>
         <button class="filter-fab" onclick="openFilter()">⚲ 筛选</button>
         <div class="spacer"></div>
         <div class="sortsel">
@@ -1026,6 +1035,7 @@ function toggleFav(e,url){
   var el=e&&e.currentTarget;
   if(el){el.textContent=FAVS.has(url)?'★':'☆';el.classList.toggle('on',FAVS.has(url));}
   var cnt=document.getElementById('favCount'); if(cnt)cnt.textContent=FAVS.size;
+  try{renderFavs();}catch(err){}
   if(S.favOnly)runSearch();
 }
 function toggleFavOnly(){S.favOnly=!S.favOnly;var el=document.getElementById('sw-fav');if(el)el.className='sw'+(S.favOnly?' on':'');S.page=1;runSearch();}
@@ -1035,6 +1045,21 @@ function renderRecent(){
   if(!wrap||!box)return;
   var list=getRecent(),seen={},out=[];
   list.forEach(function(it){if(!it||!it.u||seen[it.u])return;seen[it.u]=1;var d=DOCS.find(function(x){return x.pdf===it.u;});if(d)out.push(d);});
+  out=out.slice(0,6);
+  if(!out.length){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  box.innerHTML=out.map(function(d){return docCard(d,[]);}).join('');
+}
+function renderFavs(){
+  var wrap=document.getElementById('favWrap'),box=document.getElementById('favDocs');
+  if(!wrap||!box)return;
+  if(!FAVS.size){wrap.style.display='none';box.innerHTML='';return;}
+  var out=[],seen={};
+  FAVS.forEach(function(u){
+    if(seen[u])return;seen[u]=1;
+    var d=DOCS.find(function(x){return x.pdf===u;});
+    if(d)out.push(d);
+  });
   out=out.slice(0,6);
   if(!out.length){wrap.style.display='none';return;}
   wrap.style.display='block';
@@ -1105,6 +1130,15 @@ function scoreDoc(d,terms){
   if(d.pdf)sc+=2;
   return sc;
 }
+/* 默认排序优先展示可直接在线看的文档：站内镜像最高，其他可预览次之，需登录/受限靠后 */
+function previewRankBoost(d){
+  var u=String(d.pdf||'');
+  if(!u||isDeadUrl(u))return -10;
+  if(needLogin(u)||siteRestricted(u))return -20;
+  if(/^\/pdfs\//.test(u))return 24;
+  if(canPreviewUrl(u))return 18;
+  return 0;
+}
 function countDocs(q){
   const terms=smartTerms(q);
   if(!terms.length)return 0;
@@ -1143,7 +1177,7 @@ function searchDocs(q){
   // 数据分片可能晚于首屏到达；搜索前补一次索引，避免个别文档 _sx 为空导致报错
   if(typeof DOCS!=='undefined'&&DOCS.some(d=>!d._sx)){try{prepDocIndex();}catch(e){}}
   const terms=smartTerms(raw);
-  let res=DOCS.map(d=>({d,sc:terms.length?scoreDoc(d,terms):0}));
+  let res=DOCS.map(d=>({d,sc:(terms.length?scoreDoc(d,terms):0)+previewRankBoost(d)}));
   if(terms.length){
     var strict=res.filter(r=>{const sx=r.d._sx||'';return terms.every(t=>sx.includes(t)||brandHit(r.d,t))});
     // 多个词全命中太少时，退一步按“任一命中”召回，避免“西门子 G120”这类组合直接 0 结果
@@ -1316,6 +1350,7 @@ function docCard(d,terms){
   if(dead)tags.push('<span class="tag" style="background:#fff7ed;color:#b45309;border:1px solid #fdba74">来源失效</span>');
   else if(nl)tags.push('<span class="tag tag-nl">需登录</span>');
   else if(waf)tags.push('<span class="tag tag-nl">官网限制</span>');
+  else if(!dead&&!isPdf&&!isArc&&!isDoc)tags.push('<span class="tag tag-nl">官网查看</span>');
   if(d.l==='英文')tags.push('<span class="tag lang">EN</span>');
   else if(d.l==='中文')tags.push('<span class="tag lang">中</span>');
   else if(d.l==='日文')tags.push('<span class="tag lang">日</span>');
@@ -1335,7 +1370,7 @@ function docCard(d,terms){
     acts+='<button class="btn btn-pdf" onclick="try{openReq('+JSON.stringify(d.t||'').replace(/"/g,'&quot;')+')}catch(e){}">'+ICON.pdf+'求这本书</button>';
     acts+='<a class="btn btn-dl" href="'+esc(docHref(d))+'">查看详情</a>';
   }else if(nl||waf){
-    acts+='<a class="btn btn-pdf" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+'前往官网下载</a>';
+    acts+='<a class="btn btn-pdf" target="_blank" rel="noopener" href="'+esc(d.pdf)+'">'+ICON.dl+(nl?'前往官网（需登录）':'前往官网查看')+'</a>';
     acts+='<a class="btn btn-dl" href="'+esc(docHref(d))+'">查看详情</a>';
   }else if(direct){
     if(isPdf){
@@ -1729,6 +1764,12 @@ function renderFilters(res){
   renderTagFilter(res);
   document.getElementById('sw-pdf').className='sw'+(S.pdfOnly?' on':'');
   document.getElementById('sw-latest').className='sw'+(S.latestOnly?' on':'');
+  syncQuickPreview();
+}
+function syncQuickPreview(){
+  var b=document.getElementById('quickPreviewBtn');if(!b)return;
+  b.classList.toggle('on',!!S.pdfOnly);
+  b.textContent=S.pdfOnly?'✓ 只看可预览':'只看可预览';
 }
 function toggleSet(set,v,on){if(on)set.add(v);else set.delete(v);runSearch();}
 function openFilter(){var s=document.getElementById("sidebar"),m=document.getElementById("filterMask");s.classList.add("open");m.classList.add("show");document.body.style.overflow="hidden";}
@@ -1864,18 +1905,22 @@ function onSug(v,where){
   // 文档型号匹配：识别到品牌则限定品牌；所有非品牌词都要命中
   // 若品牌识别错误导致 0 条，自动去掉品牌限制再匹配一次（如 ACS 510、ACS510）
   function collectDocItems(useBrand, exactOnly){
-    const out=[];const seen=new Set();
+    const out=[],seen=new Set();
     for(const d of DOCS){
-      if(items.length+out.length>=24)break;
       if(!exactOnly&&useBrand&&brand&&d.b!==brand)continue;
       const sx=d._sx||norm([d.t,d.b,d.kw,brandAliasText(d.b)].join(' '))||'';
       const ok=exactOnly?sx.includes(qn):(modelTerms.length?modelTerms.every(t=>sx.includes(t)||brandHit(d,t)):sx.includes(qn));
       if(ok){
         const key=String(d.t||'').slice(0,30);
-        if(!seen.has(key)){seen.add(key);out.push({k:'d',label:d.t,meta:d.b||'',d:d});}
+        if(!seen.has(key)){
+          seen.add(key);
+          const sc=(terms.length?scoreDoc(d,terms):0)+previewRankBoost(d);
+          out.push({k:'d',label:d.t,meta:d.b||'',d:d,_sc:sc});
+        }
       }
     }
-    return out;
+    out.sort(function(a,b){return b._sc-a._sc;});
+    return out.slice(0,24);
   }
   // 先按完整查询（忽略大小写/空格/横杠）优先；像 ACS 510 不应被品牌 ACS 抢走
   let docItems=collectDocItems(false,true);
@@ -1955,6 +2000,7 @@ function renderHome(){
     return '<div class="catcard" onclick="catPick(\''+c.key+'\')"><div class="ci">'+c.ic+'</div><div class="ct"><b>'+c.name+'</b><span>'+n+' 份</span></div></div>';
   }).join('');
   try{renderRecent();}catch(e){}
+  try{renderFavs();}catch(e){}
   // 最新入库（显示PDF和API下载链接，按采集时间ct降序，跟自动采集同步）
   var now=Date.now(); var _seenL={};
   var latest=DOCS.filter(function(d){
