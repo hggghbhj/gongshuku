@@ -1399,11 +1399,11 @@
   "fails": 2
  },
  "crouzet": {
-  "ts": 1798663254.510575,
-  "status": "ok",
-  "found": 11,
-  "added": 4,
-  "time": "2026-12-31 04:40:54",
+  "ts": 1798846472.434742,
+  "status": "partial",
+  "found": 9,
+  "added": 0,
+  "time": "2027-01-02 07:34:32",
   "fails": 0
  },
  "samsung_hvac": {
@@ -1455,43 +1455,43 @@
   "fails": 2
  },
  "kuka": {
-  "ts": 1798663254.510575,
+  "ts": 1798846472.434742,
   "status": "empty",
   "found": 0,
   "added": 0,
-  "time": "2026-12-31 04:42:07",
-  "fails": 1
+  "time": "2027-01-02 07:34:32",
+  "fails": 2
  },
  "universal_robots": {
-  "ts": 1798663254.510575,
-  "status": "ok",
+  "ts": 1798846472.434742,
+  "status": "partial",
   "found": 2,
-  "added": 1,
-  "time": "2026-12-31 04:42:16",
+  "added": 0,
+  "time": "2027-01-02 07:35:07",
   "fails": 0
  },
  "siasun": {
-  "ts": 1798663254.510575,
+  "ts": 1798846472.434742,
   "status": "partial",
   "found": 3,
   "added": 0,
-  "time": "2026-12-31 04:42:35",
+  "time": "2027-01-02 07:35:10",
   "fails": 0
  },
  "lovato": {
-  "ts": 1798663254.510575,
+  "ts": 1798846472.434742,
   "status": "partial",
   "found": 2,
   "added": 0,
-  "time": "2026-12-31 04:42:46",
+  "time": "2027-01-02 07:35:53",
   "fails": 0
  },
  "carlo_gavazzi": {
-  "ts": 1798663254.510575,
-  "status": "ok",
+  "ts": 1798846472.434742,
+  "status": "partial",
   "found": 6,
-  "added": 4,
-  "time": "2026-12-31 04:42:37",
+  "added": 0,
+  "time": "2027-01-02 07:35:15",
   "fails": 0
  },
  "schurter": {
@@ -1511,11 +1511,11 @@
   "fails": 2
  },
  "azbil": {
-  "ts": 1798663254.510575,
-  "status": "ok",
-  "found": 9,
-  "added": 3,
-  "time": "2026-12-31 04:43:21",
+  "ts": 1798846472.434742,
+  "status": "partial",
+  "found": 11,
+  "added": 0,
+  "time": "2027-01-02 07:35:54",
   "fails": 0
  },
  "site_euroklimat_com_cn": {
@@ -2092,6 +2092,14 @@
   "found": 0,
   "added": 0,
   "time": "2027-01-02 04:38:55",
+  "fails": 1
+ },
+ "site_lselectric_com_cn": {
+  "ts": 1798846472.434742,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2027-01-02 07:34:32",
   "fails": 1
  }
 }
