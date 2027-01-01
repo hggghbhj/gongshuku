@@ -1,29 +1,23 @@
 {
- "check_time": "2026-12-31 17:22:24",
+ "check_time": "2027-01-01 17:27:01",
  "total": 2000,
  "bad_count": 1,
  "bad_by_brand": {
-  "四方电气": 1
+  "鸣志": 1
  },
  "bad_links": [
   {
-   "brand": "四方电气",
-   "title": "E280 series general vector ac drive",
-   "url": "https://www.simphoenix.com/uploads/0f91d14d.pdf",
+   "brand": "鸣志",
+   "title": "PL34HD3L4230",
+   "url": "https://www.moons.com.cn/medias/PL34HD3L4230.pdf?context=bWFzdGVyfHJvb3R8NDExMzgxfGFwcGxpY2F0aW9uL3BkZnxoNWYvaDRhLzg4NTY3MzU5NzM0MDYucGRmfDZlMzNmNmVkYjQ5N2IzNGQyODA1MzAyOTZlY2M5Yjc3YmI5ODliYjdkOWY2MmM2MDlkYWU0YjVkZTk0Mzg5ZWE&attachment=true",
    "reason": "status=404,ct=None,size=0"
   }
  ],
  "warn_count": 0,
  "warn_by_brand": {},
  "warn_links": [],
- "unverified_count": 63,
+ "unverified_count": 499,
  "unverified_by_brand": {
-  "搏力谋": 26,
-  "麦克传感器": 22,
-  "华中数控": 1,
-  "紫气空压机": 5,
-  "兰宝传感": 4,
-  "汉钟精机": 4,
-  "新松机器人": 1
+  "英威腾": 499
  }
 }
