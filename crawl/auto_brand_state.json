@@ -8,11 +8,11 @@
   "fails": 2
  },
  "bitzer": {
-  "ts": 1798675201.2188494,
+  "ts": 1798857238.6879883,
   "status": "partial",
   "found": 1,
   "added": 0,
-  "time": "2026-12-31 08:02:00",
+  "time": "2027-01-02 10:34:34",
   "fails": 0
  },
  "snowkey": {
@@ -1687,12 +1687,12 @@
   "fails": 2
  },
  "site_ziqi_group_cn": {
-  "ts": 1798675201.2188494,
-  "status": "empty",
-  "found": 0,
-  "added": 0,
-  "time": "2026-12-31 08:00:45",
-  "fails": 1
+  "ts": 1798857238.6879883,
+  "status": "ok",
+  "found": 9,
+  "added": 3,
+  "time": "2027-01-02 10:35:01",
+  "fails": 0
  },
  "site_atazpower_com": {
   "ts": 1798675201.2188494,
@@ -1967,20 +1967,20 @@
   "fails": 2
  },
  "site_gassensor_com_cn": {
-  "ts": 1798675201.2188494,
+  "ts": 1798857238.6879883,
   "status": "ok",
-  "found": 16,
-  "added": 16,
-  "time": "2026-12-31 08:00:01",
+  "found": 17,
+  "added": 4,
+  "time": "2027-01-02 10:35:16",
   "fails": 0
  },
  "site_ifm_cn": {
-  "ts": 1798675201.2188494,
+  "ts": 1798857238.6879883,
   "status": "empty",
   "found": 0,
   "added": 0,
-  "time": "2026-12-31 08:00:01",
-  "fails": 1
+  "time": "2027-01-02 10:35:19",
+  "fails": 2
  },
  "site_zjhzjiadong_com": {
   "ts": 1798688525.9518852,
@@ -2100,6 +2100,46 @@
   "found": 0,
   "added": 0,
   "time": "2027-01-02 07:34:32",
+  "fails": 1
+ },
+ "site_guanghuazhileng_com": {
+  "ts": 1798857238.6879883,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2027-01-02 10:33:58",
+  "fails": 1
+ },
+ "site_aokol_com_cn": {
+  "ts": 1798857238.6879883,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2027-01-02 10:33:58",
+  "fails": 1
+ },
+ "site_myarteco_com": {
+  "ts": 1798857238.6879883,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2027-01-02 10:33:58",
+  "fails": 1
+ },
+ "site_havvit_cn": {
+  "ts": 1798857238.6879883,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2027-01-02 10:34:32",
+  "fails": 1
+ },
+ "site_zzqlxzl_com": {
+  "ts": 1798857238.6879883,
+  "status": "empty",
+  "found": 0,
+  "added": 0,
+  "time": "2027-01-02 10:34:32",
   "fails": 1
  }
 }
