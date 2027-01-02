@@ -917,8 +917,8 @@ function __expandHead(){
   window.__headCount=window.DOCS.length;
 }
 </script>
-<script defer src="data/idx-head.js?v=20270102-1040" onload="__expandHead()"></script>
-<link rel="prefetch" as="script" href="data/idx-lite.js?v=20270102-1040">
+<script defer src="data/idx-head.js?v=20270102-1350" onload="__expandHead()"></script>
+<link rel="prefetch" as="script" href="data/idx-lite.js?v=20270102-1350">
 <script defer>
 /* 全量索引延后到首屏渲染后再下载，避免 12MB 阻塞打开 */
 (function(){
@@ -926,7 +926,7 @@ function __expandHead(){
     if(window.__fullLoading||window.__fullLoaded)return;
     window.__fullLoading=true;
     var s=document.createElement('script');
-    s.src='data/idx-lite.js?v=20270102-1040';
+    s.src='data/idx-lite.js?v=20270102-1350';
     s.onload=function(){window.__fullReady&&window.__fullReady();};
     document.head.appendChild(s);
   }
@@ -1526,7 +1526,7 @@ function loadFulltext(){
   if(_ftLoading)return;
   _ftLoading=true;
   var s=document.createElement('script');
-  s.src='data/fulltext.js?v=h8b9c05885f40';
+  s.src='data/fulltext.js?v=hd04a85e8e05f';
   s.async=true;
   s.onload=function(){_ftLoading=false;try{renderFtHits();}catch(e){}};
   s.onerror=function(){_ftLoading=false;};
