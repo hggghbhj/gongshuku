@@ -1,33 +1,51 @@
 {
- "check_time": "2027-01-02 05:31:41",
+ "check_time": "2027-01-02 17:46:35",
  "total": 2000,
- "bad_count": 2,
+ "bad_count": 3,
  "bad_by_brand": {
-  "鼎阳科技": 2
+  "汉泰克": 1,
+  "安东仪表": 1,
+  "四方电气": 1
  },
  "bad_links": [
   {
-   "brand": "鼎阳科技",
-   "title": "SSM5000A DataSheet DS10050A C01A",
-   "url": "https://www.siglent.com/wp-content/uploads/2024/12/SSM5000A_DataSheet_DS10050A_C01A.pdf",
+   "brand": "汉泰克",
+   "title": "HT2810C编程手册-2026.09",
+   "url": "https://www.hantek.com.cn/uploadpic/hantek/files/20261209/HT2810C%E7%BC%96%E7%A8%8B%E6%89%8B%E5%86%8C-2026.09.pdf",
    "reason": "status=404,ct=None,size=0"
   },
   {
-   "brand": "鼎阳科技",
-   "title": "SSU5000A DataSheet DS10051 C01A",
-   "url": "https://www.siglent.com/wp-content/uploads/2024/12/SSU5000A_DataSheet_DS10051_C01A.pdf",
+   "brand": "安东仪表",
+   "title": "LU-905F多路巡检显示控制仪",
+   "url": "http://www.anthone.com.cn/Attachments/product/201202/4f3b5adf33285.pdf",
+   "reason": "status=404,ct=None,size=0"
+  },
+  {
+   "brand": "四方电气",
+   "title": "E280 series general vector ac drive",
+   "url": "https://www.simphoenix.com/uploads/0f91d14d.pdf",
    "reason": "status=404,ct=None,size=0"
   }
  ],
  "warn_count": 0,
  "warn_by_brand": {},
  "warn_links": [],
- "unverified_count": 916,
+ "unverified_count": 794,
  "unverified_by_brand": {
-  "英威腾": 67,
-  "精创电气": 442,
-  "信捷电气": 284,
-  "西克SICK": 10,
-  "汇川技术": 113
+  "汇川技术": 46,
+  "亚德客": 116,
+  "步科股份": 119,
+  "汉泰克": 78,
+  "明纬电源": 19,
+  "天正电气": 9,
+  "艾默生": 23,
+  "菲尼克斯": 69,
+  "上润仪表": 63,
+  "金田科技": 62,
+  "宇电": 54,
+  "无锡科思": 49,
+  "普传": 52,
+  "正泰电器": 32,
+  "吉泰科": 3
  }
 }
